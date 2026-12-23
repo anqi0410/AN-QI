@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房｜雙人共享飲控點餐</title>
+  <title>棉棉小廚房 v2.0｜專屬飲控小廚房</title>
 
-  <!-- iOS & Android PWA 全螢幕 App 模式設定 -->
+  <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="棉棉小廚房" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#FADADD" id="metaThemeColor" />
+  <meta name="theme-color" content="#E8F5FF" id="metaThemeColor" />
   <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
   <link rel="icon" type="image/png" id="faviconLink" href="" />
   <link rel="manifest" id="manifestLink" href="" />
@@ -18,21 +18,22 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 可愛圓潤中英文字體 -->
+  <!-- 可愛圓潤字體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --primary: #FADADD;        /* 淡粉 */
-      --primary-deep: #F48FB1;
-      --secondary: #D6EEFF;      /* 淡藍 */
-      --secondary-deep: #7EC8E3;
+      --primary: #FADADD;        /* 主色：淡粉 */
+      --secondary: #D6EEFF;      /* 輔色：淡藍 */
+      --top-bg: #E8F5FF;         /* 頂部狀態列延伸底色 */
       --bg-cream: #FFFDFB;
       --ink: #4A3F45;
       --ink-sub: #8A7D84;
       --border-soft: #F3E5EC;
+      --nav-h: 60px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -44,13 +45,15 @@
       margin: 0;
       padding: 0;
       font-family: 'Quicksand', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #FFF5F7 0%, #EFF8FF 100%);
+      background-color: var(--top-bg);
       color: var(--ink);
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
 
-    /* 手機 App 框架：電腦版置中呈現，手機版滿版 */
+    /* 手機 App 框架 */
     .app-shell {
       max-width: 480px;
       margin: 0 auto;
@@ -60,18 +63,18 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 60px rgba(74, 63, 69, 0.09);
+      box-shadow: 0 20px 60px rgba(74, 63, 69, 0.08);
     }
 
-    /* 頂部手繪風條紋遮雨棚 */
+    /* 頂部手繪風條紋遮雨棚（緊湊上邊距，消除白邊） */
     .awning-wrap {
-      background: linear-gradient(180deg, var(--secondary) 0%, rgba(255, 253, 251, 0) 100%);
-      padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 10px;
+      background: linear-gradient(180deg, var(--top-bg) 0%, var(--secondary) 55%, var(--bg-cream) 100%);
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 14px 8px;
       position: relative;
     }
 
     .awning-stripes {
-      height: 20px;
+      height: 18px;
       border-radius: 14px 14px 0 0;
       border: 2.5px solid #5C4E56;
       border-bottom: none;
@@ -94,7 +97,7 @@
 
     .awning-scallop {
       flex: 1;
-      height: 11px;
+      height: 10px;
       border: 2.5px solid #5C4E56;
       border-top: none;
       border-radius: 0 0 12px 12px;
@@ -107,12 +110,59 @@
       border: 2.5px solid #5C4E56;
       border-top: none;
       border-radius: 0 0 22px 22px;
-      margin-top: -6px;
-      padding: 14px 14px 12px;
-      box-shadow: 0 6px 0 rgba(92, 78, 86, 0.1);
+      margin-top: -5px;
+      padding: 12px 12px 10px;
+      box-shadow: 0 5px 0 rgba(92, 78, 86, 0.09);
     }
 
-    /* 可愛立體感按鈕 */
+    /* 固定底部導覽列（完整適配 iPhone 15/16 安全區） */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-h) + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid #F3E5EC;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+    }
+
+    /* 底部懸浮購物車條（明確浮於導覽列上方 10px） */
+    .floating-cart {
+      position: fixed;
+      bottom: calc(var(--nav-h) + var(--safe-b) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      z-index: 45;
+      background: #FFFFFF;
+      border: 2.5px solid #5C4E56;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(74, 63, 69, 0.14);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 清單與側邊欄底部留白（永不被懸浮車與導覽列遮擋） */
+    .safe-scroll-pad {
+      padding-bottom: calc(var(--nav-h) + var(--safe-b) + 125px) !important;
+    }
+    .tab-scroll-pad {
+      padding-bottom: calc(var(--nav-h) + var(--safe-b) + 28px) !important;
+    }
+
+    /* 立體手繪按鈕 */
     .btn-primary {
       background-color: var(--primary);
       color: #4A3F45;
@@ -158,7 +208,7 @@
       background: var(--primary);
       border: 2px solid #5C4E56;
       border-radius: 999px;
-      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
       z-index: 1;
     }
     .segmented-control[data-state="cooked"] .segmented-slider {
@@ -179,7 +229,7 @@
       color: #3D3238;
     }
 
-    /* 購物車內建迷你生熟切換鈕 */
+    /* 購物車內建迷你生熟切換 */
     .mini-toggle {
       display: inline-flex;
       background: #F4EFF2;
@@ -193,10 +243,9 @@
     .mini-toggle span {
       padding: 2px 7px;
       border-radius: 999px;
-      transition: all 0.15s;
     }
 
-    /* 鋸齒收據樣式 */
+    /* 鋸齒收據 */
     .receipt-paper {
       background: #FFFDFB;
       filter: drop-shadow(0 10px 24px rgba(74, 63, 69, 0.16));
@@ -216,11 +265,11 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @keyframes popUp {
-      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .animate-pop {
-      animation: popUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -228,17 +277,12 @@
   <div class="app-shell" id="app">
     <!-- ================= 頂部手繪小舖招牌 ================= -->
     <header class="awning-wrap">
-      <!-- 狀態列：即時同步 + 共享代碼 + 換色 -->
-      <div class="flex items-center justify-between mb-2 px-0.5">
-        <button onclick="openRoomModal()" class="flex items-center gap-1.5 bg-white/85 backdrop-blur px-2.5 py-1 rounded-full border border-[#5C4E56]/25 text-[11px] font-bold shadow-sm">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="syncLabel">單機模式</span>
-          <span class="text-[#8A7D84]">•</span>
-          <span id="headerRoomCode" class="font-black text-[#4A3F45]">LOVE88</span>
-        </button>
-        <div class="flex items-center gap-1.5">
-          <button onclick="switchTab('settings')" class="bg-white/90 px-2.5 py-1 rounded-full border border-[#5C4E56]/25 text-[11px] font-bold shadow-sm">🎨 換色</button>
+      <div class="flex items-center justify-between mb-1.5 px-0.5">
+        <div class="flex items-center gap-1.5 bg-white/85 backdrop-blur px-2.5 py-1 rounded-full border border-[#5C4E56]/25 text-[11px] font-bold shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>單機測試版 · v2.0</span>
         </div>
+        <button onclick="switchTab('settings')" class="bg-white/90 px-2.5 py-1 rounded-full border border-[#5C4E56]/25 text-[11px] font-bold shadow-sm active:scale-95 transition">🎨 換色</button>
       </div>
 
       <!-- 條紋遮雨棚 -->
@@ -252,14 +296,13 @@
       </div>
 
       <!-- 白色圓角招牌卡片 -->
-      <div class="shop-card flex items-center justify-between gap-2.5">
+      <div class="shop-card flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <!-- 原創手繪飲控小秤 SVG 圖示 -->
-          <button onclick="switchTab('settings')" title="設定廚房與下載 App 圖示" class="w-14 h-14 rounded-2xl border-2 border-[#5C4E56] flex items-center justify-center shrink-0 overflow-hidden shadow-sm" style="background: var(--primary);" id="shopLogoContainer"></button>
+          <button onclick="switchTab('settings')" title="設定廚房與 App 圖示" class="w-13 h-13 w-[52px] h-[52px] rounded-2xl border-2 border-[#5C4E56] flex items-center justify-center shrink-0 overflow-hidden shadow-sm" style="background: #FCE4EC;" id="shopLogoContainer"></button>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 id="shopNameDisplay" class="text-[17px] font-black tracking-tight truncate">棉棉小廚房</h1>
-              <span class="text-[10px] px-1.5 py-0.5 rounded-full font-black border border-[#5C4E56]/30" style="background: var(--secondary);">OPEN</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full font-black border border-[#5C4E56]/30 shrink-0" style="background: var(--secondary);">OPEN</span>
             </div>
             <p id="shopSubtitleDisplay" class="text-[11px] text-[#8A7D84] truncate mt-0.5">專屬飲控雙人小廚房 💕</p>
           </div>
@@ -271,11 +314,10 @@
     </header>
 
     <!-- ================= 主內容區 ================= -->
-    <main class="flex-1 flex flex-col overflow-hidden pb-20">
+    <main class="flex-1 flex flex-col overflow-hidden">
       <!-- ====== 分頁 1：點餐 / 管理庫存 ====== -->
-      <section id="tab-order" class="flex-1 flex flex-col">
-        <!-- 模式切換 + 搜尋欄 -->
-        <div class="px-3.5 py-2 bg-white border-b border-[#F3E5EC] flex items-center gap-2.5">
+      <section id="tab-order" class="flex-1 flex flex-col overflow-hidden">
+        <div class="px-3.5 py-2 bg-white border-b border-[#F3E5EC] flex items-center gap-2.5 shrink-0">
           <div class="flex items-center gap-3 shrink-0">
             <button id="modeOrderBtn" onclick="setOrderMode('order')" class="text-sm font-black pb-1 border-b-[3px] border-[#5C4E56] text-[#4A3F45]">點餐</button>
             <button id="modeEditBtn" onclick="setOrderMode('edit')" class="text-sm font-bold pb-1 border-b-[3px] border-transparent text-[#8A7D84]">管理庫存</button>
@@ -286,13 +328,12 @@
           </div>
         </div>
 
-        <!-- 左側大分類 + 右側子分類與清單 -->
-        <div class="flex-1 flex overflow-hidden" style="min-height: 440px;">
-          <!-- 左側大分類欄（底部附快捷編輯分類按鈕） -->
-          <aside class="w-[90px] shrink-0 bg-[#FAF6F8] border-r border-[#F3E5EC] flex flex-col overflow-y-auto no-scrollbar pb-28">
-            <div id="mainCatSidebar" class="flex-1"></div>
-            <div class="p-2 border-t border-[#F0E4EA]">
-              <button onclick="switchTab('categories')" class="w-full py-2 px-1 rounded-xl bg-white border border-dashed border-[#5C4E56]/50 text-[11px] font-black text-[#5C4E56] flex flex-col items-center gap-0.5 hover:bg-[#FFF5F7]">
+        <div class="flex-1 flex overflow-hidden" style="min-height: 420px;">
+          <!-- 左側大分類欄 -->
+          <aside class="w-[88px] shrink-0 bg-[#FAF6F8] border-r border-[#F3E5EC] flex flex-col overflow-y-auto no-scrollbar safe-scroll-pad">
+            <div id="mainCatSidebar"></div>
+            <div class="p-2 mt-1">
+              <button onclick="switchTab('categories')" class="w-full py-2 px-1 rounded-xl bg-white border-2 border-dashed border-[#5C4E56]/45 text-[11px] font-black text-[#5C4E56] flex flex-col items-center gap-0.5 active:scale-95 transition">
                 <span>✏️</span>
                 <span>編輯分類</span>
               </button>
@@ -302,32 +343,56 @@
           <!-- 右側子分類 + 食材列表 -->
           <div class="flex-1 flex flex-col bg-white overflow-hidden">
             <div id="subCatTabs" class="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar border-b border-[#F8F0F4] shrink-0"></div>
-            <div id="ingredientList" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-3 pb-32"></div>
+            <div id="ingredientList" class="flex-1 overflow-y-auto px-3 py-2.5 space-y-3 safe-scroll-pad"></div>
           </div>
         </div>
       </section>
 
       <!-- ====== 分頁 2：訂單紀錄與今日營養看板 ====== -->
-      <section id="tab-receipts" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-4 pb-24">
-        <!-- 今日累計營養看板 -->
-        <div class="rounded-3xl p-4 border-2 border-[#5C4E56] shadow-sm space-y-2.5" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);">
+      <section id="tab-receipts" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-4 tab-scroll-pad">
+        <!-- 今日飲控進度看板 -->
+        <div class="rounded-3xl p-4 border-2 border-[#5C4E56] shadow-sm space-y-3" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-black">📊 今日累計營養看板</h2>
+              <h2 class="text-sm font-black">📊 今日累計飲控看板</h2>
               <p id="todayDateLabel" class="text-[11px] font-bold opacity-80"></p>
             </div>
-            <div class="bg-white/90 px-3 py-1 rounded-full border border-[#5C4E56]/30 text-right">
+            <div class="bg-white/95 px-3 py-1 rounded-full border border-[#5C4E56]/30 text-right">
               <span id="todayKcal" class="text-base font-black text-[#D84374]">0</span>
-              <span class="text-[10px] font-bold text-[#8A7D84]"> kcal</span>
+              <span class="text-[10px] font-bold text-[#8A7D84]"> / <span id="targetKcalDisp">1500</span> kcal</span>
             </div>
           </div>
+
+          <!-- 目標進度條 -->
+          <div class="space-y-2 bg-white/85 rounded-2xl p-2.5 border border-[#5C4E56]/15">
+            <div>
+              <div class="flex justify-between text-[10px] font-black mb-1">
+                <span>🔥 今日熱量進度</span>
+                <span id="kcalPctText">0%</span>
+              </div>
+              <div class="w-full h-2 bg-[#F2E9EE] rounded-full overflow-hidden">
+                <div id="kcalProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #F06292;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-black mb-1">
+                <span>💪 今日蛋白質目標 (<span id="todayProtInline">0</span> / <span id="targetProtDisp">90</span>g)</span>
+                <span id="protPctText">0%</span>
+              </div>
+              <div class="w-full h-2 bg-[#F2E9EE] rounded-full overflow-hidden">
+                <div id="protProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5CACE2;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 項營養素小格 -->
           <div class="grid grid-cols-3 gap-1.5 text-center">
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">碳水</div><div id="todayCarbs" class="text-xs font-black">0g</div></div>
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">蛋白質</div><div id="todayProtein" class="text-xs font-black">0g</div></div>
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">脂肪</div><div id="todayFat" class="text-xs font-black">0g</div></div>
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">糖</div><div id="todaySugar" class="text-xs font-black">0g</div></div>
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">纖維</div><div id="todayFiber" class="text-xs font-black">0g</div></div>
-            <div class="bg-white/90 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">鈉</div><div id="todaySodium" class="text-xs font-black">0mg</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">碳水</div><div id="todayCarbs" class="text-xs font-black">0g</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">蛋白質</div><div id="todayProtein" class="text-xs font-black">0g</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">脂肪</div><div id="todayFat" class="text-xs font-black">0g</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">糖</div><div id="todaySugar" class="text-xs font-black">0g</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">纖維</div><div id="todayFiber" class="text-xs font-black">0g</div></div>
+            <div class="bg-white/95 rounded-xl py-1.5"><div class="text-[10px] text-[#8A7D84] font-bold">鈉</div><div id="todaySodium" class="text-xs font-black">0mg</div></div>
           </div>
         </div>
 
@@ -339,11 +404,11 @@
       </section>
 
       <!-- ====== 分頁 3：分類管理 ====== -->
-      <section id="tab-categories" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-3.5 pb-24">
+      <section id="tab-categories" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-3.5 tab-scroll-pad">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-black">📂 大分類與子分類管理</h2>
-            <p class="text-[11px] text-[#8A7D84]">可自由新增調味料、點心分類，並調整順序</p>
+            <p class="text-[11px] text-[#8A7D84]">可自由新增分類、改名、換圖示或調整順序</p>
           </div>
           <button onclick="openCategoryModal()" class="btn-primary px-3 py-1.5 rounded-full text-xs font-black">＋ 新增分類</button>
         </div>
@@ -351,15 +416,15 @@
       </section>
 
       <!-- ====== 分頁 4：廚房設定 ====== -->
-      <section id="tab-settings" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-4 pb-24">
-        <!-- 招牌設定 -->
+      <section id="tab-settings" class="hidden flex-1 overflow-y-auto px-4 py-3 space-y-4 tab-scroll-pad">
+        <!-- 招牌與每日飲控目標 -->
         <div class="bg-white rounded-2xl p-4 border-2 border-[#5C4E56]/15 shadow-sm space-y-3">
-          <h3 class="text-sm font-black">🏠 廚房招牌與專屬 App 圖示</h3>
+          <h3 class="text-sm font-black">🏠 廚房招牌與飲控目標</h3>
           <div class="flex items-center gap-3 bg-[#FAF6F8] p-3 rounded-2xl border border-[#F0E4EA]">
-            <div id="settingsIconPreview" class="w-16 h-16 rounded-2xl border-2 border-[#5C4E56] overflow-hidden shrink-0" style="background: var(--primary);"></div>
-            <div class="space-y-1.5 flex-1">
+            <div id="settingsIconPreview" class="w-16 h-16 rounded-2xl border-2 border-[#5C4E56] overflow-hidden shrink-0" style="background: #FCE4EC;"></div>
+            <div class="space-y-1 flex-1">
               <p class="text-xs font-black">專屬飲控小秤 App 圖示</p>
-              <p class="text-[11px] text-[#8A7D84]">加入手機主畫面即自動套用此圖示</p>
+              <p class="text-[11px] text-[#8A7D84]">加到 iPhone 主畫面即顯示此圖示</p>
               <button onclick="downloadAppIconPNG()" class="btn-secondary px-3 py-1 rounded-full text-[11px] font-black">⬇️ 下載 512px 圖示</button>
             </div>
           </div>
@@ -372,8 +437,18 @@
               <label class="text-xs font-bold text-[#8A7D84] block mb-1">副標題</label>
               <input id="settingShopSub" type="text" class="w-full rounded-xl border-2 border-[#E8DCE2] px-3 py-2 text-sm focus:border-[#5C4E56] outline-none" />
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs font-bold text-[#8A7D84] block mb-1">每日熱量目標 (kcal)</label>
+                <input id="settingTargetKcal" type="number" min="800" step="50" class="w-full rounded-xl border-2 border-[#E8DCE2] px-3 py-2 text-sm font-black focus:border-[#5C4E56] outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-[#8A7D84] block mb-1">每日蛋白質目標 (g)</label>
+                <input id="settingTargetProt" type="number" min="30" step="5" class="w-full rounded-xl border-2 border-[#E8DCE2] px-3 py-2 text-sm font-black focus:border-[#5C4E56] outline-none" />
+              </div>
+            </div>
           </div>
-          <button onclick="saveShopProfile()" class="btn-primary w-full py-2 rounded-xl text-sm font-black">儲存招牌設定</button>
+          <button onclick="saveShopProfile()" class="btn-primary w-full py-2.5 rounded-xl text-sm font-black">儲存招牌與目標</button>
         </div>
 
         <!-- 主題色系 -->
@@ -395,21 +470,38 @@
           </div>
         </div>
 
-        <!-- 雙人共享代碼 -->
-        <div class="bg-white rounded-2xl p-4 border-2 border-[#5C4E56]/15 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-black">💑 雙人雲端同步設定</h3>
-          <p class="text-xs text-[#8A7D84] leading-relaxed">把下方代碼或邀請連結傳給老公，兩支手機就會即時同步冰箱庫存、購物車與收據紀錄。</p>
-          <div class="flex items-center gap-2">
-            <input id="settingRoomCode" type="text" readonly class="flex-1 bg-[#FAF6F8] border-2 border-[#E8DCE2] rounded-xl px-3 py-2 text-sm font-black tracking-widest text-center uppercase" />
-            <button onclick="copyShareInvite()" class="btn-secondary px-3.5 py-2 rounded-xl text-xs font-black shrink-0">📋 複製邀請</button>
+        <!-- 一鍵資料備份與還原 -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-[#5C4E56]/15 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-sm font-black">💾 資料備份與還原</h3>
+            <p class="text-[11px] text-[#8A7D84] mt-0.5">換手機或更新版本前，可一鍵複製備份碼貼進 iPhone 備忘錄保存。</p>
           </div>
-          <button onclick="openRoomModal()" class="w-full py-2 rounded-xl border-2 border-dashed border-[#5C4E56]/40 text-xs font-bold text-[#5C4E56]">切換 / 輸入其他共享代碼</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyBackupCode()" class="btn-secondary py-2.5 rounded-xl text-xs font-black">📋 複製備份碼</button>
+            <button onclick="downloadBackupFile()" class="btn-primary py-2.5 rounded-xl text-xs font-black">💾 下載備份檔 (.json)</button>
+          </div>
+
+          <div class="pt-2 border-t border-[#F3E5EC] space-y-2">
+            <label class="text-xs font-black block">📥 匯入 / 還原資料</label>
+            <textarea id="restoreInput" rows="3" placeholder="貼上之前複製的備份碼，或點擊下方選擇 .json 檔案..." class="w-full rounded-xl border-2 border-[#E8DCE2] bg-[#FAF6F8] p-2.5 text-[11px] outline-none focus:border-[#5C4E56]"></textarea>
+            <div class="flex items-center gap-2">
+              <label class="flex-1 py-2 rounded-xl bg-[#FAF6F8] border-2 border-dashed border-[#5C4E56]/40 text-center text-xs font-bold cursor-pointer">
+                📂 選擇 .json 檔案
+                <input type="file" accept=".json,application/json" onchange="handleBackupFileUpload(event)" class="hidden" />
+              </label>
+              <button onclick="confirmRestoreFromText()" class="btn-primary px-4 py-2 rounded-xl text-xs font-black shrink-0">確認還原</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[#F3E5EC]">
+            <button onclick="requestResetDefault()" class="w-full py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-500 text-xs font-black">⚠️ 重設回初始預設資料</button>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- ================= 底部懸浮購物車條 ================= -->
-    <div id="floatingCartBar" class="fixed bottom-[66px] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[456px] bg-white rounded-full border-2 border-[#5C4E56] shadow-lg px-3 py-2 flex items-center justify-between gap-2 z-30">
+    <!-- ================= 底部懸浮購物車條（修正 iPhone 15/16 錯位與按鈕間距） ================= -->
+    <div id="floatingCartBar" class="floating-cart">
       <button onclick="openCartModal()" class="flex items-center gap-2.5 min-w-0 flex-1">
         <div class="relative w-10 h-10 rounded-full border-2 border-[#5C4E56] flex items-center justify-center shrink-0" style="background: var(--secondary);">
           <span class="text-lg">🛒</span>
@@ -420,48 +512,48 @@
           <div id="cartTotalWeight" class="text-[11px] text-[#8A7D84] truncate">點選食材開始備餐</div>
         </div>
       </button>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="randomPickMeal()" class="px-2.5 py-1.5 rounded-full border border-[#5C4E56]/40 text-xs font-bold bg-[#FAF6F8]">🎲 隨機</button>
-        <button onclick="openCartModal()" class="btn-primary px-3.5 py-1.5 rounded-full text-xs font-black">確認下單</button>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="randomPickMeal()" title="隨機搭配一餐" class="w-9 h-9 rounded-full border-2 border-[#5C4E56]/45 bg-[#FAF6F8] flex items-center justify-center text-base active:scale-90 transition">🎲</button>
+        <button onclick="openCartModal()" class="btn-primary px-4 py-2 rounded-full text-xs font-black">確認下單</button>
       </div>
     </div>
 
     <!-- ================= 底部導覽列 ================= -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-[#F3E5EC] px-2 pt-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] grid grid-cols-4 z-40">
-      <button onclick="switchTab('order')" data-tab="order" class="nav-btn flex flex-col items-center py-1 rounded-xl font-black text-[#4A3F45]">
+    <nav class="bottom-nav px-2">
+      <button onclick="switchTab('order')" data-tab="order" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-black text-[#4A3F45]">
         <span class="text-lg leading-none">🍽️</span>
         <span class="text-[11px] mt-1">點餐</span>
       </button>
-      <button onclick="switchTab('receipts')" data-tab="receipts" class="nav-btn flex flex-col items-center py-1 rounded-xl font-bold text-[#8A7D84]">
+      <button onclick="switchTab('receipts')" data-tab="receipts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-bold text-[#8A7D84]">
         <span class="text-lg leading-none">🧾</span>
         <span class="text-[11px] mt-1">訂單紀錄</span>
       </button>
-      <button onclick="switchTab('categories')" data-tab="categories" class="nav-btn flex flex-col items-center py-1 rounded-xl font-bold text-[#8A7D84]">
+      <button onclick="switchTab('categories')" data-tab="categories" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-bold text-[#8A7D84]">
         <span class="text-lg leading-none">📂</span>
         <span class="text-[11px] mt-1">分類管理</span>
       </button>
-      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center py-1 rounded-xl font-bold text-[#8A7D84]">
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl font-bold text-[#8A7D84]">
         <span class="text-lg leading-none">⚙️</span>
         <span class="text-[11px] mt-1">廚房設定</span>
       </button>
     </nav>
   </div>
 
-  <!-- ================= 彈窗 1：點選食材選重 (生重/熟重滑塊) ================= -->
+  <!-- ================= 彈窗 1：點選食材選重（生熟滑塊 + 智慧快捷份量鈕） ================= -->
   <div id="weightModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-3">
     <div class="bg-white w-full max-w-[420px] rounded-3xl border-2 border-[#5C4E56] p-5 space-y-4 animate-pop">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div id="wmEmoji" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl border border-[#E8DCE2]" style="background: var(--bg-cream);">🍝</div>
-          <div>
-            <h3 id="wmName" class="text-base font-black">意粉</h3>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="wmEmoji" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl border border-[#E8DCE2] shrink-0" style="background: var(--bg-cream);">🍜</div>
+          <div class="min-w-0">
+            <h3 id="wmName" class="text-base font-black truncate">食材</h3>
             <p id="wmStock" class="text-xs text-[#8A7D84]">庫存：500g</p>
           </div>
         </div>
-        <button onclick="closeModal('weightModal')" class="w-8 h-8 rounded-full bg-[#F4EFF2] font-bold text-sm">✕</button>
+        <button onclick="closeModal('weightModal')" class="w-8 h-8 rounded-full bg-[#F4EFF2] font-bold text-sm shrink-0">✕</button>
       </div>
 
-      <!-- 生重 / 熟重 滑塊（若為單一計重則隱藏） -->
+      <!-- 生重 / 熟重 滑塊 -->
       <div id="wmRawCookedWrap">
         <label class="text-xs font-bold text-[#8A7D84] block mb-1.5">選擇秤重狀態</label>
         <div id="weightStateToggle" class="segmented-control" data-state="raw" onclick="toggleWeightState()">
@@ -475,27 +567,28 @@
         ⚖️ 單一淨重計量（不分生熟 g / ml）
       </div>
 
-      <!-- 克數輸入與快捷鍵 -->
+      <!-- 克數輸入與智慧快捷份量 -->
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <label class="text-xs font-bold text-[#8A7D84]">輸入重量</label>
           <span id="wmPer100Hint" class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--secondary);"></span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="wmMinusBtn" onclick="adjustWeight(-10)" class="w-11 h-11 rounded-2xl border-2 border-[#5C4E56] bg-[#FAF6F8] font-black text-sm shrink-0">-10</button>
+          <button id="wmMinusBtn" class="w-11 h-11 rounded-2xl border-2 border-[#5C4E56] bg-[#FAF6F8] font-black text-sm shrink-0">-10</button>
           <div class="flex-1 relative">
             <input id="wmInput" type="number" min="1" step="1" value="100" oninput="updateWeightPreview()" class="w-full h-11 rounded-2xl border-2 border-[#5C4E56] text-center text-lg font-black outline-none" />
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#8A7D84]">g</span>
           </div>
-          <button id="wmPlusBtn" onclick="adjustWeight(10)" class="w-11 h-11 rounded-2xl border-2 border-[#5C4E56] bg-[#FAF6F8] font-black text-sm shrink-0">+10</button>
+          <button id="wmPlusBtn" class="w-11 h-11 rounded-2xl border-2 border-[#5C4E56] bg-[#FAF6F8] font-black text-sm shrink-0">+10</button>
         </div>
-        <div id="wmQuickChips" class="grid grid-cols-5 gap-1.5 mt-2"></div>
+        <!-- 智慧份量快捷按鈕列 -->
+        <div id="wmQuickChips" class="flex flex-wrap gap-1.5 mt-2.5"></div>
       </div>
 
-      <!-- 即時營養估算卡片 -->
+      <!-- 7 項即時營養估算 -->
       <div class="rounded-2xl p-3 border border-[#E8DCE2]" style="background: var(--bg-cream);">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-[#8A7D84]">此份量營養估算（無額外加油基準）</span>
+          <span class="text-xs font-bold text-[#8A7D84]">此份量營養估算</span>
           <span id="wmCalcKcal" class="text-base font-black text-[#D84374]">0 kcal</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 text-center">
@@ -518,24 +611,21 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-black">🛒 準備下單（可直接修改）</h3>
-          <p class="text-[11px] text-[#8A7D84]">點數字即可改克數，或直接切換生／熟重</p>
+          <p class="text-[11px] text-[#8A7D84]">點克數直接改數字，或原地切換生／熟重</p>
         </div>
         <button onclick="closeModal('cartModal')" class="w-8 h-8 rounded-full bg-[#F4EFF2] font-bold text-sm">✕</button>
       </div>
 
-      <!-- 餐別選擇與備註 -->
       <div class="flex items-center gap-1.5">
         <button onclick="setCartMealTag('早餐')" class="cart-meal-btn flex-1 py-1.5 rounded-xl text-xs font-black border border-[#5C4E56]/30">早餐</button>
         <button onclick="setCartMealTag('午餐')" class="cart-meal-btn flex-1 py-1.5 rounded-xl text-xs font-black border border-[#5C4E56]/30">午餐</button>
         <button onclick="setCartMealTag('晚餐')" class="cart-meal-btn flex-1 py-1.5 rounded-xl text-xs font-black border border-[#5C4E56]/30">晚餐</button>
         <button onclick="setCartMealTag('加餐')" class="cart-meal-btn flex-1 py-1.5 rounded-xl text-xs font-black border border-[#5C4E56]/30">加餐</button>
       </div>
-      <input id="cartNoteInput" type="text" placeholder="備註（例如：少油氣炸、老公多一點飯 🍳）" class="w-full rounded-xl bg-[#FAF6F8] border border-[#E8DCE2] px-3 py-1.5 text-xs outline-none focus:border-[#5C4E56]" />
+      <input id="cartNoteInput" type="text" placeholder="備註（例如：少油氣炸、不喝湯 🍳）" class="w-full rounded-xl bg-[#FAF6F8] border border-[#E8DCE2] px-3 py-1.5 text-xs outline-none focus:border-[#5C4E56]" />
 
-      <!-- 行內可編輯清單 -->
       <div id="cartModalList" class="flex-1 overflow-y-auto space-y-2 py-1 min-h-[120px]"></div>
 
-      <!-- 總計與 6 項營養預覽 -->
       <div class="rounded-2xl p-3 border border-[#E8DCE2] space-y-2" style="background: var(--bg-cream);">
         <div class="flex items-center justify-between">
           <span id="cartModalWeight" class="text-xs font-bold text-[#8A7D84]">總重 0g</span>
@@ -558,7 +648,7 @@
     </div>
   </div>
 
-  <!-- ================= 彈窗 3：新增 / 編輯食材（130+ 港式資料庫智慧帶入 + kJ 換算） ================= -->
+  <!-- ================= 彈窗 3：新增 / 編輯食材（150+ 香港庫搜尋 + kJ 換算） ================= -->
   <div id="ingredientModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-2.5">
     <div class="bg-white w-full max-w-[430px] max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-[#5C4E56] p-4 space-y-3 animate-pop">
       <div class="flex items-center justify-between">
@@ -567,12 +657,14 @@
       </div>
 
       <input type="hidden" id="editIngId" />
+      <input type="hidden" id="ingUnitLabel" />
+      <input type="hidden" id="ingUnitG" />
 
-      <!-- 智慧搜尋 130+ 香港營養庫 -->
+      <!-- 智慧搜尋 150+ 香港營養庫 -->
       <div class="relative">
-        <label class="text-xs font-black text-[#5C4E56] block mb-1">✨ 智慧搜尋內建 130+ 香港食材庫（自動填營養）</label>
-        <input id="dbSearchInput" type="text" oninput="searchHKFoodDB(this.value)" placeholder="輸入關鍵字：出前一丁、維他、蠔油、菜心、雞胸..." class="w-full rounded-xl border-2 border-[#5C4E56] bg-[#FFFDFB] px-3 py-2 text-xs font-bold outline-none" />
-        <div id="dbSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border-2 border-[#5C4E56] rounded-2xl shadow-xl max-h-48 overflow-y-auto z-20 divide-y divide-[#F3E5EC]"></div>
+        <label class="text-xs font-black text-[#5C4E56] block mb-1">✨ 搜尋內建 150+ 香港食材庫（自動填營養）</label>
+        <input id="dbSearchInput" type="text" oninput="searchHKFoodDB(this.value)" placeholder="輸入：辛拉麵、出前、水餃、維他、肥牛、菜心..." class="w-full rounded-xl border-2 border-[#5C4E56] bg-[#FFFDFB] px-3 py-2 text-xs font-bold outline-none" />
+        <div id="dbSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border-2 border-[#5C4E56] rounded-2xl shadow-xl max-h-52 overflow-y-auto z-20 divide-y divide-[#F3E5EC]"></div>
       </div>
 
       <div class="grid grid-cols-4 gap-2">
@@ -647,14 +739,14 @@
     </div>
   </div>
 
-  <!-- ================= 彈窗 4：可愛廚房收據 & 高解析 PNG 存圖 ================= -->
+  <!-- ================= 彈窗 4：可愛廚房收據 & PNG 存圖 ================= -->
   <div id="receiptModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="w-full max-w-[380px] my-auto space-y-3 animate-pop">
       <div class="receipt-paper rounded-sm overflow-hidden">
         <div class="receipt-zigzag-top"></div>
         <div class="px-5 py-4 space-y-3">
           <div class="text-center space-y-1">
-            <div id="rcpMiniLogo" class="w-12 h-12 mx-auto rounded-2xl border-2 border-[#5C4E56] flex items-center justify-center overflow-hidden" style="background: var(--primary);"></div>
+            <div id="rcpMiniLogo" class="w-12 h-12 mx-auto rounded-2xl border-2 border-[#5C4E56] flex items-center justify-center overflow-hidden" style="background: #FCE4EC;"></div>
             <h3 id="rcpShopName" class="text-lg font-black tracking-wide">棉棉小廚房</h3>
             <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#8A7D84]">
               <span id="rcpMealTag" class="px-2 py-0.5 rounded-full text-[#4A3F45]" style="background: var(--secondary);">晚餐</span>
@@ -696,7 +788,7 @@
 
       <div class="flex gap-2">
         <button onclick="closeModal('receiptModal')" class="flex-1 py-2.5 rounded-2xl bg-white border-2 border-[#5C4E56] text-xs font-black">關閉</button>
-        <button onclick="exportReceiptPNG()" class="btn-primary flex-[2] py-2.5 rounded-2xl text-xs font-black">📸 下載收據圖片 (PNG)</button>
+        <button onclick="exportReceiptPNG()" class="btn-primary flex-[2] py-2.5 rounded-2xl text-xs font-black">📸 生成並儲存收據圖片</button>
       </div>
     </div>
   </div>
@@ -708,20 +800,19 @@
         <h3 class="text-sm font-black">✨ 收據圖片已生成</h3>
         <button onclick="closeModal('pngPreviewModal')" class="w-7 h-7 rounded-full bg-[#F4EFF2] font-bold text-xs">✕</button>
       </div>
-      <p class="text-[11px] text-[#8A7D84]">已觸發下載！iPhone 用戶也可直接<strong>長按下方圖片</strong>儲存到相簿</p>
+      <p class="text-[11px] text-[#8A7D84]">已觸發下載！iPhone 也可直接<strong>長按下方圖片</strong>儲存至相簿</p>
       <div class="max-h-[60vh] overflow-y-auto rounded-2xl border border-[#E8DCE2] bg-[#FAF6F8] p-2">
         <img id="pngPreviewImg" alt="可愛點餐收據" class="w-full h-auto rounded-xl" />
       </div>
     </div>
   </div>
 
-  <!-- ================= 彈窗 6：新增/編輯大分類與子分類 ================= -->
+  <!-- ================= 彈窗 6：新增 / 編輯分類 ================= -->
   <div id="categoryModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-[360px] rounded-3xl border-2 border-[#5C4E56] p-5 space-y-3 animate-pop">
       <h3 id="catModalTitle" class="text-base font-black">新增大分類</h3>
       <input type="hidden" id="catModalParentId" />
       <input type="hidden" id="catModalEditId" />
-      <input type="hidden" id="catModalOldSub" />
       <div>
         <label class="text-xs font-bold text-[#8A7D84] block mb-1">分類名稱</label>
         <input id="catNameInput" type="text" placeholder="例如：調味料與油、甜品" class="w-full rounded-xl border-2 border-[#E8DCE2] px-3 py-2 text-sm font-bold outline-none focus:border-[#5C4E56]" />
@@ -743,91 +834,84 @@
     </div>
   </div>
 
-  <!-- ================= 彈窗 7：雙人共享代碼 ================= -->
-  <div id="roomModal" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-[360px] rounded-3xl border-2 border-[#5C4E56] p-5 space-y-3.5 animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">💑 雙人共享廚房代碼</h3>
-        <button onclick="closeModal('roomModal')" class="w-8 h-8 rounded-full bg-[#F4EFF2] font-bold text-sm">✕</button>
-      </div>
-      <p class="text-xs text-[#8A7D84] leading-relaxed">輸入相同代碼（或點擊邀請連結），你和老公的手機就能即時同步食材庫存、購物車與收據。</p>
-      <div class="bg-[#FAF6F8] rounded-2xl p-3 border border-[#E8DCE2] flex items-center justify-between">
-        <div>
-          <div class="text-[10px] text-[#8A7D84] font-bold">目前廚房代碼</div>
-          <div id="modalCurrentRoom" class="text-lg font-black tracking-widest">LOVE88</div>
-        </div>
-        <button onclick="copyShareInvite()" class="btn-secondary px-3 py-1.5 rounded-xl text-xs font-black">複製邀請</button>
-      </div>
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-[#8A7D84]">加入其他廚房代碼</label>
-        <div class="flex gap-2">
-          <input id="joinRoomInput" type="text" maxlength="12" placeholder="輸入代碼（如 8866）" class="flex-1 rounded-xl border-2 border-[#E8DCE2] px-3 py-2 text-sm font-black uppercase outline-none focus:border-[#5C4E56]" />
-          <button onclick="joinRoom()" class="btn-primary px-4 py-2 rounded-xl text-xs font-black">加入</button>
-        </div>
+  <!-- ================= 彈窗 7：自訂確認視窗（取代原生 confirm） ================= -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[330px] rounded-3xl border-2 border-[#5C4E56] p-5 space-y-3.5 text-center animate-pop">
+      <div class="text-3xl" id="confirmIcon">⚠️</div>
+      <h3 class="text-base font-black" id="confirmTitle">確認操作</h3>
+      <p class="text-xs text-[#8A7D84] leading-relaxed" id="confirmDesc"></p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('confirmModal')" class="flex-1 py-2 rounded-xl bg-[#F4EFF2] text-xs font-bold">取消</button>
+        <button id="confirmOkBtn" class="btn-primary flex-1 py-2 rounded-xl text-xs font-black">確認</button>
       </div>
     </div>
   </div>
 
   <!-- Toast 提示 -->
-  <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-[#4A3F45] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-[60]"></div>
+  <div id="toastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-[#4A3F45] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-[70] whitespace-nowrap"></div>
 
-  <!-- 隱藏 Canvas（生成收據 PNG & PWA App 圖示） -->
+  <!-- 隱藏 Canvas（生成收據 PNG & 512px PWA App 圖示） -->
   <canvas id="receiptCanvas" class="hidden"></canvas>
   <canvas id="iconCanvas" width="512" height="512" class="hidden"></canvas>
 
-  <!-- ================= 主程式邏輯 ================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     // ============== 1. 原創手繪飲控小秤 + 廚師帽 + 嫩芽 + 粉藍花卉 SVG ==============
-    function getKitchenLogoSVG(bgColor = '#FADADD') {
+    function getKitchenLogoSVG() {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
-        <rect width="200" height="200" fill="${bgColor}" rx="36"/>
-        <!-- 左側植物枝葉與粉藍小花 -->
-        <path d="M46 155 Q34 125 44 92" fill="none" stroke="#4A3F45" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M41 135 Q28 128 24 118 Q35 120 41 135 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
-        <path d="M40 112 Q26 105 24 95 Q36 98 40 112 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
-        <circle cx="34" cy="145" r="5" fill="#B3E5FC" stroke="#4A3F45" stroke-width="1.5"/>
-        <circle cx="48" cy="100" r="6" fill="#FFB3C6" stroke="#4A3F45" stroke-width="1.5"/>
-        <circle cx="48" cy="100" r="1.8" fill="#4A3F45"/>
-        <!-- 右側植物枝葉與粉藍小花 -->
-        <path d="M154 155 Q166 120 152 78" fill="none" stroke="#4A3F45" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M158 132 Q172 125 176 115 Q164 117 158 132 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
-        <path d="M158 106 Q172 98 174 88 Q163 92 158 106 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
-        <circle cx="164" cy="144" r="5" fill="#B3E5FC" stroke="#4A3F45" stroke-width="1.5"/>
-        <circle cx="152" cy="96" r="6" fill="#FFB3C6" stroke="#4A3F45" stroke-width="1.5"/>
-        <circle cx="152" cy="96" r="1.8" fill="#4A3F45"/>
-        <!-- 復古廚房小秤底座 -->
+        <rect width="200" height="200" fill="#FCE4EC" rx="36"/>
+        <!-- 左側手繪枝葉與粉藍小花 -->
+        <path d="M44 156 Q31 124 43 90" fill="none" stroke="#4A3F45" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M40 135 Q26 128 22 117 Q34 119 40 135 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
+        <path d="M39 111 Q25 104 23 93 Q35 97 39 111 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
+        <circle cx="32" cy="146" r="4.5" fill="#B3E5FC" stroke="#4A3F45" stroke-width="1.5"/>
+        <!-- 左側五瓣粉花 -->
+        <g transform="translate(47,96)">
+          <circle cx="0" cy="-5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="4.8" cy="-1.5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="3" cy="4" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="-3" cy="4" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="-4.8" cy="-1.5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="0" cy="0" r="2.2" fill="#FFF59D" stroke="#4A3F45" stroke-width="1"/>
+        </g>
+        <!-- 右側手繪枝葉與粉藍小花 -->
+        <path d="M156 156 Q169 120 154 78" fill="none" stroke="#4A3F45" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M159 132 Q173 125 177 114 Q165 116 159 132 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
+        <path d="M159 105 Q173 97 175 87 Q164 91 159 105 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="1.8"/>
+        <circle cx="166" cy="145" r="4.5" fill="#B3E5FC" stroke="#4A3F45" stroke-width="1.5"/>
+        <g transform="translate(152,95)">
+          <circle cx="0" cy="-5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="4.8" cy="-1.5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="3" cy="4" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="-3" cy="4" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="-4.8" cy="-1.5" r="3.5" fill="#F8BBD0" stroke="#4A3F45" stroke-width="1.2"/>
+          <circle cx="0" cy="0" r="2.2" fill="#FFF59D" stroke="#4A3F45" stroke-width="1"/>
+        </g>
+        <!-- 復古圓形廚房小秤底座 -->
         <path d="M68 158 L76 112 L124 112 L132 158 Q134 166 126 166 L74 166 Q66 166 68 158 Z" fill="#FFE6EC" stroke="#4A3F45" stroke-width="3" stroke-linejoin="round"/>
         <rect x="93" y="84" width="14" height="20" fill="#FFFDFB" stroke="#4A3F45" stroke-width="2.5"/>
         <!-- 秤盤 -->
         <path d="M56 76 Q100 92 144 76 L140 86 Q100 98 60 86 Z" fill="#FFFDFB" stroke="#4A3F45" stroke-width="2.8" stroke-linejoin="round"/>
-        <!-- 秤盤上的小嫩芽 -->
+        <!-- 秤盤上的兩葉嫩芽 -->
         <path d="M120 80 Q120 68 128 60" fill="none" stroke="#4A3F45" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M121 71 Q110 64 112 56 Q121 58 121 71 Z" fill="#A8E6CF" stroke="#4A3F45" stroke-width="2"/>
-        <path d="M123 68 Q135 61 136 53 Q125 55 123 68 Z" fill="#88D8B0" stroke="#4A3F45" stroke-width="2"/>
-        <!-- 秤盤上的歪戴蓬鬆廚師帽 -->
+        <path d="M121 71 Q110 64 112 55 Q121 57 121 71 Z" fill="#A8E6CF" stroke="#4A3F45" stroke-width="2"/>
+        <path d="M123 68 Q135 61 136 52 Q125 54 123 68 Z" fill="#88D8B0" stroke="#4A3F45" stroke-width="2"/>
+        <!-- 秤盤上的歪戴蓬鬆白廚師帽 -->
         <g transform="rotate(-10 84 62)">
           <path d="M64 62 C55 56 58 42 70 42 C72 32 90 30 96 40 C108 38 114 52 104 60 L102 74 L68 74 Z" fill="#FFFFFF" stroke="#4A3F45" stroke-width="2.8" stroke-linejoin="round"/>
           <path d="M74 52 L76 62 M86 48 L86 60 M96 52 L94 62" stroke="#4A3F45" stroke-width="2" stroke-linecap="round"/>
         </g>
-        <!-- 圓形錶盤 -->
+        <!-- 圓形錶盤 + 粉紅小愛心 + 指針 -->
         <circle cx="100" cy="134" r="32" fill="#FFFFFF" stroke="#4A3F45" stroke-width="3"/>
         <circle cx="100" cy="134" r="26" fill="#FFFDFB" stroke="#F48FB1" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <!-- 錶盤小愛心 -->
         <path d="M100 123 C100 119 94 118 94 122 C94 126 100 129 100 129 C100 129 106 126 106 122 C106 118 100 119 100 123 Z" fill="#F48FB1" stroke="#4A3F45" stroke-width="1.5"/>
-        <!-- 指針 -->
         <line x1="100" y1="134" x2="116" y2="120" stroke="#4A3F45" stroke-width="2.8" stroke-linecap="round"/>
         <circle cx="100" cy="134" r="3.5" fill="#7EC8E3" stroke="#4A3F45" stroke-width="2"/>
       </svg>`;
     }
 
-    // 動態生成 512x512 PWA 圖示與 Manifest
     let cachedAppIconDataUrl = '';
-    function setupPWAIconAndManifest(primaryColor = '#FADADD') {
-      const svgStr = getKitchenLogoSVG(primaryColor);
+    function setupPWAIconAndManifest(topBgColor) {
+      const svgStr = getKitchenLogoSVG();
       const img = new Image();
       const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(svgBlob);
@@ -841,15 +925,15 @@
         cachedAppIconDataUrl = canvas.toDataURL('image/png');
         document.getElementById('appleTouchIcon').href = cachedAppIconDataUrl;
         document.getElementById('faviconLink').href = cachedAppIconDataUrl;
-        document.getElementById('metaThemeColor').content = primaryColor;
+        document.getElementById('metaThemeColor').content = topBgColor;
 
         const manifest = {
           name: state.profile.shopName || '棉棉小廚房',
           short_name: state.profile.shopName || '棉棉小廚房',
           start_url: window.location.href,
           display: 'standalone',
-          background_color: '#FFFDFB',
-          theme_color: primaryColor,
+          background_color: topBgColor,
+          theme_color: topBgColor,
           icons: [{ src: cachedAppIconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
         };
         const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
@@ -858,204 +942,231 @@
       img.src = url;
     }
 
-    // ============== 2. 8 款馬卡龍 & 莫蘭迪色系 ==============
+    // ============== 2. 8 款馬卡龍 & 莫蘭迪主題色 ==============
     const THEME_PRESETS = [
-      { name: '淡粉淡藍', group: '馬卡龍', p: '#FADADD', s: '#D6EEFF' },
-      { name: '薄荷奶油', group: '馬卡龍', p: '#C8EAE3', s: '#FFF3CD' },
-      { name: '蜜桃奶昔', group: '馬卡龍', p: '#FFD8CC', s: '#FFF0B3' },
-      { name: '薰衣草牛奶', group: '馬卡龍', p: '#E1D5F5', s: '#FADADD' },
-      { name: '莫蘭迪霧藍', group: '莫蘭迪', p: '#B5C9D3', s: '#E6DFDA' },
-      { name: '莫蘭迪燕麥', group: '莫蘭迪', p: '#DECBB7', s: '#D2DCE0' },
-      { name: '莫蘭迪灰粉', group: '莫蘭迪', p: '#DFC2C4', s: '#D2DBD4' },
-      { name: '抹茶拿鐵', group: '莫蘭迪', p: '#C5D3BE', s: '#EBE0D5' }
+      { name: '淡粉淡藍', group: '馬卡龍', p: '#FADADD', s: '#D6EEFF', top: '#E8F5FF' },
+      { name: '奶油薄荷', group: '馬卡龍', p: '#C8EAE3', s: '#FFF3CD', top: '#E9F7F4' },
+      { name: '草莓牛奶', group: '馬卡龍', p: '#FFC8D6', s: '#FFF0F5', top: '#FFE8EF' },
+      { name: '香芋紫奶', group: '馬卡龍', p: '#E1D5F5', s: '#FADADD', top: '#F2ECFA' },
+      { name: '莫蘭迪霧藍', group: '莫蘭迪', p: '#B5C9D3', s: '#E6DFDA', top: '#DCE7EC' },
+      { name: '莫蘭迪豆沙', group: '莫蘭迪', p: '#DFC2C4', s: '#D2DBD4', top: '#EFE2E3' },
+      { name: '焦糖奶茶', group: '莫蘭迪', p: '#DECBB7', s: '#E8E2DA', top: '#F2EAE1' },
+      { name: '抹茶燕麥', group: '莫蘭迪', p: '#C5D3BE', s: '#EBE0D5', top: '#E4ECE0' }
     ];
 
-    // ============== 3. 130+ 香港超市與街市精準營養資料庫 ==============
-    // 格式：[name, aliases, catId, subCat, emoji, singleWeight(0/1), cookRatio, kcal, carbs, prot, fat, sugar, fiber, sodium(mg)]
-    // 基準：每 100g 生重或包裝原重，水煮/清蒸/氣炸/乾煎無額外加油
+    // ============== 3. 155+ 香港超市與街市精準營養資料庫 ==============
+    // [name, aliases, catId, subCat, emoji, singleWeight(0/1), cookRatio, kcal, carbs, prot, fat, sugar, fiber, sodium(mg), unitLabel, unitG]
     const RAW_HK_DB = [
-      // --- 碳水：麵食 ---
-      ['出前一丁麻油味（整包）', '公仔麵 即食麵 泡麵 日清', 'cat_carb', '麵食', '🍜', 1, 1.0, 445, 58.0, 9.2, 19.5, 2.5, 2.2, 1850],
-      ['出前一丁麻油味（僅麵餅）', '即食麵 泡麵 不喝湯', 'cat_carb', '麵食', '🍜', 0, 2.1, 415, 60.0, 9.5, 15.2, 1.5, 2.2, 420],
-      ['出前一丁黑蒜油豬骨湯味（整包）', '即食麵 泡麵 黑蒜', 'cat_carb', '麵食', '🍜', 1, 1.0, 455, 57.5, 9.6, 20.5, 3.0, 2.1, 1920],
-      ['出前一丁黑蒜油豬骨湯味（僅麵餅）', '即食麵 泡麵 黑蒜', 'cat_carb', '麵食', '🍜', 0, 2.1, 415, 60.0, 9.5, 15.2, 1.5, 2.2, 420],
-      ['公仔麵麻油味（整包）', '即食麵 泡麵 永南', 'cat_carb', '麵食', '🍜', 1, 1.0, 442, 57.0, 9.0, 19.8, 2.2, 2.0, 1780],
-      ['公仔麵麻油味（僅麵餅）', '即食麵 泡麵', 'cat_carb', '麵食', '🍜', 0, 2.1, 412, 59.5, 9.2, 15.0, 1.4, 2.0, 400],
-      ['營多撈麵 Indomie（整包）', '印尼撈麵 乾麵', 'cat_carb', '麵食', '🍝', 1, 1.0, 470, 62.0, 9.5, 20.5, 7.5, 2.5, 1080],
-      ['壽桃牌蝦子麵（非油炸）', '港式 麵餅 乾麵', 'cat_carb', '麵食', '🍜', 0, 2.4, 345, 70.5, 12.2, 1.5, 1.5, 2.8, 720],
-      ['壽桃牌瑤柱麵（非油炸）', '港式 麵餅 乾麵', 'cat_carb', '麵食', '🍜', 0, 2.4, 342, 71.0, 11.8, 1.3, 1.4, 2.6, 680],
-      ['壽桃牌蕎麥麵', '非油炸 減脂麵 soba', 'cat_carb', '麵食', '🥢', 0, 2.5, 340, 69.5, 12.8, 1.6, 1.2, 4.2, 240],
-      ['急凍讚岐烏冬', '烏龍麵 急凍麵', 'cat_carb', '麵食', '🍜', 0, 1.05, 126, 26.5, 3.2, 0.4, 0.4, 0.9, 260],
-      ['意大利粉 / 通粉（乾）', '意粉 pasta 通心粉', 'cat_carb', '麵食', '🍝', 0, 2.3, 355, 72.0, 12.5, 1.5, 2.5, 3.2, 6],
-      ['全麥意粉（乾）', '全麥 意大利粉', 'cat_carb', '麵食', '🍝', 0, 2.3, 348, 68.0, 13.5, 2.2, 2.4, 7.5, 8],
-      ['米粉（乾）', '新竹米粉 排粉', 'cat_carb', '麵食', '🍲', 0, 2.8, 355, 81.5, 6.0, 0.5, 0.2, 1.2, 15],
-      ['河粉（濕）', '沙河粉 貴刁', 'cat_carb', '麵食', '🍲', 0, 1.05, 152, 31.5, 2.2, 1.8, 0.2, 0.5, 12],
-      ['粉絲 / 冬粉（乾）', '綠豆粉絲 龍口粉絲', 'cat_carb', '麵食', '🍲', 0, 3.2, 350, 86.0, 0.2, 0.1, 0.0, 0.5, 10],
-      ['韓式年糕', '白年糕 條狀年糕', 'cat_carb', '麵食', '🍡', 0, 1.15, 232, 52.0, 4.2, 0.4, 0.5, 0.8, 220],
-      // --- 碳水：飯類 ---
-      ['白米', '絲苗米 白飯 珍珠米', 'cat_carb', '飯類', '🍚', 0, 2.25, 356, 78.5, 6.8, 0.6, 0.2, 0.6, 2],
-      ['糙米', '糙米飯 粗糧', 'cat_carb', '飯類', '🌾', 0, 2.3, 360, 74.0, 7.8, 2.7, 0.7, 3.5, 5],
-      ['紅米', '紅米飯 三色米', 'cat_carb', '飯類', '🍚', 0, 2.3, 358, 75.0, 8.0, 2.2, 0.6, 3.8, 5],
-      ['藜麥', '三色藜麥 quinoa', 'cat_carb', '飯類', '🥣', 0, 2.9, 368, 64.2, 14.1, 6.1, 2.0, 7.0, 5],
-      ['燕麥片（乾）', '桂格 即食燕麥 麥皮', 'cat_carb', '飯類', '🥣', 0, 3.8, 378, 66.0, 13.5, 6.5, 1.0, 10.2, 4],
-      // --- 碳水：根莖與麵包 ---
-      ['番薯 / 地瓜', '黃心番薯 紫薯', 'cat_carb', '根莖與麵包', '🍠', 0, 0.9, 108, 25.0, 1.6, 0.2, 6.0, 2.8, 35],
-      ['薯仔 / 馬鈴薯', '土豆', 'cat_carb', '根莖與麵包', '🥔', 0, 0.92, 77, 17.5, 2.0, 0.1, 0.8, 2.2, 6],
-      ['栗米 / 甜玉米（粒）', '粟米 玉米', 'cat_carb', '根莖與麵包', '🌽', 0, 0.95, 96, 21.0, 3.4, 1.2, 4.5, 2.7, 15],
-      ['南瓜', '日本南瓜 栗子南瓜', 'cat_carb', '根莖與麵包', '🎃', 0, 0.9, 65, 15.5, 1.8, 0.2, 4.2, 2.5, 2],
-      ['貝果 Bagel（原味）', 'bagel 麵包', 'cat_carb', '根莖與麵包', '🥯', 1, 1.0, 268, 53.0, 10.2, 1.5, 5.2, 2.3, 420],
-      ['嘉頓生命麵包', '白麵包 方包', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 265, 48.5, 9.2, 3.8, 5.5, 2.4, 380],
-      ['嘉頓切皮方包', '三文治包 白方包', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 260, 49.0, 8.8, 3.2, 5.0, 2.0, 390],
-      ['全麥方包', '麥包 全麥吐司', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 250, 43.0, 11.5, 3.5, 4.5, 6.0, 400],
-      ['酸種麵包 Sourdough', '歐包 酸種', 'cat_carb', '根莖與麵包', '🥖', 1, 1.0, 255, 51.0, 9.0, 1.2, 1.5, 2.8, 480],
-      ['墨西哥餅皮 Tortilla', '捲餅皮 wrap', 'cat_carb', '根莖與麵包', '🫓', 1, 1.0, 305, 52.0, 8.2, 7.2, 2.2, 3.0, 620],
-      ['白饅頭', '山東饅頭', 'cat_carb', '根莖與麵包', '🥟', 1, 1.0, 223, 47.0, 7.0, 1.1, 2.0, 1.3, 165],
+      // --- 碳水：香港人氣即食麵與粉麵 ---
+      ['辛拉麵原味（整包）', '農心 韓國拉麵 即食麵 泡麵', 'cat_carb', '麵食', '🍜', 1, 1.0, 425, 67.5, 8.8, 13.3, 3.8, 3.2, 1490, '包', 120],
+      ['辛拉麵原味（僅麵餅）', '農心 韓國拉麵 不喝湯 麵餅', 'cat_carb', '麵食', '🍜', 0, 2.2, 415, 65.0, 8.5, 13.5, 1.8, 3.0, 380, '個', 107],
+      ['辛拉麵黑袋（整包）', '農心 黑辛拉麵 牛骨', 'cat_carb', '麵食', '🍜', 1, 1.0, 430, 66.0, 9.5, 14.5, 4.2, 3.0, 1420, '包', 130],
+      ['辛拉麵黑袋（僅麵餅）', '黑辛拉麵 不喝湯 麵餅', 'cat_carb', '麵食', '🍜', 0, 2.2, 415, 65.0, 8.5, 13.5, 1.8, 3.0, 380, '個', 107],
+      ['出前一丁麻油味（整包）', '日清 公仔麵 即食麵 泡麵', 'cat_carb', '麵食', '🍜', 1, 1.0, 445, 58.0, 9.2, 19.5, 2.5, 2.2, 1850, '包', 100],
+      ['出前一丁麻油味（僅麵餅）', '日清 即食麵 不喝湯', 'cat_carb', '麵食', '🍜', 0, 2.1, 415, 60.0, 9.5, 15.2, 1.5, 2.2, 420, '個', 89],
+      ['出前一丁黑蒜油豬骨味（整包）', '日清 黑蒜油 即食麵', 'cat_carb', '麵食', '🍜', 1, 1.0, 455, 57.5, 9.6, 20.5, 3.0, 2.1, 1920, '包', 100],
+      ['出前一丁黑蒜油豬骨味（僅麵餅）', '日清 黑蒜油 麵餅', 'cat_carb', '麵食', '🍜', 0, 2.1, 415, 60.0, 9.5, 15.2, 1.5, 2.2, 420, '個', 89],
+      ['公仔麵麻油味（整包）', '永南 即食麵 泡麵', 'cat_carb', '麵食', '🍜', 1, 1.0, 442, 57.0, 9.0, 19.8, 2.2, 2.0, 1780, '包', 100],
+      ['公仔麵麻油味（僅麵餅）', '永南 即食麵 不喝湯', 'cat_carb', '麵食', '🍜', 0, 2.1, 412, 59.5, 9.2, 15.0, 1.4, 2.0, 400, '個', 89],
+      ['三養火雞麵原味（整包）', '韓國辣雞麵 撈麵 samyang', 'cat_carb', '麵食', '🌶️', 1, 1.0, 395, 61.0, 8.6, 12.8, 5.0, 2.5, 915, '包', 140],
+      ['三養火雞麵奶油白醬（整包）', '粉紅火雞麵 carbonara', 'cat_carb', '麵食', '🍝', 1, 1.0, 423, 64.5, 6.2, 15.4, 5.4, 2.0, 1020, '包', 130],
+      ['不倒翁芝士拉麵（整包）', '韓國芝士麵 ottogi', 'cat_carb', '麵食', '🧀', 1, 1.0, 428, 65.0, 9.9, 14.4, 4.5, 2.2, 1550, '包', 111],
+      ['營多撈麵原味（整包）', '印尼撈麵 indomie', 'cat_carb', '麵食', '🍝', 1, 1.0, 470, 62.0, 9.5, 20.5, 7.5, 2.5, 1080, '包', 85],
+      ['合味道杯麵海鮮味（整杯）', '日清杯麵 cup noodles', 'cat_carb', '麵食', '🥤', 1, 1.0, 445, 58.0, 10.5, 19.0, 3.2, 2.0, 2050, '杯', 75],
+      ['合味道杯麵香辣海鮮味（整杯）', '日清杯麵 香辣海鮮', 'cat_carb', '麵食', '🥤', 1, 1.0, 452, 57.5, 10.2, 20.0, 3.5, 2.0, 2100, '杯', 75],
+      ['福字伊麵（整包）', '福麵 港式伊麵', 'cat_carb', '麵食', '🍜', 1, 1.0, 468, 58.5, 9.4, 21.8, 1.8, 2.0, 1650, '包', 90],
+      ['壽桃牌蝦子麵（非油炸）', '港式麵餅 乾麵', 'cat_carb', '麵食', '🍜', 0, 2.4, 345, 70.5, 12.2, 1.5, 1.5, 2.8, 720, '個', 45],
+      ['壽桃牌瑤柱麵（非油炸）', '港式麵餅 乾麵', 'cat_carb', '麵食', '🍜', 0, 2.4, 342, 71.0, 11.8, 1.3, 1.4, 2.6, 680, '個', 45],
+      ['壽桃牌非油炸麵', '健康麵 減脂麵', 'cat_carb', '麵食', '🍜', 0, 2.4, 340, 72.0, 11.5, 1.0, 1.2, 2.5, 450, '個', 45],
+      ['急凍讚岐烏冬', '烏龍麵 急凍麵', 'cat_carb', '麵食', '🍜', 0, 1.05, 126, 26.5, 3.2, 0.4, 0.4, 0.9, 260, '包', 200],
+      ['意大利粉 / 通粉（乾）', '意粉 pasta 通心粉', 'cat_carb', '麵食', '🍝', 0, 2.3, 355, 72.0, 12.5, 1.5, 2.5, 3.2, 6, '', 0],
+      ['米粉（乾）', '新竹米粉 排粉', 'cat_carb', '麵食', '🍲', 0, 2.8, 355, 81.5, 6.0, 0.5, 0.2, 1.2, 15, '', 0],
+      ['米線（乾）', '雲南米線 譚仔', 'cat_carb', '麵食', '🍲', 0, 2.7, 352, 80.5, 6.2, 0.6, 0.2, 1.0, 12, '', 0],
+      ['粉絲 / 冬粉（乾）', '綠豆粉絲 龍口粉絲', 'cat_carb', '麵食', '🍲', 0, 3.2, 350, 86.0, 0.2, 0.1, 0.0, 0.5, 10, '紮', 40],
+      ['韓國年糕', '白年糕 條狀年糕', 'cat_carb', '麵食', '🍡', 0, 1.15, 232, 52.0, 4.2, 0.4, 0.5, 0.8, 220, '', 0],
+      ['河粉（濕）', '沙河粉 貴刁', 'cat_carb', '麵食', '🍲', 0, 1.05, 152, 31.5, 2.2, 1.8, 0.2, 0.5, 12, '', 0],
+      ['生麵 / 幼麵', '雲吞麵 鹼水麵', 'cat_carb', '麵食', '🍜', 0, 1.8, 285, 58.0, 10.0, 1.2, 1.0, 2.0, 380, '個', 60],
 
-      // --- 蛋白質：禽肉 ---
-      ['去皮雞胸肉', '雞胸 雞扒', 'cat_prot', '禽肉', '🍗', 0, 0.74, 110, 0.0, 23.0, 1.5, 0.0, 0.0, 65],
-      ['去皮雞腿肉', '無骨雞扒 去皮雞髀', 'cat_prot', '禽肉', '🍖', 0, 0.74, 145, 0.0, 19.5, 7.0, 0.0, 0.0, 82],
-      ['帶皮雞腿肉', '雞扒 雞髀', 'cat_prot', '禽肉', '🍗', 0, 0.75, 205, 0.0, 17.5, 14.5, 0.0, 0.0, 78],
-      ['雞柳', '雞內柳 雞胸柳', 'cat_prot', '禽肉', '🍗', 0, 0.74, 108, 0.0, 23.5, 1.2, 0.0, 0.0, 62],
-      ['雞翼（帶骨皮）', '雞中翼 雞翅', 'cat_prot', '禽肉', '🍗', 0, 0.75, 215, 0.0, 18.0, 15.5, 0.0, 0.0, 80],
-      ['鴨胸肉（去皮）', '煙鴨胸', 'cat_prot', '禽肉', '🦆', 0, 0.75, 138, 0.0, 20.0, 5.8, 0.0, 0.0, 70],
-      // --- 蛋白質：牛豬肉 ---
-      ['瘦牛腱 / 牛展', '牛腱 瘦牛肉', 'cat_prot', '牛豬肉', '🥩', 0, 0.72, 135, 0.0, 21.8, 4.8, 0.0, 0.0, 60],
-      ['西冷牛扒', '沙朗 牛排', 'cat_prot', '牛豬肉', '🥩', 0, 0.74, 212, 0.0, 20.5, 14.0, 0.0, 0.0, 56],
-      ['肥牛片', '打邊爐 肥牛', 'cat_prot', '牛豬肉', '🥓', 0, 0.72, 295, 0.0, 16.5, 25.0, 0.0, 0.0, 58],
-      ['免治瘦牛肉', '牛絞肉 90%瘦', 'cat_prot', '牛豬肉', '🥩', 0, 0.74, 176, 0.0, 20.0, 10.0, 0.0, 0.0, 66],
-      ['瘦豬肉 / 梅頭瘦肉', '瘦肉 豬展', 'cat_prot', '牛豬肉', '🍖', 0, 0.74, 142, 0.0, 21.5, 5.5, 0.0, 0.0, 55],
-      ['豬柳 / 豬里肌', '小里肌 豬扒瘦', 'cat_prot', '牛豬肉', '🍖', 0, 0.74, 128, 0.0, 22.0, 4.0, 0.0, 0.0, 54],
-      ['免治瘦豬肉', '豬絞肉', 'cat_prot', '牛豬肉', '🍖', 0, 0.75, 185, 0.0, 19.0, 11.5, 0.0, 0.0, 60],
-      ['五花腩', '豬腩肉 肥豬肉', 'cat_prot', '牛豬肉', '🥓', 0, 0.72, 360, 0.0, 13.5, 34.0, 0.0, 0.0, 52],
-      // --- 蛋白質：海鮮 ---
-      ['三文魚', '鮭魚 三文魚柳', 'cat_prot', '海鮮', '🐟', 0, 0.82, 208, 0.0, 20.4, 13.4, 0.0, 0.0, 59],
-      ['急凍鯛魚柳', '鯛魚片 吳郭魚', 'cat_prot', '海鮮', '🐠', 0, 0.8, 96, 0.0, 20.1, 1.7, 0.0, 0.0, 52],
-      ['龍脷柳', '比目魚 魚柳', 'cat_prot', '海鮮', '🐟', 0, 0.8, 90, 0.0, 18.8, 1.4, 0.0, 0.0, 85],
-      ['鯖魚', '挪威鯖魚', 'cat_prot', '海鮮', '🐟', 0, 0.8, 225, 0.0, 19.0, 16.0, 0.0, 0.0, 90],
-      ['急凍蝦仁', '海蝦 蝦肉', 'cat_prot', '海鮮', '🦐', 0, 0.75, 85, 0.5, 19.5, 0.6, 0.0, 0.0, 145],
-      ['帶子', '干貝 帆立貝', 'cat_prot', '海鮮', '🐚', 0, 0.78, 78, 2.5, 16.0, 0.5, 0.0, 0.0, 160],
-      ['魷魚 / 花枝', '透抽 墨魚', 'cat_prot', '海鮮', '🦑', 0, 0.75, 82, 2.0, 16.5, 0.9, 0.0, 0.0, 195],
-      ['吞拿魚（水浸罐頭）', '鮪魚罐頭 水浸', 'cat_prot', '海鮮', '🥫', 1, 1.0, 108, 0.0, 24.5, 0.8, 0.0, 0.0, 320],
-      ['魚蛋 / 魚餅', '潮州魚蛋 港式魚蛋', 'cat_prot', '海鮮', '🍢', 1, 1.0, 118, 12.0, 11.5, 2.5, 1.2, 0.2, 580],
-      ['蟹柳', '仿蟹棒', 'cat_prot', '海鮮', '🦀', 1, 1.0, 95, 14.5, 7.6, 0.5, 3.0, 0.2, 540],
-      // --- 蛋白質：蛋豆乳 ---
-      ['雞蛋（全蛋）', '蛋 烚蛋 荷包蛋', 'cat_prot', '蛋豆乳', '🥚', 0, 0.95, 143, 0.7, 12.6, 9.5, 0.4, 0.0, 142],
-      ['蛋白', '雞蛋白 蛋白液', 'cat_prot', '蛋豆乳', '⚪', 0, 0.95, 52, 0.7, 10.9, 0.2, 0.7, 0.0, 166],
-      ['板豆腐', '硬豆腐 傳統豆腐', 'cat_prot', '蛋豆乳', '🧈', 0, 0.95, 88, 2.2, 8.5, 4.8, 0.5, 0.8, 12],
-      ['嫩豆腐', '滑豆腐 蒸豆腐', 'cat_prot', '蛋豆乳', '🧈', 0, 0.95, 58, 2.0, 5.5, 3.0, 0.4, 0.4, 8],
-      ['豆乾', '五香豆乾 白豆乾', 'cat_prot', '蛋豆乳', '🟫', 1, 1.0, 155, 4.5, 16.5, 8.0, 0.8, 1.2, 320],
-      ['百頁豆腐', '千頁豆腐', 'cat_prot', '蛋豆乳', '🧈', 1, 1.0, 198, 5.0, 13.0, 14.0, 0.5, 0.5, 420],
-      ['毛豆仁', '枝豆', 'cat_prot', '蛋豆乳', '🫛', 0, 0.95, 122, 9.9, 11.9, 5.2, 2.2, 5.2, 6],
-      ['納豆', '日式納豆', 'cat_prot', '蛋豆乳', '🫘', 1, 1.0, 212, 12.6, 17.7, 11.0, 4.8, 5.4, 7],
+      // --- 碳水：飯類與根莖麵包 ---
+      ['白米', '絲苗米 白飯 珍珠米', 'cat_carb', '飯類', '🍚', 0, 2.25, 356, 78.5, 6.8, 0.6, 0.2, 0.6, 2, '', 0],
+      ['糙米', '糙米飯 粗糧', 'cat_carb', '飯類', '🌾', 0, 2.3, 360, 74.0, 7.8, 2.7, 0.7, 3.5, 5, '', 0],
+      ['紅米', '紅米飯 三色米', 'cat_carb', '飯類', '🍚', 0, 2.3, 358, 75.0, 8.0, 2.2, 0.6, 3.8, 5, '', 0],
+      ['藜麥', '三色藜麥 quinoa', 'cat_carb', '飯類', '🥣', 0, 2.9, 368, 64.2, 14.1, 6.1, 2.0, 7.0, 5, '', 0],
+      ['燕麥片（乾）', '桂格 麥皮 即食燕麥', 'cat_carb', '飯類', '🥣', 0, 3.8, 378, 66.0, 13.5, 6.5, 1.0, 10.2, 4, '', 0],
+      ['番薯 / 地瓜', '黃心番薯 甜薯', 'cat_carb', '根莖與麵包', '🍠', 0, 0.9, 108, 25.0, 1.6, 0.2, 6.0, 2.8, 35, '', 0],
+      ['紫薯', '紫心番薯', 'cat_carb', '根莖與麵包', '🍠', 0, 0.9, 112, 26.2, 1.8, 0.2, 5.2, 3.1, 28, '', 0],
+      ['薯仔 / 馬鈴薯', '土豆', 'cat_carb', '根莖與麵包', '🥔', 0, 0.92, 77, 17.5, 2.0, 0.1, 0.8, 2.2, 6, '', 0],
+      ['南瓜', '日本南瓜 栗子南瓜', 'cat_carb', '根莖與麵包', '🎃', 0, 0.9, 65, 15.5, 1.8, 0.2, 4.2, 2.5, 2, '', 0],
+      ['粟米 / 甜玉米（粒）', '玉米粒 栗米', 'cat_carb', '根莖與麵包', '🌽', 0, 0.95, 96, 21.0, 3.4, 1.2, 4.5, 2.7, 15, '', 0],
+      ['嘉頓生命麵包', '白麵包 方包 嘉頓', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 265, 48.5, 9.2, 3.8, 5.5, 2.4, 380, '片', 35],
+      ['嘉頓白方包', '三文治包 切皮方包', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 260, 49.0, 8.8, 3.2, 5.0, 2.0, 390, '片', 35],
+      ['全麥方包 / 麥包', '麥包 全麥吐司', 'cat_carb', '根莖與麵包', '🍞', 1, 1.0, 250, 43.0, 11.5, 3.5, 4.5, 6.0, 400, '片', 38],
+      ['貝果 Bagel', '原味貝果 bagel', 'cat_carb', '根莖與麵包', '🥯', 1, 1.0, 268, 53.0, 10.2, 1.5, 5.2, 2.3, 420, '個', 95],
+      ['菠蘿包', '港式麵包 茶餐廳', 'cat_carb', '根莖與麵包', '🥐', 1, 1.0, 355, 54.0, 7.5, 12.2, 18.0, 1.5, 310, '個', 70],
+      ['雞尾包', '椰絲包 港式麵包', 'cat_carb', '根莖與麵包', '🥖', 1, 1.0, 382, 52.0, 7.8, 16.0, 16.5, 2.0, 290, '個', 80],
+      ['墨西哥捲餅皮', 'wrap tortilla 餅皮', 'cat_carb', '根莖與麵包', '🫓', 1, 1.0, 305, 52.0, 8.2, 7.2, 2.2, 3.0, 620, '片', 40],
 
-      // --- 纖維蔬菜：葉菜 ---
-      ['菜心', '廣東菜心 港式青菜', 'cat_fiber', '葉菜', '🥬', 0, 0.8, 18, 3.0, 1.8, 0.2, 1.0, 1.6, 38],
-      ['芥蘭', '港式芥蘭', 'cat_fiber', '葉菜', '🥦', 0, 0.82, 26, 4.5, 2.4, 0.3, 1.2, 2.0, 25],
-      ['油麥菜', 'A菜 麥菜', 'cat_fiber', '葉菜', '🥬', 0, 0.8, 15, 2.6, 1.4, 0.2, 0.8, 1.4, 22],
-      ['生菜', '唐生菜 西生菜 美生菜', 'cat_fiber', '葉菜', '🥗', 0, 0.85, 14, 2.9, 0.9, 0.1, 1.8, 1.2, 10],
-      ['高麗菜 / 椰菜', '包菜 捲心菜', 'cat_fiber', '葉菜', '🥬', 0, 0.85, 25, 5.8, 1.3, 0.1, 3.2, 2.5, 18],
-      ['娃娃菜', '小大白菜', 'cat_fiber', '葉菜', '🥬', 0, 0.82, 14, 2.8, 1.2, 0.1, 1.2, 1.1, 15],
-      ['西蘭花', '青花菜 花椰菜', 'cat_fiber', '葉菜', '🥦', 0, 0.9, 34, 6.6, 2.8, 0.4, 1.7, 2.6, 33],
-      ['椰菜花', '白花椰菜', 'cat_fiber', '葉菜', '🥦', 0, 0.9, 25, 5.0, 1.9, 0.3, 1.9, 2.0, 30],
-      ['菠菜', '波菜', 'cat_fiber', '葉菜', '🌿', 0, 0.78, 23, 3.6, 2.9, 0.4, 0.4, 2.2, 79],
-      ['通菜 / 空心菜', '蕹菜', 'cat_fiber', '葉菜', '🌱', 0, 0.8, 22, 3.8, 2.6, 0.2, 0.8, 2.1, 95],
-      ['西芹', '西洋芹', 'cat_fiber', '葉菜', '🥬', 0, 0.9, 16, 3.0, 0.7, 0.2, 1.3, 1.6, 80],
-      // --- 纖維蔬菜：瓜果菇類 ---
-      ['翠玉瓜 / 節瓜', '櫛瓜 毛瓜', 'cat_fiber', '瓜果菇類', '🥒', 0, 0.88, 17, 3.1, 1.2, 0.3, 2.5, 1.0, 8],
-      ['青瓜', '小黃瓜', 'cat_fiber', '瓜果菇類', '🥒', 0, 0.95, 15, 3.6, 0.7, 0.1, 1.7, 0.7, 2],
-      ['番茄', '蕃茄 車厘茄', 'cat_fiber', '瓜果菇類', '🍅', 0, 0.9, 18, 3.9, 0.9, 0.2, 2.6, 1.2, 5],
-      ['冬瓜', '冬瓜塊', 'cat_fiber', '瓜果菇類', '🍈', 0, 0.9, 13, 3.0, 0.4, 0.2, 1.5, 0.8, 4],
-      ['白蘿蔔', '菜頭', 'cat_fiber', '瓜果菇類', '🥕', 0, 0.9, 18, 4.1, 0.6, 0.1, 2.5, 1.6, 21],
-      ['紅蘿蔔', '胡蘿蔔 甘筍', 'cat_fiber', '瓜果菇類', '🥕', 0, 0.9, 41, 9.6, 0.9, 0.2, 4.7, 2.8, 69],
-      ['四季豆', '敏豆', 'cat_fiber', '瓜果菇類', '🫛', 0, 0.9, 31, 7.0, 1.8, 0.2, 3.3, 2.7, 6],
-      ['秋葵', '羊角豆', 'cat_fiber', '瓜果菇類', '🫛', 0, 0.9, 33, 7.5, 1.9, 0.2, 1.5, 3.2, 7],
-      ['蘆筍', '露筍', 'cat_fiber', '瓜果菇類', '🌿', 0, 0.9, 20, 3.9, 2.2, 0.1, 1.9, 2.1, 2],
-      ['芽菜 / 豆芽', '銀芽 綠豆芽', 'cat_fiber', '瓜果菇類', '🌱', 0, 0.85, 30, 5.9, 3.0, 0.2, 4.1, 1.8, 6],
-      ['金針菇', '金菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 37, 7.8, 2.7, 0.3, 0.2, 2.7, 3],
-      ['杏鮑菇', '雞腿菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 35, 6.5, 2.8, 0.3, 1.5, 3.2, 4],
-      ['鮮冬菇', '香菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 34, 6.8, 2.2, 0.5, 2.4, 2.5, 9],
-      ['白玉菇 / 鴻喜菇', '本菇 蟹味菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 28, 5.5, 2.7, 0.3, 1.0, 3.0, 3],
-      ['黑木耳（濕）', '雲耳', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.95, 25, 6.0, 0.8, 0.1, 0.2, 2.8, 12],
-      ['海帶 / 昆布（濕）', '海帶結', 'cat_fiber', '瓜果菇類', '🌿', 0, 0.95, 18, 3.6, 1.1, 0.2, 0.3, 1.5, 230],
-      ['甜椒 / 彩椒', '三色椒 燈籠椒', 'cat_fiber', '瓜果菇類', '🫑', 0, 0.9, 28, 6.0, 1.0, 0.3, 4.2, 2.1, 4],
-      ['蓮藕', '藕片', 'cat_fiber', '瓜果菇類', '🪷', 0, 0.92, 74, 17.2, 2.6, 0.1, 0.5, 4.9, 40],
+      // --- 蛋白質：禽肉、牛豬、海鮮 ---
+      ['去皮雞胸肉', '雞胸 雞扒', 'cat_prot', '禽肉', '🍗', 0, 0.74, 110, 0.0, 23.0, 1.5, 0.0, 0.0, 65, '', 0],
+      ['即食雞胸肉', '便利店 舒肥雞胸 7-11', 'cat_prot', '禽肉', '🍗', 1, 1.0, 118, 1.5, 23.5, 1.8, 0.8, 0.0, 480, '包', 100],
+      ['去皮雞腿肉', '無骨雞扒 去皮雞髀', 'cat_prot', '禽肉', '🍖', 0, 0.74, 145, 0.0, 19.5, 7.0, 0.0, 0.0, 82, '', 0],
+      ['帶皮雞腿肉', '雞扒 雞髀', 'cat_prot', '禽肉', '🍗', 0, 0.75, 205, 0.0, 17.5, 14.5, 0.0, 0.0, 78, '', 0],
+      ['急凍雞中翼', '雞翼 雞翅', 'cat_prot', '禽肉', '🍗', 0, 0.75, 215, 0.0, 18.0, 15.5, 0.0, 0.0, 80, '隻', 40],
+      ['牛腱 / 瘦牛肉', '牛展 瘦牛', 'cat_prot', '牛豬肉', '🥩', 0, 0.72, 135, 0.0, 21.8, 4.8, 0.0, 0.0, 60, '', 0],
+      ['西冷牛扒', '沙朗 牛排', 'cat_prot', '牛豬肉', '🥩', 0, 0.74, 212, 0.0, 20.5, 14.0, 0.0, 0.0, 56, '', 0],
+      ['肥牛片', '打邊爐 肥牛 牛肉片', 'cat_prot', '牛豬肉', '🥓', 0, 0.72, 295, 0.0, 16.5, 25.0, 0.0, 0.0, 58, '', 0],
+      ['梅頭豬肉', '梅花肉 叉燒肉', 'cat_prot', '牛豬肉', '🍖', 0, 0.74, 192, 0.0, 18.5, 12.8, 0.0, 0.0, 58, '', 0],
+      ['瘦豬肉 / 豬展', '豬柳 瘦肉', 'cat_prot', '牛豬肉', '🍖', 0, 0.74, 138, 0.0, 21.8, 5.0, 0.0, 0.0, 55, '', 0],
+      ['瘦豬肉碎', '免治豬肉 豬絞肉', 'cat_prot', '牛豬肉', '🍖', 0, 0.75, 185, 0.0, 19.0, 11.5, 0.0, 0.0, 60, '', 0],
+      ['五花腩', '豬腩肉 肥豬肉', 'cat_prot', '牛豬肉', '🥓', 0, 0.72, 360, 0.0, 13.5, 34.0, 0.0, 0.0, 52, '', 0],
+      ['急凍大蝦仁', '海蝦 蝦肉 蝦仁', 'cat_prot', '海鮮', '🦐', 0, 0.75, 85, 0.5, 19.5, 0.6, 0.0, 0.0, 145, '', 0],
+      ['帶子 / 干貝', '帆立貝 急凍帶子', 'cat_prot', '海鮮', '🐚', 0, 0.78, 78, 2.5, 16.0, 0.5, 0.0, 0.0, 160, '', 0],
+      ['三文魚 / 鮭魚', '三文魚柳', 'cat_prot', '海鮮', '🐟', 0, 0.82, 208, 0.0, 20.4, 13.4, 0.0, 0.0, 59, '', 0],
+      ['鯛魚片', '急凍鯛魚柳 吳郭魚', 'cat_prot', '海鮮', '🐠', 0, 0.8, 96, 0.0, 20.1, 1.7, 0.0, 0.0, 52, '', 0],
+      ['龍脷柳 / 比目魚柳', '急凍魚柳', 'cat_prot', '海鮮', '🐟', 0, 0.8, 90, 0.0, 18.8, 1.4, 0.0, 0.0, 85, '', 0],
+      ['鯖魚', '挪威鯖魚', 'cat_prot', '海鮮', '🐟', 0, 0.8, 225, 0.0, 19.0, 16.0, 0.0, 0.0, 90, '', 0],
+      ['水浸吞拿魚', '罐頭吞拿魚 鮪魚', 'cat_prot', '海鮮', '🥫', 1, 1.0, 108, 0.0, 24.5, 0.8, 0.0, 0.0, 320, '', 0],
+      ['油浸吞拿魚', '罐頭油浸鮪魚', 'cat_prot', '海鮮', '🥫', 1, 1.0, 198, 0.0, 25.0, 10.5, 0.0, 0.0, 350, '', 0],
 
-      // --- 調味料與油 (單一計重 singleWeight=1) ---
-      ['橄欖油', '特級初榨橄欖油 油', 'cat_oil', '油類', '🫒', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 2],
-      ['菜籽油 / 花生油', '煮食油 沙拉油', 'cat_oil', '油類', '🫙', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 0],
-      ['麻油 / 香油', '芝蔴油', 'cat_oil', '油類', '🫙', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 0],
-      ['無鹽牛油', '奶油 butter', 'cat_oil', '油類', '🧈', 1, 1.0, 717, 0.1, 0.9, 81.1, 0.1, 0.0, 11],
-      ['李錦記舊庄特級蠔油', '蠔油 港式醬料', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 118, 25.0, 3.2, 0.2, 18.0, 0.4, 3950],
-      ['生抽 / 醬油', '李錦記生抽 豉油', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 58, 7.2, 6.8, 0.0, 2.5, 0.0, 5600],
-      ['老抽', '頭抽 豉油', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 95, 16.0, 6.2, 0.0, 10.5, 0.0, 5200],
-      ['魚露', '泰式魚露', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 35, 3.6, 5.1, 0.0, 3.0, 0.0, 7800],
-      ['味醂', '日式味醂', 'cat_oil', '中港醬料', '🍶', 1, 1.0, 225, 44.0, 0.2, 0.0, 38.0, 0.0, 15],
-      ['米醋 / 烏醋', '浙醋 陳醋', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 24, 5.0, 0.4, 0.0, 1.5, 0.0, 120],
-      ['沙茶醬', '牛頭牌沙茶醬', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 650, 12.0, 8.5, 64.0, 3.0, 1.0, 1450],
-      ['辣椒油 / 老干媽', '辣油 辣醬', 'cat_oil', '中港醬料', '🌶️', 1, 1.0, 680, 11.0, 5.0, 68.0, 2.0, 1.5, 1600],
-      ['番茄醬', '茄汁 亨氏', 'cat_oil', '其他調味', '🍅', 1, 1.0, 112, 26.0, 1.3, 0.2, 22.0, 0.5, 980],
-      ['低糖燒肉醬 / 照燒醬', '日式照燒醬', 'cat_oil', '其他調味', '🥫', 1, 1.0, 130, 24.0, 4.0, 0.5, 15.0, 0.2, 2800],
-      ['甜辣醬', '泰式雞醬', 'cat_oil', '其他調味', '🌶️', 1, 1.0, 175, 42.0, 0.5, 0.2, 38.0, 0.5, 1400],
-      ['沙律醬 / 蛋黃醬', '美乃滋 卡夫', 'cat_oil', '其他調味', '🥣', 1, 1.0, 680, 2.5, 1.0, 74.0, 2.0, 0.0, 620],
-      ['低脂凱撒醬 / 和風醬', '沙律汁', 'cat_oil', '其他調味', '🥗', 1, 1.0, 140, 12.0, 2.0, 9.0, 8.0, 0.2, 1150],
-      ['黑胡椒醬', '黑椒汁', 'cat_oil', '其他調味', '🥣', 1, 1.0, 110, 16.0, 2.2, 4.0, 8.0, 0.8, 1350],
-      ['咖哩塊', '日式咖哩磚', 'cat_oil', '其他調味', '🍛', 1, 1.0, 495, 44.0, 6.5, 32.0, 10.0, 3.0, 4100],
-      ['洋蔥粉 / 蒜蓉', '乾香料 調味粉', 'cat_oil', '其他調味', '🧄', 1, 1.0, 145, 31.0, 6.0, 0.5, 1.5, 2.2, 20],
-      ['白砂糖', '糖 冰糖', 'cat_oil', '其他調味', '🧂', 1, 1.0, 387, 100.0, 0.0, 0.0, 100.0, 0.0, 1],
-      ['蜂蜜', '蜜糖', 'cat_oil', '其他調味', '🍯', 1, 1.0, 304, 82.4, 0.3, 0.0, 82.1, 0.2, 4],
-      ['羅漢果糖 / 零卡代糖', '赤藻糖醇 代糖', 'cat_oil', '其他調味', '✨', 1, 1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0],
-      ['鹽', '幼鹽 玫瑰鹽', 'cat_oil', '其他調味', '🧂', 1, 1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 38758],
-      ['車打芝士片', '起司片 芝士', 'cat_oil', '其他調味', '🧀', 1, 1.0, 315, 4.0, 18.0, 25.0, 2.5, 0.0, 1250],
-      ['馬蘇里拉芝士碎', '拉絲芝士 莫札瑞拉', 'cat_oil', '其他調味', '🧀', 1, 1.0, 295, 2.5, 24.0, 21.0, 1.0, 0.0, 620],
-      ['忌廉 / 淡忌廉', '鮮奶油 whipping cream', 'cat_oil', '其他調味', '🥛', 1, 1.0, 340, 2.8, 2.1, 36.0, 2.8, 0.0, 38],
+      // --- 蛋白質：蛋豆乳與香港急凍丸餃 ---
+      ['雞蛋', '全蛋 雞蛋', 'cat_prot', '蛋豆乳', '🥚', 0, 0.95, 143, 0.7, 12.6, 9.5, 0.4, 0.0, 142, '隻', 50],
+      ['蛋白', '雞蛋白', 'cat_prot', '蛋豆乳', '⚪', 0, 0.95, 52, 0.7, 10.9, 0.2, 0.7, 0.0, 166, '隻', 33],
+      ['烚蛋 / 溏心蛋', '水煮蛋 便利店蛋', 'cat_prot', '蛋豆乳', '🥚', 1, 1.0, 150, 1.1, 12.6, 10.2, 0.6, 0.0, 240, '隻', 50],
+      ['蟹柳', '仿蟹棒 打邊爐', 'cat_prot', '急凍丸餃', '🦀', 1, 1.0, 95, 14.5, 7.6, 0.5, 3.0, 0.2, 540, '條', 15],
+      ['墨魚丸', '打邊爐 港式丸', 'cat_prot', '急凍丸餃', '🍡', 1, 1.0, 132, 13.5, 11.2, 3.5, 1.5, 0.2, 620, '粒', 20],
+      ['牛丸', '牛肉丸 撒尿牛丸', 'cat_prot', '急凍丸餃', '🍡', 1, 1.0, 195, 8.0, 14.5, 11.5, 1.2, 0.2, 680, '粒', 20],
+      ['貢丸', '豬肉丸', 'cat_prot', '急凍丸餃', '🍡', 1, 1.0, 238, 6.5, 13.8, 17.5, 1.5, 0.2, 650, '粒', 22],
+      ['魚蛋', '潮州魚蛋 魚丸', 'cat_prot', '急凍丸餃', '🍢', 1, 1.0, 118, 12.0, 11.5, 2.5, 1.2, 0.2, 580, '粒', 12],
+      ['灣仔碼頭急凍水餃', '水餃 急凍餃子 韭菜豬肉', 'cat_prot', '急凍丸餃', '🥟', 1, 1.0, 215, 25.5, 8.2, 8.8, 1.8, 1.2, 420, '隻', 20],
+      ['急凍鮮蝦雲吞', '雲吞 餛飩 蝦肉雲吞', 'cat_prot', '急凍丸餃', '🥟', 1, 1.0, 168, 20.5, 9.8, 5.2, 1.2, 0.8, 490, '隻', 18],
+      ['減鈉午餐肉', '梅林 世棒 spam 餐肉', 'cat_prot', '急凍丸餃', '🥫', 1, 1.0, 275, 4.5, 13.5, 22.5, 1.0, 0.0, 720, '片', 30],
+      ['芝士腸', '雞尾腸 脆皮腸', 'cat_prot', '急凍丸餃', '🌭', 1, 1.0, 285, 6.5, 12.5, 23.0, 1.8, 0.0, 820, '條', 20],
+      ['硬豆腐 / 板豆腐', '傳統豆腐 豆腐', 'cat_prot', '蛋豆乳', '🧈', 0, 0.95, 88, 2.2, 8.5, 4.8, 0.5, 0.8, 12, '', 0],
+      ['嫩豆腐', '滑豆腐 蒸豆腐', 'cat_prot', '蛋豆乳', '🧈', 0, 0.95, 58, 2.0, 5.5, 3.0, 0.4, 0.4, 8, '', 0],
+      ['玉子豆腐', '雞蛋豆腐 日本豆腐', 'cat_prot', '蛋豆乳', '🧈', 1, 1.0, 68, 3.2, 5.4, 3.6, 0.8, 0.2, 240, '條', 140],
+      ['百頁豆腐', '千頁豆腐', 'cat_prot', '蛋豆乳', '🧈', 1, 1.0, 198, 5.0, 13.0, 14.0, 0.5, 0.5, 420, '', 0],
+      ['無糖豆乾', '白豆乾 五香豆乾', 'cat_prot', '蛋豆乳', '🟫', 1, 1.0, 155, 4.5, 16.5, 8.0, 0.8, 1.2, 320, '', 0],
+      ['毛豆仁', '枝豆', 'cat_prot', '蛋豆乳', '🫛', 0, 0.95, 122, 9.9, 11.9, 5.2, 2.2, 5.2, 6, '', 0],
+      ['無糖希臘乳酪', '0% 希臘優格', 'cat_prot', '蛋豆乳', '🥣', 1, 1.0, 59, 3.6, 10.2, 0.2, 3.2, 0.0, 36, '', 0],
+      ['原味希臘乳酪', '全脂希臘乳酪 優格', 'cat_prot', '蛋豆乳', '🥣', 1, 1.0, 97, 3.9, 9.0, 5.0, 3.6, 0.0, 35, '', 0],
+      ['十字牌低脂奶', '低脂牛奶 鮮奶', 'cat_prot', '蛋豆乳', '🥛', 1, 1.0, 46, 4.8, 3.4, 1.5, 4.8, 0.0, 46, '盒', 236],
+      ['十字牌脫脂奶', '脫脂牛奶 零脂奶', 'cat_prot', '蛋豆乳', '🥛', 1, 1.0, 35, 4.9, 3.4, 0.2, 4.9, 0.0, 48, '盒', 236],
+      ['十字牌純鮮奶', '全脂牛奶 屋仔奶', 'cat_prot', '蛋豆乳', '🥛', 1, 1.0, 64, 4.7, 3.3, 3.6, 4.7, 0.0, 45, '盒', 236],
+      ['低脂芝士片', '起司片 卡夫芝士', 'cat_prot', '蛋豆乳', '🧀', 1, 1.0, 225, 6.5, 22.0, 12.0, 4.0, 0.0, 1150, '片', 20],
+      ['帕瑪森芝士粉', '芝士粉 巴馬臣', 'cat_prot', '蛋豆乳', '🧀', 1, 1.0, 420, 4.0, 38.0, 28.0, 0.8, 0.0, 1520, '', 0],
 
-      // --- 飲品點心 (單一計重 singleWeight=1) ---
-      ['維他無糖豆奶', '維他奶 無糖 豆漿', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 32, 1.2, 3.0, 1.6, 0.0, 0.5, 32],
-      ['維他低糖豆奶', '維他奶 低糖 豆漿', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 42, 4.5, 2.4, 1.5, 3.6, 0.4, 42],
-      ['維他奶鈣思寶無糖高鈣豆奶', '鈣思寶 高鈣', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 30, 1.4, 2.8, 1.5, 0.0, 0.5, 35],
-      ['十字牌脫脂奶', '鮮奶 脫脂牛奶', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 35, 4.9, 3.4, 0.2, 4.9, 0.0, 48],
-      ['十字牌低脂奶', '鮮奶 低脂牛奶', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 46, 4.8, 3.4, 1.5, 4.8, 0.0, 46],
-      ['明治高鈣低脂奶', '明治鮮奶', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 48, 5.0, 3.5, 1.5, 5.0, 0.0, 45],
-      ['Oatly 燕麥奶（原味）', '植物奶 燕麥奶', 'cat_drink', '豆奶乳品', '🥛', 1, 1.0, 46, 6.7, 1.0, 1.5, 4.0, 0.8, 42],
-      ['無糖希臘乳酪 (0%)', '希臘優格 零脂乳酪', 'cat_drink', '豆奶乳品', '🥣', 1, 1.0, 59, 3.6, 10.2, 0.2, 3.2, 0.0, 36],
-      ['原味低脂乳酪', '低脂優格', 'cat_drink', '豆奶乳品', '🥣', 1, 1.0, 63, 7.0, 5.2, 1.5, 6.5, 0.0, 65],
-      ['乳清蛋白粉（原味/朱古力）', 'protein powder 蛋白粉', 'cat_drink', '豆奶乳品', '🥤', 1, 1.0, 390, 8.0, 78.0, 4.5, 3.5, 1.0, 220],
-      ['蘋果', '富士蘋果', 'cat_drink', '輕食點心', '🍎', 1, 1.0, 52, 13.8, 0.3, 0.2, 10.4, 2.4, 1],
-      ['香蕉', '大蕉', 'cat_drink', '輕食點心', '🍌', 1, 1.0, 89, 22.8, 1.1, 0.3, 12.2, 2.6, 1],
-      ['藍莓', '新鮮藍莓', 'cat_drink', '輕食點心', '🫐', 1, 1.0, 57, 14.5, 0.7, 0.3, 10.0, 2.4, 1],
-      ['士多啤梨', '草莓', 'cat_drink', '輕食點心', '🍓', 1, 1.0, 32, 7.7, 0.7, 0.3, 4.9, 2.0, 1],
-      ['奇異果', '金奇異果 綠奇異果', 'cat_drink', '輕食點心', '🥝', 1, 1.0, 61, 14.7, 1.1, 0.5, 9.0, 3.0, 3],
-      ['牛油果', '酪梨', 'cat_drink', '輕食點心', '🥑', 1, 1.0, 160, 8.5, 2.0, 14.7, 0.7, 6.7, 7],
-      ['火龍果', '紅肉火龍果', 'cat_drink', '輕食點心', '🐉', 1, 1.0, 51, 12.5, 1.1, 0.4, 8.5, 2.0, 2],
-      ['提子', '葡萄 青提', 'cat_drink', '輕食點心', '🍇', 1, 1.0, 69, 18.1, 0.7, 0.2, 15.5, 0.9, 2],
-      ['無調味杏仁', '杏仁果 堅果', 'cat_drink', '輕食點心', '🥜', 1, 1.0, 579, 21.6, 21.2, 49.9, 4.4, 12.5, 1],
-      ['無調味核桃', '合桃 堅果', 'cat_drink', '輕食點心', '🥜', 1, 1.0, 654, 13.7, 15.2, 65.2, 2.6, 6.7, 2],
-      ['無糖花生醬', '純花生醬', 'cat_drink', '輕食點心', '🥜', 1, 1.0, 598, 20.0, 25.0, 50.0, 4.5, 6.0, 15],
-      ['黑朱古力 (85%)', '黑巧克力', 'cat_drink', '輕食點心', '🍫', 1, 1.0, 598, 24.0, 8.5, 48.0, 14.0, 11.0, 20]
+      // --- 纖維蔬菜：香港街市常見蔬菜與水果 ---
+      ['菜心', '廣東菜心 港式青菜', 'cat_fiber', '葉菜', '🥬', 0, 0.8, 18, 3.0, 1.8, 0.2, 1.0, 1.6, 38, '', 0],
+      ['芥蘭', '港式芥蘭', 'cat_fiber', '葉菜', '🥦', 0, 0.82, 26, 4.5, 2.4, 0.3, 1.2, 2.0, 25, '', 0],
+      ['油麥菜', 'A菜 麥菜', 'cat_fiber', '葉菜', '🥬', 0, 0.8, 15, 2.6, 1.4, 0.2, 0.8, 1.4, 22, '', 0],
+      ['生菜 / 唐生菜', '西生菜 美生菜', 'cat_fiber', '葉菜', '🥗', 0, 0.85, 14, 2.9, 0.9, 0.1, 1.8, 1.2, 10, '', 0],
+      ['娃娃菜', '小大白菜', 'cat_fiber', '葉菜', '🥬', 0, 0.82, 14, 2.8, 1.2, 0.1, 1.2, 1.1, 15, '', 0],
+      ['高麗菜 / 椰菜', '包菜 捲心菜', 'cat_fiber', '葉菜', '🥬', 0, 0.85, 25, 5.8, 1.3, 0.1, 3.2, 2.5, 18, '', 0],
+      ['大白菜', '黃芽白 紹菜', 'cat_fiber', '葉菜', '🥬', 0, 0.82, 13, 2.2, 1.5, 0.2, 1.2, 1.0, 65, '', 0],
+      ['西蘭花', '青花菜 花椰菜', 'cat_fiber', '葉菜', '🥦', 0, 0.9, 34, 6.6, 2.8, 0.4, 1.7, 2.6, 33, '', 0],
+      ['椰菜花', '白花椰菜', 'cat_fiber', '葉菜', '🥦', 0, 0.9, 25, 5.0, 1.9, 0.3, 1.9, 2.0, 30, '', 0],
+      ['菠菜', '波菜', 'cat_fiber', '葉菜', '🌿', 0, 0.78, 23, 3.6, 2.9, 0.4, 0.4, 2.2, 79, '', 0],
+      ['通菜 / 空心菜', '蕹菜', 'cat_fiber', '葉菜', '🌱', 0, 0.8, 22, 3.8, 2.6, 0.2, 0.8, 2.1, 95, '', 0],
+      ['翠玉瓜 / 櫛瓜', '西葫蘆', 'cat_fiber', '瓜果菇類', '🥒', 0, 0.88, 17, 3.1, 1.2, 0.3, 2.5, 1.0, 8, '', 0],
+      ['青瓜 / 小黃瓜', '胡瓜', 'cat_fiber', '瓜果菇類', '🥒', 0, 0.95, 15, 3.6, 0.7, 0.1, 1.7, 0.7, 2, '', 0],
+      ['蕃茄', '番茄 大蕃茄', 'cat_fiber', '瓜果菇類', '🍅', 0, 0.9, 18, 3.9, 0.9, 0.2, 2.6, 1.2, 5, '', 0],
+      ['車厘茄', '小番茄 聖女果', 'cat_fiber', '瓜果菇類', '🍅', 1, 1.0, 22, 4.8, 0.9, 0.2, 3.5, 1.5, 6, '', 0],
+      ['冬瓜', '冬瓜塊', 'cat_fiber', '瓜果菇類', '🍈', 0, 0.9, 13, 3.0, 0.4, 0.2, 1.5, 0.8, 4, '', 0],
+      ['節瓜', '毛瓜', 'cat_fiber', '瓜果菇類', '🥒', 0, 0.9, 16, 3.2, 0.7, 0.1, 1.6, 1.0, 5, '', 0],
+      ['白蘿蔔', '菜頭', 'cat_fiber', '瓜果菇類', '🥕', 0, 0.9, 18, 4.1, 0.6, 0.1, 2.5, 1.6, 21, '', 0],
+      ['紅蘿蔔', '胡蘿蔔 甘筍', 'cat_fiber', '瓜果菇類', '🥕', 0, 0.9, 41, 9.6, 0.9, 0.2, 4.7, 2.8, 69, '', 0],
+      ['四季豆', '敏豆', 'cat_fiber', '瓜果菇類', '🫛', 0, 0.9, 31, 7.0, 1.8, 0.2, 3.3, 2.7, 6, '', 0],
+      ['秋葵', '羊角豆', 'cat_fiber', '瓜果菇類', '🫛', 0, 0.9, 33, 7.5, 1.9, 0.2, 1.5, 3.2, 7, '', 0],
+      ['芽菜', '銀芽 綠豆芽', 'cat_fiber', '瓜果菇類', '🌱', 0, 0.85, 30, 5.9, 3.0, 0.2, 4.1, 1.8, 6, '', 0],
+      ['金針菇', '金菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 37, 7.8, 2.7, 0.3, 0.2, 2.7, 3, '', 0],
+      ['鮮冬菇 / 香菇', '冬菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 34, 6.8, 2.2, 0.5, 2.4, 2.5, 9, '', 0],
+      ['杏鮑菇', '雞腿菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 35, 6.5, 2.8, 0.3, 1.5, 3.2, 4, '', 0],
+      ['秀珍菇', '蠔菇', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.8, 33, 6.1, 3.3, 0.4, 1.1, 2.3, 18, '', 0],
+      ['黑木耳（濕）', '雲耳', 'cat_fiber', '瓜果菇類', '🍄', 0, 0.95, 25, 6.0, 0.8, 0.1, 0.2, 2.8, 12, '', 0],
+      ['海帶芽（濕）', '裙帶菜', 'cat_fiber', '瓜果菇類', '🌿', 0, 0.95, 18, 3.6, 1.1, 0.2, 0.3, 1.5, 230, '', 0],
+      ['牛油果', '酪梨', 'cat_fiber', '瓜果菇類', '🥑', 1, 1.0, 160, 8.5, 2.0, 14.7, 0.7, 6.7, 7, '半個', 75],
+      ['蘋果', '富士蘋果', 'cat_fiber', '瓜果菇類', '🍎', 1, 1.0, 52, 13.8, 0.3, 0.2, 10.4, 2.4, 1, '個', 180],
+      ['香蕉', '大蕉', 'cat_fiber', '瓜果菇類', '🍌', 1, 1.0, 89, 22.8, 1.1, 0.3, 12.2, 2.6, 1, '條', 110],
+      ['藍莓', '新鮮藍莓', 'cat_fiber', '瓜果菇類', '🫐', 1, 1.0, 57, 14.5, 0.7, 0.3, 10.0, 2.4, 1, '', 0],
+      ['奇異果', '金奇異果 綠奇異果', 'cat_fiber', '瓜果菇類', '🥝', 1, 1.0, 61, 14.7, 1.1, 0.5, 9.0, 3.0, 3, '個', 80],
+      ['火龍果', '紅肉火龍果', 'cat_fiber', '瓜果菇類', '🐉', 1, 1.0, 51, 12.5, 1.1, 0.4, 8.5, 2.0, 2, '', 0],
+
+      // --- 調味料與油（全部 singleWeight = 1） ---
+      ['橄欖油', '特級初榨橄欖油 油', 'cat_oil', '油類', '🫒', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 2, '', 0],
+      ['牛油果油', '酪梨油 高溫油', 'cat_oil', '油類', '🫒', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 0, '', 0],
+      ['花生油 / 煮食油', '菜籽油 粟米油', 'cat_oil', '油類', '🫙', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 0, '', 0],
+      ['無鹽牛油', '奶油 butter', 'cat_oil', '油類', '🧈', 1, 1.0, 717, 0.1, 0.9, 81.1, 0.1, 0.0, 11, '', 0],
+      ['李錦記舊庄特級蠔油', '蠔油 港式醬料', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 118, 25.0, 3.2, 0.2, 18.0, 0.4, 3950, '', 0],
+      ['生抽 / 醬油', '李錦記生抽 豉油', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 58, 7.2, 6.8, 0.0, 2.5, 0.0, 5600, '', 0],
+      ['減鹽生抽', '低鈉醬油 薄鹽醬油', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 55, 7.0, 6.5, 0.0, 2.0, 0.0, 3400, '', 0],
+      ['老抽', '頭抽 豉油', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 95, 16.0, 6.2, 0.0, 10.5, 0.0, 5200, '', 0],
+      ['麻油 / 芝麻油', '香油 芝蔴油', 'cat_oil', '油類', '🫙', 1, 1.0, 884, 0.0, 0.0, 100.0, 0.0, 0.0, 0, '', 0],
+      ['沙茶醬', '牛頭牌沙茶醬', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 650, 12.0, 8.5, 64.0, 3.0, 1.0, 1450, '', 0],
+      ['柱侯醬', '李錦記柱侯醬', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 215, 28.0, 6.5, 8.5, 22.0, 2.0, 3850, '', 0],
+      ['XO醬', '干貝醬 瑤柱醬', 'cat_oil', '中港醬料', '🥫', 1, 1.0, 480, 14.0, 12.0, 42.0, 6.0, 1.2, 2200, '', 0],
+      ['豆瓣醬', '辣豆瓣醬', 'cat_oil', '中港醬料', '🌶️', 1, 1.0, 145, 18.0, 7.5, 5.0, 8.0, 3.0, 4600, '', 0],
+      ['日式胡麻醬', '芝麻醬 焙煎胡麻醬', 'cat_oil', '其他調味', '🥗', 1, 1.0, 395, 14.0, 4.5, 36.0, 11.0, 1.5, 1280, '', 0],
+      ['照燒汁', '日式燒肉醬', 'cat_oil', '其他調味', '🥫', 1, 1.0, 130, 24.0, 4.0, 0.5, 15.0, 0.2, 2800, '', 0],
+      ['味醂', '日式味醂', 'cat_oil', '其他調味', '🍶', 1, 1.0, 225, 44.0, 0.2, 0.0, 38.0, 0.0, 15, '', 0],
+      ['料酒 / 米酒', '紹興酒 煮食酒', 'cat_oil', '其他調味', '🍶', 1, 1.0, 125, 4.5, 0.5, 0.0, 1.0, 0.0, 40, '', 0],
+      ['魚露', '泰式魚露', 'cat_oil', '中港醬料', '🫙', 1, 1.0, 35, 3.6, 5.1, 0.0, 3.0, 0.0, 7800, '', 0],
+      ['辣油 / 辣椒醬', '老干媽 潮州辣椒油', 'cat_oil', '中港醬料', '🌶️', 1, 1.0, 680, 11.0, 5.0, 68.0, 2.0, 1.5, 1600, '', 0],
+      ['番茄醬', '茄汁 亨氏', 'cat_oil', '其他調味', '🍅', 1, 1.0, 112, 26.0, 1.3, 0.2, 22.0, 0.5, 980, '', 0],
+      ['沙律醬 / 美乃滋', '蛋黃醬 卡夫', 'cat_oil', '其他調味', '🥣', 1, 1.0, 680, 2.5, 1.0, 74.0, 2.0, 0.0, 620, '', 0],
+      ['味椒鹽', '椒鹽 淮鹽', 'cat_oil', '其他調味', '🧂', 1, 1.0, 120, 24.0, 4.0, 1.0, 2.0, 5.0, 22000, '', 0],
+      ['黑胡椒', '黑椒碎', 'cat_oil', '其他調味', '🧂', 1, 1.0, 251, 64.0, 10.4, 3.3, 0.6, 25.3, 20, '', 0],
+      ['洋蔥粉', '乾香料 調味粉', 'cat_oil', '其他調味', '🧂', 1, 1.0, 341, 79.0, 10.4, 1.0, 6.6, 15.2, 73, '', 0],
+      ['蒜粉', '大蒜粉 乾香料', 'cat_oil', '其他調味', '🧄', 1, 1.0, 331, 72.7, 16.6, 0.7, 2.4, 9.0, 60, '', 0],
+      ['白糖', '砂糖 冰糖', 'cat_oil', '其他調味', '🧂', 1, 1.0, 387, 100.0, 0.0, 0.0, 100.0, 0.0, 1, '', 0],
+      ['羅漢果代糖', '赤藻糖醇 零卡糖', 'cat_oil', '其他調味', '✨', 1, 1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, '', 0],
+      ['蜂蜜', '蜜糖', 'cat_oil', '其他調味', '🍯', 1, 1.0, 304, 82.4, 0.3, 0.0, 82.1, 0.2, 4, '', 0],
+      ['雞粉', '家樂牌雞粉', 'cat_oil', '中港醬料', '🧂', 1, 1.0, 210, 32.0, 14.0, 2.5, 14.0, 0.0, 16500, '', 0],
+
+      // --- 飲品點心（全部 singleWeight = 1） ---
+      ['維他奶無糖豆奶', '維他無糖 豆漿', 'cat_drink', '港式飲品', '🥛', 1, 1.0, 32, 1.2, 3.0, 1.6, 0.0, 0.5, 32, '盒', 250],
+      ['維他奶低糖豆奶', '維他低糖 豆漿', 'cat_drink', '港式飲品', '🥛', 1, 1.0, 42, 4.5, 2.4, 1.5, 3.6, 0.4, 42, '盒', 250],
+      ['維他奶鈣思寶無糖高鈣', '鈣思寶 高鈣豆奶', 'cat_drink', '港式飲品', '🥛', 1, 1.0, 30, 1.4, 2.8, 1.5, 0.0, 0.5, 35, '盒', 250],
+      ['維他檸檬茶原味', 'VLT 紙包檸檬茶', 'cat_drink', '港式飲品', '🧃', 1, 1.0, 54, 13.5, 0.0, 0.0, 13.4, 0.0, 15, '盒', 250],
+      ['維他檸檬茶低糖', '低糖VLT 檸檬茶', 'cat_drink', '港式飲品', '🧃', 1, 1.0, 20, 4.9, 0.0, 0.0, 4.8, 0.0, 15, '盒', 250],
+      ['無糖烏龍茶', '道地 淳茶舍 支裝茶', 'cat_drink', '港式飲品', '🍵', 1, 1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 12, '枝', 500],
+      ['無糖玄米茶', '伊藤園 支裝茶', 'cat_drink', '港式飲品', '🍵', 1, 1.0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 10, '枝', 500],
+      ['益力多原味', '紅蓋益力多 養樂多', 'cat_drink', '港式飲品', '🍼', 1, 1.0, 72, 16.5, 1.2, 0.1, 15.8, 0.0, 20, '枝', 100],
+      ['益力多低糖', '綠蓋益力多 少甜', 'cat_drink', '港式飲品', '🍼', 1, 1.0, 48, 10.2, 1.2, 0.1, 4.5, 3.0, 22, '枝', 100],
+      ['黑白淡奶', '花奶 港式奶茶', 'cat_drink', '港式飲品', '🥫', 1, 1.0, 142, 10.5, 7.2, 7.8, 10.5, 0.0, 115, '', 0],
+      ['美式黑咖啡', 'Americano 黑啡', 'cat_drink', '港式飲品', '☕', 1, 1.0, 2, 0.3, 0.1, 0.0, 0.0, 0.0, 2, '杯', 300],
+      ['無糖鮮奶拿鐵', 'Latte 鮮奶咖啡', 'cat_drink', '港式飲品', '☕', 1, 1.0, 45, 3.5, 2.4, 2.4, 3.4, 0.0, 32, '杯', 300],
+      ['盒裝豆腐花', '百福豆腐花', 'cat_drink', '輕食點心', '🍮', 1, 1.0, 52, 5.5, 3.8, 1.6, 4.0, 0.3, 18, '盒', 200],
+      ['無糖杏仁奶', 'Almond milk', 'cat_drink', '港式飲品', '🥛', 1, 1.0, 15, 0.4, 0.5, 1.2, 0.0, 0.3, 65, '杯', 240],
+      ['燕麥奶', 'Oatly 燕麥奶', 'cat_drink', '港式飲品', '🥛', 1, 1.0, 46, 6.7, 1.0, 1.5, 4.0, 0.8, 42, '杯', 240],
+      ['即食紫菜 / 海苔', '小老闆 韓國紫菜', 'cat_drink', '輕食點心', '🍙', 1, 1.0, 485, 36.0, 28.0, 26.0, 2.0, 22.0, 1450, '小包', 4],
+      ['原味無調味杏仁 / 堅果', '杏仁果 綜合堅果', 'cat_drink', '輕食點心', '🥜', 1, 1.0, 579, 21.6, 21.2, 49.9, 4.4, 12.5, 1, '一小把', 20]
     ];
 
     const HK_FOOD_DB = RAW_HK_DB.map(r => ({
       name: r[0], aliases: r[1], defaultCat: r[2], defaultSub: r[3], emoji: r[4],
       singleWeight: !!r[5], cookRatio: r[6],
-      nut: { kcal: r[7], carbs: r[8], protein: r[9], fat: r[10], sugar: r[11], fiber: r[12], sodium: r[13] }
+      nut: { kcal: r[7], carbs: r[8], protein: r[9], fat: r[10], sugar: r[11], fiber: r[12], sodium: r[13] },
+      unitLabel: r[14] || '', unitG: r[15] || 0
     }));
 
-    // ============== 4. 預設初始廚房狀態 ==============
+    // ============== 4. 預設狀態與 LocalStorage 持久化 ==============
+    const STORAGE_KEY = 'cotton_kitchen_v2_state';
+
     function createDefaultState() {
       const categories = [
         { id: 'cat_carb', name: '碳水', emoji: '🍚', singleWeightDefault: false, subs: ['麵食', '飯類', '根莖與麵包'] },
-        { id: 'cat_prot', name: '蛋白質', emoji: '🍗', singleWeightDefault: false, subs: ['禽肉', '牛豬肉', '海鮮', '蛋豆乳'] },
+        { id: 'cat_prot', name: '蛋白質', emoji: '🍗', singleWeightDefault: false, subs: ['禽肉', '牛豬肉', '海鮮', '蛋豆乳', '急凍丸餃'] },
         { id: 'cat_fiber', name: '纖維蔬菜', emoji: '🥬', singleWeightDefault: false, subs: ['葉菜', '瓜果菇類'] },
         { id: 'cat_oil', name: '調味料與油', emoji: '🧂', singleWeightDefault: true, subs: ['油類', '中港醬料', '其他調味'] },
-        { id: 'cat_drink', name: '飲品點心', emoji: '🥤', singleWeightDefault: true, subs: ['豆奶乳品', '輕食點心'] }
+        { id: 'cat_drink', name: '飲品點心', emoji: '🥤', singleWeightDefault: true, subs: ['港式飲品', '輕食點心'] }
       ];
 
-      // 精選 14 項初始示範食材（不含生洋蔥與生薑）
+      // 預設示範冰箱食材（不含生洋蔥與生薑）
       const starters = [
-        '意大利粉 / 通粉（乾）', '白米', '出前一丁麻油味（整包）',
-        '去皮雞胸肉', '去皮雞腿肉', '急凍蝦仁', '雞蛋（全蛋）',
-        '高麗菜 / 椰菜', '菜心', '西蘭花',
-        '橄欖油', '李錦記舊庄特級蠔油', '生抽 / 醬油', '維他無糖豆奶'
+        '意大利粉 / 通粉（乾）', '出前一丁麻油味（整包）', '辛拉麵原味（整包）', '白米',
+        '去皮雞胸肉', '雞蛋', '急凍大蝦仁',
+        '高麗菜 / 椰菜', '菜心',
+        '橄欖油', '李錦記舊庄特級蠔油', '維他奶無糖豆奶'
       ];
 
       const ingredients = starters.map((name, i) => {
@@ -1066,16 +1177,19 @@
           emoji: ref.emoji,
           mainCat: ref.defaultCat,
           subCat: ref.defaultSub,
-          stock: ref.singleWeight ? null : 500, // null 代表「常備」
+          stock: ref.singleWeight ? null : 500,
           singleWeight: ref.singleWeight,
           cookRatio: ref.cookRatio,
+          unitLabel: ref.unitLabel,
+          unitG: ref.unitG,
           nut: { ...ref.nut }
         };
       });
 
       return {
-        profile: { shopName: '棉棉小廚房', subtitle: '專屬飲控雙人小廚房 💕' },
-        theme: { primary: '#FADADD', secondary: '#D6EEFF' },
+        version: 2,
+        profile: { shopName: '棉棉小廚房', subtitle: '專屬飲控雙人小廚房 💕', targetKcal: 1500, targetProt: 90 },
+        theme: { primary: '#FADADD', secondary: '#D6EEFF', top: '#E8F5FF' },
         categories,
         ingredients,
         cart: [],
@@ -1083,20 +1197,42 @@
       };
     }
 
-    // ============== 5. 全域狀態與營養換算 ==============
-    let state = createDefaultState();
-    let activeMainCat = 'cat_carb';
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            theme: { ...def.theme, ...(parsed.theme || {}) }
+          };
+        }
+      } catch (e) {
+        console.warn('Load state error:', e);
+      }
+      return createDefaultState();
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Save state error:', e);
+      }
+    }
+
+    // ============== 5. 全域變數與計算工具 ==============
+    let state = loadState();
+    let activeMainCat = state.categories[0]?.id || 'cat_carb';
     let activeSubCat = '全部';
     let orderMode = 'order';
     let currentWeightIng = null;
     let currentReceipt = null;
     let cartMealTag = getDefaultMealTag();
     let ingEnergyUnit = 'kcal';
-
-    // Firebase 狀態
-    let db = null, auth = null, currentUser = null, unsubscribeRoom = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mianmian-kitchen-v2';
-    let roomCode = (new URLSearchParams(window.location.search).get('room') || 'LOVE88').toUpperCase();
 
     function getDefaultMealTag() {
       const h = new Date().getHours();
@@ -1105,7 +1241,6 @@
 
     function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
 
-    // 精準計算營養：熟重會先除以 cookRatio 換算回生重當量
     function computeItemNutrition(ing, weight, weightState) {
       const w = Number(weight) || 0;
       const ratio = Number(ing.cookRatio) || 1;
@@ -1124,89 +1259,6 @@
       };
     }
 
-    // ============== 6. Firebase 雲端即時同步 ==============
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncUI(false, '單機模式');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-        if (currentUser) subscribeToRoom(roomCode);
-      } catch (e) {
-        console.warn('Firebase fallback:', e);
-        updateSyncUI(false, '單機模式');
-      }
-    }
-
-    function subscribeToRoom(code) {
-      if (!db || !currentUser) return;
-      if (unsubscribeRoom) unsubscribeRoom();
-      roomCode = (code || 'LOVE88').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'LOVE88';
-      updateRoomDisplay();
-      updateSyncUI(true, '連線中...');
-
-      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'kitchens', roomCode);
-      unsubscribeRoom = onSnapshot(roomRef, (snap) => {
-        if (snap.exists()) {
-          const d = snap.data();
-          if (d.profile) state.profile = d.profile;
-          if (d.theme) state.theme = d.theme;
-          if (d.categories) state.categories = d.categories;
-          if (d.ingredients) state.ingredients = d.ingredients;
-          if (d.cart) state.cart = d.cart;
-          if (d.receipts) state.receipts = d.receipts;
-          applyTheme(state.theme.primary, state.theme.secondary, false);
-          renderAll();
-        } else {
-          saveStateToCloud();
-        }
-        updateSyncUI(true, '已同步');
-      }, (err) => {
-        console.error('Snapshot error:', err);
-        updateSyncUI(false, '離線');
-      });
-    }
-
-    async function saveStateToCloud() {
-      if (!db || !currentUser) return;
-      try {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'kitchens', roomCode);
-        await setDoc(roomRef, {
-          profile: state.profile,
-          theme: state.theme,
-          categories: state.categories,
-          ingredients: state.ingredients,
-          cart: state.cart,
-          receipts: state.receipts,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (err) {
-        console.error('Save error:', err);
-      }
-    }
-
-    function updateSyncUI(online, label) {
-      document.getElementById('syncDot').className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'}`;
-      document.getElementById('syncLabel').textContent = label;
-    }
-
-    function updateRoomDisplay() {
-      document.getElementById('headerRoomCode').textContent = roomCode;
-      document.getElementById('settingRoomCode').value = roomCode;
-      document.getElementById('modalCurrentRoom').textContent = roomCode;
-    }
-
     function showToast(msg) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
@@ -1215,25 +1267,36 @@
       window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
     }
 
-    // ============== 7. 主題與畫面渲染 ==============
-    function applyTheme(primary, secondary, shouldSave = true) {
-      state.theme = { primary, secondary };
+    function openConfirmModal(title, desc, onOk, icon = '⚠️') {
+      document.getElementById('confirmIcon').textContent = icon;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      const btn = document.getElementById('confirmOkBtn');
+      btn.onclick = () => { closeModal('confirmModal'); onOk(); };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    // ============== 6. 主題與畫面渲染 ==============
+    function applyTheme(primary, secondary, topBg, shouldSave = true) {
+      const top = topBg || secondary;
+      state.theme = { primary, secondary, top };
       document.documentElement.style.setProperty('--primary', primary);
       document.documentElement.style.setProperty('--secondary', secondary);
+      document.documentElement.style.setProperty('--top-bg', top);
       document.getElementById('customPrimaryColor').value = primary;
       document.getElementById('customSecondaryColor').value = secondary;
 
-      const svg = getKitchenLogoSVG(primary);
+      const svg = getKitchenLogoSVG();
       document.getElementById('shopLogoContainer').innerHTML = svg;
       document.getElementById('settingsIconPreview').innerHTML = svg;
-      setupPWAIconAndManifest(primary);
-      if (shouldSave) saveStateToCloud();
+      setupPWAIconAndManifest(top);
+      if (shouldSave) persistState();
     }
 
     function renderHeader() {
       document.getElementById('shopNameDisplay').textContent = state.profile.shopName;
       document.getElementById('shopSubtitleDisplay').textContent = state.profile.subtitle;
-      document.title = `${state.profile.shopName}｜雙人共享飲控點餐`;
+      document.title = `${state.profile.shopName} v2.0`;
     }
 
     function renderMainCategories() {
@@ -1279,7 +1342,6 @@
         return;
       }
 
-      // 依子分類分組顯示
       const groups = {};
       list.forEach(item => {
         const g = item.subCat || '其他';
@@ -1305,6 +1367,7 @@
                   <div class="flex items-center gap-1.5 mt-0.5">
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${lowStock ? 'bg-rose-50 text-rose-500' : 'bg-[#FAF6F8] text-[#8A7D84]'}">${stockText}${lowStock ? ' ⚠️' : ''}</span>
                     ${item.singleWeight ? `<span class="text-[10px] font-bold text-[#7D6E76]">淨重</span>` : ''}
+                    ${item.unitLabel && item.unitG ? `<span class="text-[10px] font-bold text-[#8A7D84]">1${item.unitLabel}≈${item.unitG}g</span>` : ''}
                   </div>
                   <div class="text-[11px] font-bold text-[#6D5D66] mt-0.5">
                     ${item.nut.kcal} kcal <span class="text-[10px] font-normal text-[#8A7D84]">• 蛋白 ${item.nut.protein}g /100g</span>
@@ -1321,6 +1384,19 @@
       `).join('');
     }
 
+    function getCartTotals() {
+      return state.cart.reduce((acc, item) => ({
+        weight: acc.weight + (Number(item.weight) || 0),
+        kcal: acc.kcal + (item.nutrition?.kcal || 0),
+        carbs: round1(acc.carbs + (item.nutrition?.carbs || 0)),
+        protein: round1(acc.protein + (item.nutrition?.protein || 0)),
+        fat: round1(acc.fat + (item.nutrition?.fat || 0)),
+        sugar: round1(acc.sugar + (item.nutrition?.sugar || 0)),
+        fiber: round1(acc.fiber + (item.nutrition?.fiber || 0)),
+        sodium: Math.round(acc.sodium + (item.nutrition?.sodium || 0))
+      }), { weight: 0, kcal: 0, carbs: 0, protein: 0, fat: 0, sugar: 0, fiber: 0, sodium: 0 });
+    }
+
     function renderCartBar() {
       const badge = document.getElementById('cartBadge');
       const totals = getCartTotals();
@@ -1334,19 +1410,6 @@
         document.getElementById('cartTotalKcal').textContent = '0 kcal';
         document.getElementById('cartTotalWeight').textContent = '點選食材開始備餐';
       }
-    }
-
-    function getCartTotals() {
-      return state.cart.reduce((acc, item) => ({
-        weight: acc.weight + (Number(item.weight) || 0),
-        kcal: acc.kcal + (item.nutrition?.kcal || 0),
-        carbs: round1(acc.carbs + (item.nutrition?.carbs || 0)),
-        protein: round1(acc.protein + (item.nutrition?.protein || 0)),
-        fat: round1(acc.fat + (item.nutrition?.fat || 0)),
-        sugar: round1(acc.sugar + (item.nutrition?.sugar || 0)),
-        fiber: round1(acc.fiber + (item.nutrition?.fiber || 0)),
-        sodium: Math.round(acc.sodium + (item.nutrition?.sodium || 0))
-      }), { weight: 0, kcal: 0, carbs: 0, protein: 0, fat: 0, sugar: 0, fiber: 0, sodium: 0 });
     }
 
     function renderCategoryManager() {
@@ -1386,7 +1449,6 @@
       const todayPrefix = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}`;
       document.getElementById('todayDateLabel').textContent = todayPrefix;
 
-      // 計算今日累計營養
       const todayOrders = state.receipts.filter(r => (r.dateTime || '').startsWith(todayPrefix));
       const todaySum = todayOrders.reduce((a, r) => ({
         kcal: a.kcal + (r.totals?.kcal || 0),
@@ -1398,7 +1460,21 @@
         sodium: Math.round(a.sodium + (r.totals?.sodium || 0))
       }), { kcal: 0, carbs: 0, protein: 0, fat: 0, sugar: 0, fiber: 0, sodium: 0 });
 
+      const tKcal = state.profile.targetKcal || 1500;
+      const tProt = state.profile.targetProt || 90;
+      const kcalPct = Math.min(100, Math.round((todaySum.kcal / tKcal) * 100));
+      const protPct = Math.min(100, Math.round((todaySum.protein / tProt) * 100));
+
       document.getElementById('todayKcal').textContent = todaySum.kcal;
+      document.getElementById('targetKcalDisp').textContent = tKcal;
+      document.getElementById('kcalPctText').textContent = `${Math.round((todaySum.kcal / tKcal) * 100)}%`;
+      document.getElementById('kcalProgressBar').style.width = `${kcalPct}%`;
+
+      document.getElementById('todayProtInline').textContent = todaySum.protein;
+      document.getElementById('targetProtDisp').textContent = tProt;
+      document.getElementById('protPctText').textContent = `${Math.round((todaySum.protein / tProt) * 100)}%`;
+      document.getElementById('protProgressBar').style.width = `${protPct}%`;
+
       document.getElementById('todayCarbs').textContent = `${todaySum.carbs}g`;
       document.getElementById('todayProtein').textContent = `${todaySum.protein}g`;
       document.getElementById('todayFat').textContent = `${todaySum.fat}g`;
@@ -1437,8 +1513,11 @@
     function renderSettings() {
       document.getElementById('settingShopName').value = state.profile.shopName;
       document.getElementById('settingShopSub').value = state.profile.subtitle;
+      document.getElementById('settingTargetKcal').value = state.profile.targetKcal || 1500;
+      document.getElementById('settingTargetProt').value = state.profile.targetProt || 90;
+
       document.getElementById('themePresetGrid').innerHTML = THEME_PRESETS.map(t => `
-        <button onclick="applyThemePreset('${t.p}', '${t.s}')" class="flex items-center gap-2 p-2.5 rounded-xl border-2 text-left transition ${state.theme.primary === t.p && state.theme.secondary === t.s ? 'border-[#5C4E56] bg-[#FAF6F8]' : 'border-[#F0E4EA] bg-white'}">
+        <button onclick="applyThemePreset('${t.p}', '${t.s}', '${t.top}')" class="flex items-center gap-2 p-2.5 rounded-xl border-2 text-left transition ${state.theme.primary === t.p && state.theme.secondary === t.s ? 'border-[#5C4E56] bg-[#FAF6F8]' : 'border-[#F0E4EA] bg-white'}">
           <div class="flex -space-x-1.5 shrink-0">
             <span class="w-5 h-5 rounded-full border border-[#5C4E56]/40" style="background:${t.p}"></span>
             <span class="w-5 h-5 rounded-full border border-[#5C4E56]/40" style="background:${t.s}"></span>
@@ -1460,36 +1539,34 @@
       renderCategoryManager();
       renderReceiptHistory();
       renderSettings();
-      updateRoomDisplay();
     }
 
-    // ============== 8. 互動邏輯掛載至 window ==============
-    window.switchTab = function(tab) {
+    // ============== 7. 互動操作 ==============
+    function switchTab(tab) {
       ['order', 'receipts', 'categories', 'settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       document.getElementById('floatingCartBar').classList.toggle('hidden', tab !== 'order');
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn flex flex-col items-center py-1 rounded-xl ${active ? 'font-black text-[#4A3F45]' : 'font-bold text-[#8A7D84]'}`;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1 rounded-xl ${active ? 'font-black text-[#4A3F45]' : 'font-bold text-[#8A7D84]'}`;
         btn.style.background = active ? 'var(--bg-cream)' : 'transparent';
       });
-    };
+    }
 
-    window.setOrderMode = function(mode) {
+    function setOrderMode(mode) {
       orderMode = mode;
       document.getElementById('modeOrderBtn').className = mode === 'order' ? 'text-sm font-black pb-1 border-b-[3px] border-[#5C4E56] text-[#4A3F45]' : 'text-sm font-bold pb-1 border-b-[3px] border-transparent text-[#8A7D84]';
       document.getElementById('modeEditBtn').className = mode === 'edit' ? 'text-sm font-black pb-1 border-b-[3px] border-[#5C4E56] text-[#4A3F45]' : 'text-sm font-bold pb-1 border-b-[3px] border-transparent text-[#8A7D84]';
       renderIngredientList();
-    };
+    }
 
-    window.selectMainCat = function(id) { activeMainCat = id; activeSubCat = '全部'; renderMainCategories(); renderSubCategories(); renderIngredientList(); };
-    window.selectSubCat = function(sub) { activeSubCat = sub; renderSubCategories(); renderIngredientList(); };
-    window.renderIngredientList = renderIngredientList;
-    window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
+    function selectMainCat(id) { activeMainCat = id; activeSubCat = '全部'; renderMainCategories(); renderSubCategories(); renderIngredientList(); }
+    function selectSubCat(sub) { activeSubCat = sub; renderSubCategories(); renderIngredientList(); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // --- 選重彈窗 ---
-    window.openWeightModal = function(ingId) {
+    // --- 選重彈窗 + 智慧快捷份量鈕 ---
+    function openWeightModal(ingId) {
       const ing = state.ingredients.find(i => i.id === ingId);
       if (!ing) return;
       currentWeightIng = ing;
@@ -1510,43 +1587,60 @@
       document.getElementById('wmPlusBtn').textContent = `+${step}`;
       document.getElementById('wmPlusBtn').onclick = () => adjustWeight(step);
 
-      const chips = isSeasoning ? [1, 5, 10, 15, 30] : [10, 50, 100, 150, 200];
-      document.getElementById('wmQuickChips').innerHTML = chips.map(v => `
-        <button onclick="setWeightVal(${v})" class="py-1.5 rounded-xl bg-[#FAF6F8] border border-[#E8DCE2] text-xs font-bold hover:border-[#5C4E56]">${v}g</button>
-      `).join('');
+      // 智慧生成快捷份量鈕
+      let chipsHTML = '';
+      if (ing.unitLabel && ing.unitG > 0) {
+        const u = ing.unitLabel;
+        const g = ing.unitG;
+        const presets = (u === '包' || u === '杯' || u === '盒' || u === '枝')
+          ? [{ l: `半${u}(${Math.round(g/2)}g)`, v: Math.round(g/2) }, { l: `1${u}(${g}g)`, v: g }, { l: `2${u}(${g*2}g)`, v: g*2 }]
+          : [{ l: `1${u}(${g}g)`, v: g }, { l: `2${u}(${g*2}g)`, v: g*2 }, { l: `3${u}(${g*3}g)`, v: g*3 }, { l: `5${u}(${g*5}g)`, v: g*5 }];
+        chipsHTML = presets.map(p => `<button onclick="setWeightVal(${p.v})" class="px-2.5 py-1.5 rounded-xl border border-[#5C4E56]/35 text-xs font-black" style="background: var(--secondary);">${p.l}</button>`).join('');
+        document.getElementById('wmInput').value = g;
+      } else if (isSeasoning) {
+        chipsHTML = [
+          { l: '1茶匙(5g)', v: 5, add: false },
+          { l: '1湯匙(15g)', v: 15, add: false },
+          { l: '+1g', v: 1, add: true },
+          { l: '+5g', v: 5, add: true }
+        ].map(p => `<button onclick="${p.add ? `adjustWeight(${p.v})` : `setWeightVal(${p.v})`}" class="px-2.5 py-1.5 rounded-xl bg-[#FAF6F8] border border-[#E8DCE2] text-xs font-bold">${p.l}</button>`).join('');
+        document.getElementById('wmInput').value = 5;
+      } else {
+        chipsHTML = [50, 100, 150, 200].map(v => `<button onclick="setWeightVal(${v})" class="flex-1 py-1.5 rounded-xl bg-[#FAF6F8] border border-[#E8DCE2] text-xs font-bold">${v}g</button>`).join('');
+        document.getElementById('wmInput').value = 100;
+      }
+      document.getElementById('wmQuickChips').innerHTML = chipsHTML;
 
-      document.getElementById('wmInput').value = isSeasoning ? 10 : 100;
       updateWeightPreview();
       document.getElementById('weightModal').classList.remove('hidden');
-    };
+    }
 
-    window.toggleWeightState = function() {
+    function toggleWeightState() {
       const el = document.getElementById('weightStateToggle');
       el.dataset.state = el.dataset.state === 'raw' ? 'cooked' : 'raw';
       updateWeightPreview();
-    };
+    }
 
-    window.adjustWeight = function(delta) {
+    function adjustWeight(delta) {
       const inp = document.getElementById('wmInput');
       inp.value = Math.max(1, (Number(inp.value) || 0) + delta);
       updateWeightPreview();
-    };
+    }
 
-    window.setWeightVal = function(val) {
+    function setWeightVal(val) {
       document.getElementById('wmInput').value = val;
       updateWeightPreview();
-    };
+    }
 
-    window.updateWeightPreview = function() {
+    function updateWeightPreview() {
       if (!currentWeightIng) return;
       const st = currentWeightIng.singleWeight ? 'net' : document.getElementById('weightStateToggle').dataset.state;
       const grams = Number(document.getElementById('wmInput').value) || 0;
       const nut = computeItemNutrition(currentWeightIng, grams, st);
-
       const per100 = computeItemNutrition(currentWeightIng, 100, st);
       const stLabel = st === 'net' ? '淨重' : (st === 'raw' ? '生重' : '熟重');
-      document.getElementById('wmPer100Hint').textContent = `${stLabel}每100g ≈ ${per100.kcal} kcal`;
 
+      document.getElementById('wmPer100Hint').textContent = `${stLabel}每100g ≈ ${per100.kcal} kcal`;
       document.getElementById('wmCalcKcal').textContent = `${nut.kcal} kcal`;
       document.getElementById('wmCarb').textContent = `${nut.carbs}g`;
       document.getElementById('wmProt').textContent = `${nut.protein}g`;
@@ -1554,9 +1648,9 @@
       document.getElementById('wmSugar').textContent = `${nut.sugar}g`;
       document.getElementById('wmFiber').textContent = `${nut.fiber}g`;
       document.getElementById('wmSodium').textContent = `${nut.sodium}mg`;
-    };
+    }
 
-    window.confirmAddToCart = function() {
+    function confirmAddToCart() {
       if (!currentWeightIng) return;
       const st = currentWeightIng.singleWeight ? 'net' : document.getElementById('weightStateToggle').dataset.state;
       const grams = Math.max(1, Number(document.getElementById('wmInput').value) || 0);
@@ -1574,21 +1668,21 @@
         weight: grams,
         nutrition: nut
       });
-      saveStateToCloud();
+      persistState();
       renderCartBar();
       closeModal('weightModal');
       showToast(`已加入 ${currentWeightIng.name} ${grams}g`);
-    };
+    }
 
     // --- 隨機點菜 ---
-    window.randomPickMeal = function() {
+    function randomPickMeal() {
       const targetCats = ['cat_carb', 'cat_prot', 'cat_fiber'];
       let added = 0;
       targetCats.forEach(cId => {
         const pool = state.ingredients.filter(i => i.mainCat === cId && (i.stock === null || i.stock > 0));
         if (pool.length) {
           const pick = pool[Math.floor(Math.random() * pool.length)];
-          const grams = cId === 'cat_prot' ? 150 : 100;
+          const grams = pick.unitG > 0 ? pick.unitG : (cId === 'cat_prot' ? 150 : 100);
           const st = pick.singleWeight ? 'net' : 'raw';
           state.cart.push({
             ingId: pick.id, name: pick.name, emoji: pick.emoji, mainCat: pick.mainCat,
@@ -1598,21 +1692,18 @@
           added++;
         }
       });
-      saveStateToCloud();
+      persistState();
       renderCartBar();
-      showToast(added ? `🎲 已為你隨機搭配 ${added} 樣均衡食材！` : '目前沒有可挑選的食材喔');
-    };
+      showToast(added ? `🎲 已隨機搭配 ${added} 樣均衡食材！` : '目前沒有可挑選的食材喔');
+    }
 
     // --- 準備下單頁（行內即時修改） ---
-    window.openCartModal = function() {
+    function openCartModal() {
       renderCartModalContent();
       document.getElementById('cartModal').classList.remove('hidden');
-    };
+    }
 
-    window.setCartMealTag = function(tag) {
-      cartMealTag = tag;
-      renderCartModalContent();
-    };
+    function setCartMealTag(tag) { cartMealTag = tag; renderCartModalContent(); }
 
     function renderCartModalContent() {
       document.querySelectorAll('.cart-meal-btn').forEach(btn => {
@@ -1624,7 +1715,7 @@
         listEl.innerHTML = `<div class="text-center py-10 text-xs font-bold text-[#8A7D84]">點餐車空空的喔，快去挑食材 🛒</div>`;
       } else {
         listEl.innerHTML = state.cart.map((item, idx) => {
-          const step = item.mainCat === 'cat_oil' ? 5 : 10;
+          const isOil = item.mainCat === 'cat_oil';
           return `
             <div class="bg-[#FAF6F8] rounded-2xl p-2.5 border border-[#F0E4EA] space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -1637,7 +1728,7 @@
                   <button onclick="removeCartItem(${idx})" class="text-xs text-rose-400 font-bold px-1">🗑️</button>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center justify-between gap-1.5">
                 ${!item.singleWeight ? `
                   <div class="mini-toggle" onclick="toggleCartItemState(${idx})">
                     <span style="background:${item.state === 'raw' ? 'var(--primary)' : 'transparent'}">生</span>
@@ -1645,10 +1736,12 @@
                   </div>
                 ` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#E8DCE2] text-[#8A7D84]">淨重</span>`}
                 <div class="flex items-center gap-1">
-                  <button onclick="stepCartItemWeight(${idx}, -${step})" class="w-7 h-7 rounded-lg bg-white border border-[#5C4E56]/40 text-xs font-black">-${step}</button>
+                  ${isOil ? `<button onclick="stepCartItemWeight(${idx}, -5)" class="px-1.5 h-7 rounded-lg bg-white border border-[#5C4E56]/35 text-[11px] font-black">-5</button>` : ''}
+                  <button onclick="stepCartItemWeight(${idx}, ${isOil ? -1 : -10})" class="px-1.5 h-7 rounded-lg bg-white border border-[#5C4E56]/35 text-[11px] font-black">${isOil ? '-1' : '-10'}</button>
                   <input type="number" min="1" value="${item.weight}" onchange="updateCartItemWeight(${idx}, this.value)" class="w-14 h-7 rounded-lg border border-[#5C4E56] bg-white text-center text-xs font-black outline-none" />
                   <span class="text-[10px] font-bold text-[#8A7D84]">g</span>
-                  <button onclick="stepCartItemWeight(${idx}, ${step})" class="w-7 h-7 rounded-lg bg-white border border-[#5C4E56]/40 text-xs font-black">+${step}</button>
+                  <button onclick="stepCartItemWeight(${idx}, ${isOil ? 1 : 10})" class="px-1.5 h-7 rounded-lg bg-white border border-[#5C4E56]/35 text-[11px] font-black">${isOil ? '+1' : '+10'}</button>
+                  ${isOil ? `<button onclick="stepCartItemWeight(${idx}, 5)" class="px-1.5 h-7 rounded-lg bg-white border border-[#5C4E56]/35 text-[11px] font-black">+5</button>` : ''}
                 </div>
               </div>
             </div>
@@ -1671,52 +1764,51 @@
       const item = state.cart[idx];
       if (!item) return;
       item.nutrition = computeItemNutrition({ singleWeight: item.singleWeight, cookRatio: item.cookRatio, nut: item.nutPer100 }, item.weight, item.state);
-      saveStateToCloud();
+      persistState();
       renderCartBar();
       renderCartModalContent();
     }
 
-    window.toggleCartItemState = function(idx) {
+    function toggleCartItemState(idx) {
       const item = state.cart[idx];
       if (!item || item.singleWeight) return;
       item.state = item.state === 'raw' ? 'cooked' : 'raw';
       recalcCartItem(idx);
-    };
+    }
 
-    window.stepCartItemWeight = function(idx, delta) {
+    function stepCartItemWeight(idx, delta) {
       const item = state.cart[idx];
       if (!item) return;
       item.weight = Math.max(1, (Number(item.weight) || 0) + delta);
       recalcCartItem(idx);
-    };
+    }
 
-    window.updateCartItemWeight = function(idx, val) {
+    function updateCartItemWeight(idx, val) {
       const item = state.cart[idx];
       if (!item) return;
       item.weight = Math.max(1, Number(val) || 1);
       recalcCartItem(idx);
-    };
+    }
 
-    window.removeCartItem = function(idx) {
+    function removeCartItem(idx) {
       state.cart.splice(idx, 1);
-      saveStateToCloud();
+      persistState();
       renderCartBar();
       renderCartModalContent();
-    };
+    }
 
-    window.clearCart = function() {
+    function clearCart() {
       state.cart = [];
-      saveStateToCloud();
+      persistState();
       renderCartBar();
       closeModal('cartModal');
-    };
+    }
 
     // --- 正式下單與收據 ---
-    window.checkoutOrder = function() {
+    function checkoutOrder() {
       if (!state.cart.length) { showToast('請先點選食材喔 🍽️'); return; }
       closeModal('cartModal');
 
-      // 扣除庫存（常備食材不扣）
       state.cart.forEach(item => {
         const ing = state.ingredients.find(i => i.id === item.ingId);
         if (ing && ing.stock !== null && ing.stock !== undefined && ing.stock !== '') {
@@ -1744,14 +1836,14 @@
       state.receipts.unshift(newReceipt);
       state.cart = [];
       document.getElementById('cartNoteInput').value = '';
-      saveStateToCloud();
+      persistState();
       renderAll();
       showReceiptModal(newReceipt);
-    };
+    }
 
     function showReceiptModal(r) {
       currentReceipt = r;
-      document.getElementById('rcpMiniLogo').innerHTML = getKitchenLogoSVG(state.theme.primary);
+      document.getElementById('rcpMiniLogo').innerHTML = getKitchenLogoSVG();
       document.getElementById('rcpShopName').textContent = state.profile.shopName;
       document.getElementById('rcpMealTag').textContent = r.mealTag || '晚餐';
       document.getElementById('rcpOrderNo').textContent = r.orderNo;
@@ -1782,16 +1874,18 @@
       document.getElementById('receiptModal').classList.remove('hidden');
     }
 
-    window.openReceiptByIndex = function(idx) { if (state.receipts[idx]) showReceiptModal(state.receipts[idx]); };
-    window.deleteReceipt = function(idx) {
-      state.receipts.splice(idx, 1);
-      saveStateToCloud();
-      renderReceiptHistory();
-      showToast('已刪除該筆收據紀錄');
-    };
+    function openReceiptByIndex(idx) { if (state.receipts[idx]) showReceiptModal(state.receipts[idx]); }
+    function deleteReceipt(idx) {
+      openConfirmModal('刪除收據紀錄', '確定要刪除這筆歷史點餐收據嗎？', () => {
+        state.receipts.splice(idx, 1);
+        persistState();
+        renderReceiptHistory();
+        showToast('已刪除收據紀錄');
+      }, '🗑️');
+    }
 
-    // --- 高解析 Canvas 繪製鋸齒收據 PNG ---
-    window.exportReceiptPNG = function() {
+    // --- 2x 高解析 Canvas 繪製收據 PNG ---
+    function exportReceiptPNG() {
       if (!currentReceipt) return;
       const r = currentReceipt;
       const canvas = document.getElementById('receiptCanvas');
@@ -1803,7 +1897,6 @@
       canvas.height = H * scale;
       ctx.scale(scale, scale);
 
-      // 背景
       ctx.fillStyle = state.theme.secondary;
       ctx.fillRect(0, 0, W, H);
 
@@ -1816,7 +1909,6 @@
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // 頂部主題條
       ctx.fillStyle = state.theme.primary;
       ctx.beginPath();
       ctx.roundRect(padX + 1, padY + 1, paperW - 2, 14, [15, 15, 0, 0]);
@@ -1841,11 +1933,11 @@
       let y = padY + 126;
       r.items.forEach(i => {
         const stText = i.state === 'net' ? '淨重' : (i.state === 'raw' ? '生重' : '熟重');
-        ctx.textAlign = 'left'; ctx.fillStyle = '#4A3F45'; ctx.font = '700 12.5px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left'; ctx.fillStyle = '#4A3F45'; ctx.font = '700 12px "Noto Sans TC", sans-serif';
         ctx.fillText(`${i.name}（${stText}）`, padX + 18, y);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#6D5D66'; ctx.font = '700 12.5px "Quicksand", sans-serif';
+        ctx.textAlign = 'right'; ctx.fillStyle = '#6D5D66'; ctx.font = '700 12px "Quicksand", sans-serif';
         ctx.fillText(`${i.weight}g`, W - padX - 86, y);
-        ctx.fillStyle = '#4A3F45'; ctx.font = '900 12.5px "Quicksand", "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#4A3F45'; ctx.font = '900 12px "Quicksand", "Noto Sans TC", sans-serif';
         ctx.fillText(`約 ${i.nutrition.kcal} kcal`, W - padX - 18, y);
         y += 30;
       });
@@ -1899,12 +1991,14 @@
 
       document.getElementById('pngPreviewImg').src = dataUrl;
       document.getElementById('pngPreviewModal').classList.remove('hidden');
-    };
+    }
 
-    // --- 新增 / 編輯食材 + 130+ 香港庫搜尋 + kJ 換算 ---
-    window.openAddIngredientModal = function() {
+    // --- 新增 / 編輯食材 + 150+ 香港庫搜尋 + kJ 換算 ---
+    function openAddIngredientModal() {
       document.getElementById('ingModalTitle').textContent = '🛒 新增採買食材';
       document.getElementById('editIngId').value = '';
+      document.getElementById('ingUnitLabel').value = '';
+      document.getElementById('ingUnitG').value = '0';
       document.getElementById('dbSearchInput').value = '';
       document.getElementById('dbSearchDropdown').classList.add('hidden');
       document.getElementById('ingName').value = '';
@@ -1921,13 +2015,15 @@
       setEnergyUnit('kcal');
       ['nutEnergy', 'nutCarbs', 'nutProtein', 'nutFat', 'nutSugar', 'nutFiber', 'nutSodium'].forEach(id => document.getElementById(id).value = 0);
       document.getElementById('ingredientModal').classList.remove('hidden');
-    };
+    }
 
-    window.openEditIngredientModal = function(id) {
+    function openEditIngredientModal(id) {
       const ing = state.ingredients.find(i => i.id === id);
       if (!ing) return;
       document.getElementById('ingModalTitle').textContent = '✏️ 編輯食材與庫存';
       document.getElementById('editIngId').value = ing.id;
+      document.getElementById('ingUnitLabel').value = ing.unitLabel || '';
+      document.getElementById('ingUnitG').value = ing.unitG || 0;
       document.getElementById('dbSearchInput').value = '';
       document.getElementById('dbSearchDropdown').classList.add('hidden');
       document.getElementById('ingName').value = ing.name;
@@ -1948,21 +2044,21 @@
       document.getElementById('nutFiber').value = ing.nut.fiber || 0;
       document.getElementById('nutSodium').value = ing.nut.sodium || 0;
       document.getElementById('ingredientModal').classList.remove('hidden');
-    };
+    }
 
-    window.searchHKFoodDB = function(q) {
+    function searchHKFoodDB(q) {
       const dd = document.getElementById('dbSearchDropdown');
       const kw = (q || '').trim().toLowerCase();
       if (!kw) { dd.classList.add('hidden'); return; }
 
       const matches = HK_FOOD_DB.filter(item =>
         item.name.toLowerCase().includes(kw) || item.aliases.toLowerCase().includes(kw)
-      ).slice(0, 12);
+      ).slice(0, 15);
 
       if (!matches.length) {
         dd.innerHTML = `<div class="p-3 text-xs text-[#8A7D84] text-center">找不到對應品項，可直接在下方手動輸入喔！</div>`;
       } else {
-        dd.innerHTML = matches.map((m, idx) => `
+        dd.innerHTML = matches.map(m => `
           <button type="button" onclick="applyHKDBItem('${m.name.replace(/'/g, "\\'")}')" class="w-full px-3 py-2 text-left hover:bg-[#FFF5F7] flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span>${m.emoji}</span>
@@ -1973,15 +2069,17 @@
         `).join('');
       }
       dd.classList.remove('hidden');
-    };
+    }
 
-    window.applyHKDBItem = function(name) {
+    function applyHKDBItem(name) {
       const m = HK_FOOD_DB.find(d => d.name === name);
       if (!m) return;
       document.getElementById('dbSearchDropdown').classList.add('hidden');
       document.getElementById('dbSearchInput').value = m.name;
       document.getElementById('ingName').value = m.name;
       document.getElementById('ingEmoji').value = m.emoji;
+      document.getElementById('ingUnitLabel').value = m.unitLabel || '';
+      document.getElementById('ingUnitG').value = m.unitG || 0;
       document.getElementById('ingSingleWeight').checked = !!m.singleWeight;
       document.getElementById('ingRatio').value = m.cookRatio;
       toggleIngCookRatioField();
@@ -1997,29 +2095,29 @@
       document.getElementById('nutSugar').value = m.nut.sugar;
       document.getElementById('nutFiber').value = m.nut.fiber;
       document.getElementById('nutSodium').value = m.nut.sodium;
-      showToast(`✨ 已自動帶入「${m.name}」精準營養數據`);
-    };
+      showToast(`✨ 已帶入「${m.name}」精準營養數據`);
+    }
 
-    window.setEnergyUnit = function(unit) {
+    function setEnergyUnit(unit) {
       ingEnergyUnit = unit;
       document.getElementById('unitKcalBtn').style.background = unit === 'kcal' ? 'var(--primary)' : 'transparent';
       document.getElementById('unitKjBtn').style.background = unit === 'kj' ? 'var(--secondary)' : 'transparent';
       document.getElementById('energyInputLabel').textContent = unit === 'kcal' ? '熱量 (kcal)' : '熱量 (kJ 千焦，自動轉 kcal)';
       document.getElementById('kjConvertedHint').classList.toggle('hidden', unit !== 'kj');
       updateKjHint();
-    };
+    }
 
-    window.updateKjHint = function() {
+    function updateKjHint() {
       if (ingEnergyUnit === 'kj') {
         const kj = Number(document.getElementById('nutEnergy').value) || 0;
         document.getElementById('kjConvertedHint').textContent = `≈ ${Math.round(kj / 4.184)} kcal`;
       }
-    };
+    }
 
-    window.toggleIngCookRatioField = function() {
+    function toggleIngCookRatioField() {
       const isSingle = document.getElementById('ingSingleWeight').checked;
       document.getElementById('ingCookRatioWrap').classList.toggle('hidden', isSingle);
-    };
+    }
 
     function populateIngMainCatSelect(selMain, selSub) {
       const mainSel = document.getElementById('ingMainCat');
@@ -2027,16 +2125,16 @@
       populateIngSubCatSelect(selSub);
     }
 
-    window.populateIngSubCatSelect = function(selSub) {
+    function populateIngSubCatSelect(selSub) {
       const mainId = document.getElementById('ingMainCat').value;
       const cat = state.categories.find(c => c.id === mainId);
       const subs = (cat && cat.subs && cat.subs.length) ? cat.subs : ['其他'];
       const subSel = document.getElementById('ingSubCat');
       const allSubs = (selSub && !subs.includes(selSub)) ? [selSub, ...subs] : subs;
       subSel.innerHTML = allSubs.map(s => `<option value="${s}" ${s === selSub ? 'selected' : ''}>${s}</option>`).join('');
-    };
+    }
 
-    window.saveIngredient = function() {
+    function saveIngredient() {
       const name = document.getElementById('ingName').value.trim();
       if (!name) { showToast('請輸入食材名稱喔！'); return; }
 
@@ -2055,6 +2153,8 @@
         stock: stockVal,
         singleWeight: document.getElementById('ingSingleWeight').checked,
         cookRatio: Number(document.getElementById('ingRatio').value) || 1.0,
+        unitLabel: document.getElementById('ingUnitLabel').value || '',
+        unitG: Number(document.getElementById('ingUnitG').value) || 0,
         nut: {
           kcal,
           carbs: Number(document.getElementById('nutCarbs').value) || 0,
@@ -2075,22 +2175,24 @@
         showToast(`已新增「${name}」`);
       }
 
-      saveStateToCloud();
+      persistState();
       renderAll();
       closeModal('ingredientModal');
-    };
+    }
 
-    window.deleteCurrentIngredient = function() {
+    function deleteCurrentIngredient() {
       const id = document.getElementById('editIngId').value;
-      state.ingredients = state.ingredients.filter(i => i.id !== id);
-      saveStateToCloud();
-      renderAll();
-      closeModal('ingredientModal');
-      showToast('已刪除食材');
-    };
+      openConfirmModal('刪除食材', '確定要從冰箱清單中刪除這項食材嗎？', () => {
+        state.ingredients = state.ingredients.filter(i => i.id !== id);
+        persistState();
+        renderAll();
+        closeModal('ingredientModal');
+        showToast('已刪除食材');
+      }, '🗑️');
+    }
 
     // --- 分類管理 ---
-    window.openCategoryModal = function(parentId = '') {
+    function openCategoryModal(parentId = '') {
       document.getElementById('catModalParentId').value = parentId;
       document.getElementById('catModalEditId').value = '';
       document.getElementById('catNameInput').value = '';
@@ -2099,9 +2201,9 @@
       document.getElementById('catModalTitle').textContent = parentId ? '新增子分類' : '新增大分類';
       document.getElementById('catExtraFields').classList.toggle('hidden', !!parentId);
       document.getElementById('categoryModal').classList.remove('hidden');
-    };
+    }
 
-    window.openEditMainCatModal = function(catId) {
+    function openEditMainCatModal(catId) {
       const cat = state.categories.find(c => c.id === catId);
       if (!cat) return;
       document.getElementById('catModalParentId').value = '';
@@ -2112,9 +2214,9 @@
       document.getElementById('catModalTitle').textContent = '編輯大分類';
       document.getElementById('catExtraFields').classList.remove('hidden');
       document.getElementById('categoryModal').classList.remove('hidden');
-    };
+    }
 
-    window.saveCategoryModal = function() {
+    function saveCategoryModal() {
       const name = document.getElementById('catNameInput').value.trim();
       if (!name) { showToast('請輸入分類名稱'); return; }
       const parentId = document.getElementById('catModalParentId').value;
@@ -2142,97 +2244,150 @@
           subs: ['一般']
         });
       }
-      saveStateToCloud();
+      persistState();
       renderAll();
       closeModal('categoryModal');
       showToast('分類已儲存');
-    };
+    }
 
-    window.moveMainCat = function(idx, dir) {
+    function moveMainCat(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= state.categories.length) return;
       const [moved] = state.categories.splice(idx, 1);
       state.categories.splice(target, 0, moved);
-      saveStateToCloud();
+      persistState();
       renderAll();
-    };
+    }
 
-    window.deleteMainCat = function(id) {
+    function deleteMainCat(id) {
       if (state.categories.length <= 1) { showToast('至少需保留一個大分類'); return; }
-      state.categories = state.categories.filter(c => c.id !== id);
-      saveStateToCloud();
-      renderAll();
-      showToast('已刪除大分類');
-    };
+      openConfirmModal('刪除大分類', '確定要刪除這個大分類嗎？', () => {
+        state.categories = state.categories.filter(c => c.id !== id);
+        persistState();
+        renderAll();
+        showToast('已刪除大分類');
+      }, '🗑️');
+    }
 
-    window.deleteSubCat = function(catId, sub) {
+    function deleteSubCat(catId, sub) {
       const cat = state.categories.find(c => c.id === catId);
       if (cat) {
         cat.subs = (cat.subs || []).filter(s => s !== sub);
-        saveStateToCloud();
+        persistState();
         renderAll();
       }
-    };
+    }
 
-    // --- 設定與分享 ---
-    window.saveShopProfile = function() {
+    // --- 設定、備份與還原 ---
+    function saveShopProfile() {
       state.profile.shopName = document.getElementById('settingShopName').value.trim() || '棉棉小廚房';
       state.profile.subtitle = document.getElementById('settingShopSub').value.trim() || '專屬飲控雙人小廚房 💕';
-      saveStateToCloud();
-      renderHeader();
-      showToast('✨ 招牌設定已儲存');
-    };
+      state.profile.targetKcal = Math.max(800, Number(document.getElementById('settingTargetKcal').value) || 1500);
+      state.profile.targetProt = Math.max(30, Number(document.getElementById('settingTargetProt').value) || 90);
+      persistState();
+      renderAll();
+      showToast('✨ 招牌與飲控目標已儲存');
+    }
 
-    window.applyThemePreset = function(p, s) {
-      applyTheme(p, s, true);
+    function applyThemePreset(p, s, top) {
+      applyTheme(p, s, top, true);
       renderSettings();
       showToast('🎨 主題色系已套用');
-    };
+    }
 
-    window.applyCustomColors = function() {
-      applyTheme(document.getElementById('customPrimaryColor').value, document.getElementById('customSecondaryColor').value, true);
-    };
+    function applyCustomColors() {
+      const p = document.getElementById('customPrimaryColor').value;
+      const s = document.getElementById('customSecondaryColor').value;
+      applyTheme(p, s, s, true);
+    }
 
-    window.downloadAppIconPNG = function() {
+    function downloadAppIconPNG() {
       if (!cachedAppIconDataUrl) return;
       const a = document.createElement('a');
       a.download = `${state.profile.shopName}_App圖示.png`;
       a.href = cachedAppIconDataUrl;
       a.click();
       showToast('⬇️ 已開始下載 512px 圖示');
-    };
+    }
 
-    window.openRoomModal = function() {
-      document.getElementById('joinRoomInput').value = '';
-      document.getElementById('roomModal').classList.remove('hidden');
-    };
-
-    window.copyShareInvite = function() {
-      const url = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-      const text = `來「${state.profile.shopName}」一起點菜吧！\n共享代碼：${roomCode}\n連結：${url}`;
+    function copyBackupCode() {
+      const str = JSON.stringify(state);
       const ta = document.createElement('textarea');
-      ta.value = text;
+      ta.value = str;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast(`已複製共享代碼 (${roomCode}) 與邀請連結`);
-    };
+      showToast('📋 已複製完整備份碼，可貼進備忘錄保存！');
+    }
 
-    window.joinRoom = function() {
-      const code = document.getElementById('joinRoomInput').value.trim().toUpperCase();
-      if (!code) { showToast('請輸入廚房代碼'); return; }
-      roomCode = code;
-      updateRoomDisplay();
-      if (db && currentUser) subscribeToRoom(roomCode);
-      closeModal('roomModal');
-      showToast(`已切換至廚房：${roomCode}`);
-    };
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      a.download = `棉棉小廚房備份_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+      a.href = url;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 已開始下載備份檔 (.json)');
+    }
+
+    function handleBackupFileUpload(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('restoreInput').value = e.target.result;
+        confirmRestoreFromText();
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function confirmRestoreFromText() {
+      const raw = document.getElementById('restoreInput').value.trim();
+      if (!raw) { showToast('請先貼上備份碼或選擇檔案'); return; }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.categories) || !Array.isArray(parsed.ingredients)) {
+          showToast('備份格式不正確，請確認內容完整');
+          return;
+        }
+        openConfirmModal('確認還原資料', '這將會覆蓋目前的分類、食材庫存與訂單紀錄，確定要還原嗎？', () => {
+          const def = createDefaultState();
+          state = {
+            ...def,
+            ...parsed,
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            theme: { ...def.theme, ...(parsed.theme || {}) }
+          };
+          persistState();
+          applyTheme(state.theme.primary, state.theme.secondary, state.theme.top, false);
+          renderAll();
+          document.getElementById('restoreInput').value = '';
+          showToast('🎉 資料已成功還原！');
+        }, '📥');
+      } catch (e) {
+        showToast('備份碼解析失敗，請確認沒有漏字');
+      }
+    }
+
+    function requestResetDefault() {
+      openConfirmModal('重設回初始資料', '這會清除你目前所有的自訂分類、食材與訂單紀錄，確定要重設嗎？', () => {
+        openConfirmModal('最後確認', '重設後無法復原喔！建議先按「複製備份碼」，確定要立即重設嗎？', () => {
+          state = createDefaultState();
+          persistState();
+          applyTheme(state.theme.primary, state.theme.secondary, state.theme.top, false);
+          renderAll();
+          showToast('已重設為預設小廚房');
+        }, '🚨');
+      }, '⚠️');
+    }
 
     // ============== 啟動應用 ==============
-    applyTheme(state.theme.primary, state.theme.secondary, false);
+    applyTheme(state.theme.primary, state.theme.secondary, state.theme.top, false);
     renderAll();
-    initFirebase();
   </script>
 </body>
 </html>
