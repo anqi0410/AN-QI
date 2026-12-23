@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.4｜專屬飲控雙人小廚房</title>
+  <title>棉棉小廚房 v3.5｜專屬飲控雙人小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1045,9 +1045,23 @@
       <div class="modal-scroll" id="shopReceiptBody"></div>
       <div class="grid-2">
         <button class="btn-white" style="padding:9px;font-size:12px;" onclick="copyShopReceiptText()">📋 複製文字清單</button>
-        <button class="pill-btn" style="padding:9px;font-size:12px;" onclick="restockCheckedToPantry()">📦 補進點餐常備</button>
+        <button class="pill-btn" style="padding:9px;font-size:12px;" onclick="restockCheckedToPantry()">📦 完成採買・歸入各分類</button>
       </div>
-      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">清除已打勾項目</button>
+      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">僅清除已勾選（不入庫）</button>
+    </div>
+  </div>
+
+  <!-- ========== 彈窗 4-2：從內建食材百科加入本類常備（多選，不進備餐籃） ========== -->
+  <div class="modal-mask" id="addCatFoodModal" onclick="maskClose(event,'addCatFoodModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:15px;font-weight:900;" id="acfModalTitle">＋ 加入本類常備</div>
+        <button class="close-btn" onclick="closeModal('addCatFoodModal')">✕</button>
+      </div>
+      <input id="acfSearch" type="text" class="input-ctrl" oninput="renderAddCatFoodList()" placeholder="搜尋本類食材（例：白米飯、意粉、番薯...）" />
+      <div class="chip-row" style="padding-bottom:0;" id="acfScopeRow"></div>
+      <div class="modal-scroll" id="acfList" style="min-height:190px;"></div>
+      <button class="pill-btn" id="acfConfirmBtn" style="width:100%;padding:11px;font-size:13px;" onclick="confirmAddCatFoods()">加入已選 (0) 項到本類</button>
     </div>
   </div>
 
@@ -1545,9 +1559,10 @@
 
     function defaultState() {
       return {
-        version: 3.4,
+        version: 3.5,
         updatedAt: Date.now(),
         updatedBy: DEVICE_ID,
+        stockedInitialized: true,
         members: {
           a: { name: '主廚', emoji: '👩🏻‍🍳' },
           b: { name: '吃貨', emoji: '🐻' }
@@ -1574,40 +1589,65 @@
       };
     }
 
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function normalizeState(raw) {
+      const base = defaultState();
+      if (!raw || typeof raw !== 'object') return base;
+      const s = { ...base, ...raw };
+      s.version = 3.5;
+      s.members = {
+        a: raw.members?.a || raw.members?.me || base.members.a,
+        b: raw.members?.b || raw.members?.husband || base.members.b
+      };
+      s.targets = {
+        a: {
+          kcal: raw.targets?.a?.kcal ?? raw.targets?.me?.kcal ?? 1500,
+          P: raw.targets?.a?.P ?? raw.targets?.me?.protein ?? 100,
+          C: raw.targets?.a?.C ?? raw.targets?.me?.carbs ?? 140,
+          F: raw.targets?.a?.F ?? raw.targets?.me?.fat ?? 45
+        },
+        b: {
+          kcal: raw.targets?.b?.kcal ?? raw.targets?.husband?.kcal ?? 2000,
+          P: raw.targets?.b?.P ?? raw.targets?.husband?.protein ?? 120,
+          C: raw.targets?.b?.C ?? raw.targets?.husband?.carbs ?? 220,
+          F: raw.targets?.b?.F ?? raw.targets?.husband?.fat ?? 65
+        }
+      };
+      s.barkUrl = raw.barkUrl || '';
+      s.categories = (Array.isArray(raw.categories) && raw.categories.length) ? raw.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      s.customFoods = Array.isArray(raw.customFoods) ? raw.customFoods : [];
+      s.shoppingList = Array.isArray(raw.shoppingList) ? raw.shoppingList : [];
+      s.orders = Array.isArray(raw.orders) ? raw.orders : (Array.isArray(raw.receipts) ? raw.receipts : []);
+
+      // 修復 Firebase 空陣列省略與舊版不相容 ID 導致「碳水 (0)」的問題
+      if (Array.isArray(raw.stockedIds)) {
+        s.stockedIds = raw.stockedIds;
+      } else if (Array.isArray(raw.pantryIds)) {
+        s.stockedIds = raw.pantryIds;
+      } else {
+        s.stockedIds = raw.stockedInitialized ? [] : [...DEFAULT_7_IDS];
+      }
+
+      const validIds = new Set([...(s.customFoods || []), ...ENCYCLOPEDIA].map(f => f.id));
+      if (s.stockedIds.length > 0 && s.stockedIds.filter(id => validIds.has(id)).length === 0) {
+        s.stockedIds = [...DEFAULT_7_IDS];
+      }
+      s.stockedInitialized = true;
+      if (raw.updatedAt) s.updatedAt = raw.updatedAt;
+      return s;
+    }
+
     function loadWithMigration() {
       let s = defaultState();
       let p = defaultPrefs();
       try {
         const oldS = JSON.parse(localStorage.getItem(STATE_KEY) || localStorage.getItem('cotton_kitchen_v31_state') || 'null');
-        if (oldS) {
-          s.members = {
-            a: oldS.members?.a || oldS.members?.me || s.members.a,
-            b: oldS.members?.b || oldS.members?.husband || s.members.b
-          };
-          s.targets = {
-            a: {
-              kcal: oldS.targets?.a?.kcal ?? oldS.targets?.me?.kcal ?? 1500,
-              P: oldS.targets?.a?.P ?? oldS.targets?.me?.protein ?? 100,
-              C: oldS.targets?.a?.C ?? oldS.targets?.me?.carbs ?? 140,
-              F: oldS.targets?.a?.F ?? oldS.targets?.me?.fat ?? 45
-            },
-            b: {
-              kcal: oldS.targets?.b?.kcal ?? oldS.targets?.husband?.kcal ?? 2000,
-              P: oldS.targets?.b?.P ?? oldS.targets?.husband?.protein ?? 120,
-              C: oldS.targets?.b?.C ?? oldS.targets?.husband?.carbs ?? 220,
-              F: oldS.targets?.b?.F ?? oldS.targets?.husband?.fat ?? 65
-            }
-          };
-          if (oldS.barkUrl) s.barkUrl = oldS.barkUrl;
-          if (Array.isArray(oldS.categories) && oldS.categories.length) s.categories = oldS.categories;
-          if (Array.isArray(oldS.stockedIds)) s.stockedIds = oldS.stockedIds;
-          else if (Array.isArray(oldS.pantryIds)) s.stockedIds = oldS.pantryIds;
-          if (Array.isArray(oldS.customFoods)) s.customFoods = oldS.customFoods;
-          if (Array.isArray(oldS.shoppingList)) s.shoppingList = oldS.shoppingList;
-          if (Array.isArray(oldS.orders)) s.orders = oldS.orders;
-          else if (Array.isArray(oldS.receipts)) s.orders = oldS.receipts;
-          if (oldS.updatedAt) s.updatedAt = oldS.updatedAt;
-        }
+        if (oldS) s = normalizeState(oldS);
         const oldP = JSON.parse(localStorage.getItem(PREFS_KEY) || localStorage.getItem('cotton_kitchen_v31_prefs') || 'null');
         if (oldP) {
           p.role = (oldP.role === 'b' || oldP.role === 'husband') ? 'b' : 'a';
@@ -1628,7 +1668,9 @@
     let orderSubMode = 'order'; // 'order' | 'stock'
     let activeCat = 'carb';     // 分類 id 或 'shopping'
     let activeSub = '全部';
+    let manageCatMode = false;
     let stockFilter = 'all';    // 'all' | 'stocked' | 'unstocked' | 'custom'
+    let stockCatFilter = 'all'; // 'all' | 分類 id
     let searchQuery = '';
     let cart = [];
     let cartAssign = 'a';       // 'a' | 'b' | 'both'
@@ -1639,6 +1681,9 @@
     let pmState = 'raw';
     let btSize = 'L', btBase = 'pure', btSugar = 's0', btTops = new Set();
     let pickSelected = new Set();
+    let acfCatId = 'carb';
+    let acfScope = 'cat';       // 'cat' | 'all'
+    let acfSelected = new Set();
     let pollTimer = null;
     let ownerTaps = 0, ownerTapTimer = null;
 
@@ -1756,7 +1801,7 @@
         if (!cloud) {
           await syncPush();
         } else if (cloud.updatedAt && (notify || (cloud.updatedAt > state.updatedAt && cloud.updatedBy !== DEVICE_ID))) {
-          state = { ...defaultState(), ...cloud };
+          state = normalizeState(cloud);
           saveLocal();
           renderAll();
         }
@@ -1864,6 +1909,7 @@
     function selectCat(catId) {
       activeCat = catId;
       activeSub = '全部';
+      manageCatMode = false;
       renderOrderPane();
     }
 
@@ -1878,8 +1924,8 @@
       const uncheckedCount = (state.shoppingList || []).filter(i => !i.checked).length;
       rail.innerHTML = state.categories.map(c => `
         <button class="cat-item ${activeCat === c.id ? 'active' : ''}" onclick="selectCat('${c.id}')">
-          <span class="cat-emoji">${c.emoji}</span>
-          <span>${c.name}</span>
+          <span class="cat-emoji">${esc(c.emoji)}</span>
+          <span>${esc(c.name)}</span>
         </button>
       `).join('') + `
         <button class="rail-dashed-btn" onclick="openCatModal()">
@@ -1923,11 +1969,14 @@
       }
 
       if (q) {
-        // 搜尋模式：同時搜常備與可一鍵上架的百科食材
+        // 搜尋模式：尚未上架的只會「加入大標題常備」，不會誤丟進備餐籃
         const hits = allFoods().filter(f => matchSearch(f, q));
-        html += `<div class="section-title-sm"><span>搜尋結果 (${hits.length})</span></div>`;
+        html += `<div class="section-title-sm">
+          <span>搜尋結果 (${hits.length})</span>
+          <button class="btn-white" style="padding:3px 9px;font-size:10px;" onclick="clearSearch()">清空返回</button>
+        </div>`;
         html += hits.length ? hits.map(f => foodCardHtml(f, true)).join('') :
-          `<div style="text-align:center;padding:30px 10px;color:var(--ink-sub);font-size:12px;font-weight:700;">找不到「${q}」<br/>點右上角「＋ 新增食材」自訂吧！</div>`;
+          `<div style="text-align:center;padding:30px 10px;color:var(--ink-sub);font-size:12px;font-weight:700;">找不到「${esc(q)}」<br/>點右上角「＋ 新增食材」自訂吧！</div>`;
         right.innerHTML = html;
         return;
       }
@@ -1935,7 +1984,7 @@
       // 子分類膠囊列
       const subs = ['全部', ...(catObj.subs || [])];
       html += `<div class="chip-row">${subs.map(s =>
-        `<button class="sub-chip ${activeSub === s ? 'active' : ''}" onclick="activeSub='${s}';renderOrderPane();">${s}</button>`
+        `<button class="sub-chip ${activeSub === s ? 'active' : ''}" onclick="activeSub='${s}';renderOrderPane();">${esc(s)}</button>`
       ).join('')}</div>`;
 
       // 篩選出本分類已上架的常備食材
@@ -1943,51 +1992,166 @@
       let list = allFoods().filter(f => f.cat === catObj.id && stockedSet.has(f.id));
       if (activeSub !== '全部') list = list.filter(f => f.sub === activeSub);
 
-      html += `<div class="section-title-sm"><span>${activeSub === '全部' ? catObj.name : activeSub} (${list.length})</span></div>`;
+      html += `<div class="section-title-sm">
+        <span>${esc(activeSub === '全部' ? catObj.name : activeSub)} (${list.length})</span>
+        ${list.length ? `<button class="${manageCatMode ? 'pill-btn' : 'btn-white'}" style="padding:3px 9px;font-size:10px;" onclick="manageCatMode=!manageCatMode;renderOrderPane();">${manageCatMode ? '完成' : '整理'}</button>` : ''}
+      </div>`;
       if (list.length) {
         html += list.map(f => foodCardHtml(f, false)).join('');
       } else {
-        html += `<div style="text-align:center;padding:24px 12px;background:#fff;border:1.5px dashed #d6c8cc;border-radius:16px;color:var(--ink-sub);font-size:12px;font-weight:700;">目前這個分類還沒有上架常備食材喔</div>`;
+        html += `<div style="text-align:center;padding:24px 12px;background:#fff;border:1.5px dashed #d6c8cc;border-radius:16px;color:var(--ink-sub);font-size:12px;font-weight:700;">
+          目前這個分類還沒有上架常備食材喔
+          ${state.stockedIds.length === 0 ? `<div style="margin-top:10px;"><button class="pill-btn" style="padding:7px 12px;font-size:11px;" onclick="restoreDefault7()">✨ 一鍵放入預設 7 項基礎常備</button></div>` : ''}
+        </div>`;
       }
 
-      html += `<button class="link-dashed-btn" onclick="goStockForCat('${catObj.id}')">＋ 從內建食材百科加入本類常備</button>`;
+      html += `<button class="link-dashed-btn" onclick="openAddCatFoodModal('${catObj.id}')">＋ 從內建食材百科加入本類常備</button>`;
       right.innerHTML = html;
     }
 
-    function foodCardHtml(f, showStockBadge) {
+    function foodCardHtml(f, isSearchMode) {
       const stocked = (state.stockedIds || []).includes(f.id);
+      const catName = (state.categories.find(c => c.id === f.cat)?.name) || '常備';
       const u = unitText(f.unit);
       const baseStr = f.unit === 'serving' ? '/份' : `/100${u}`;
+
+      let rightBtn = `<button class="add-circle-btn" onclick="openPortion('${f.id}')">＋</button>`;
+      if (isSearchMode && !stocked) {
+        rightBtn = `<button class="pill-btn" style="padding:6px 10px;font-size:11px;" onclick="addFoodToCategoryOnly('${f.id}')">＋ 加入${esc(catName)}</button>`;
+      } else if (!isSearchMode && manageCatMode) {
+        rightBtn = `<button class="btn-white" style="padding:5px 10px;font-size:11px;color:#C94A5A;border-color:#F1C5CB;flex-shrink:0;" onclick="removeFromStock('${f.id}')">移出</button>`;
+      }
+
       return `
         <div class="food-card">
-          <div class="food-icon-circle">${f.emoji || '🥗'}</div>
+          <div class="food-icon-circle">${esc(f.emoji || '🥗')}</div>
           <div class="food-info">
-            <div class="food-name">${f.name}</div>
+            <div class="food-name">${esc(f.name)}</div>
             <div class="food-meta">
-              <span class="tag-pill">${stocked ? '常備' : '百科'}</span>
+              ${isSearchMode
+                ? (stocked
+                    ? `<span class="tag-pill">✓ 已在${esc(catName)}</span>`
+                    : `<span class="tag-pill">百科</span><span class="tag-pill rc">→ ${esc(catName)}</span>`)
+                : `<span class="tag-pill">常備</span>`}
               ${f.hasRC ? '<span class="tag-pill rc">生/熟可切</span>' : ''}
+              ${f.needsNutEdit ? `<span class="tag-pill" style="background:#FFF0D6;color:#9A6200;">待補營養</span><button class="btn-white" style="padding:1px 6px;font-size:9px;" onclick="openCustomFoodModal('${f.id}')">編輯</button>` : ''}
               <span>蛋白 ${f.P}g</span>
             </div>
             <div class="food-kcal">${Math.round(f.kcal)} kcal ${baseStr}</div>
           </div>
-          <button class="add-circle-btn" onclick="${(showStockBadge && !stocked) ? `quickStockAndAdd('${f.id}')` : `openPortion('${f.id}')`}">＋</button>
+          ${rightBtn}
         </div>`;
     }
 
-    function quickStockAndAdd(id) {
+    // 只加入大標題常備清單，絕不開啟份量彈窗、絕不觸碰備餐籃 cart
+    function addFoodToCategoryOnly(id) {
+      const f = findFood(id);
+      if (!f) return;
       if (!state.stockedIds.includes(id)) {
         state.stockedIds.unshift(id);
+        state.stockedInitialized = true;
         commitChange();
       }
-      openPortion(id);
+      const catName = (state.categories.find(c => c.id === f.cat)?.name) || '常備';
+      renderOrderPane();
+      showToast(`已加入「${catName}」：${f.name}`);
+    }
+
+    function removeFromStock(id) {
+      state.stockedIds = state.stockedIds.filter(x => x !== id);
+      state.stockedInitialized = true;
+      commitChange();
+      renderOrderPane();
+      showToast('已從常備清單移出');
+    }
+
+    function restoreDefault7() {
+      state.stockedIds = [...DEFAULT_7_IDS];
+      state.stockedInitialized = true;
+      commitChange();
+      renderOrderPane();
+      showToast('✨ 已放入預設 7 項基礎常備');
+    }
+
+    // ========== 大標題內「從內建食材百科加入本類常備」多選彈窗 ==========
+    function openAddCatFoodModal(catId) {
+      acfCatId = catId || (state.categories[0]?.id || 'carb');
+      acfScope = 'cat';
+      acfSelected.clear();
+      const catName = (state.categories.find(c => c.id === acfCatId)?.name) || '本類';
+      document.getElementById('acfModalTitle').textContent = `＋ 加入「${catName}」常備`;
+      document.getElementById('acfSearch').value = '';
+      renderAddCatFoodList();
+      openModal('addCatFoodModal');
+    }
+
+    function renderAddCatFoodList() {
+      const catObj = state.categories.find(c => c.id === acfCatId) || state.categories[0];
+      const catName = catObj ? catObj.name : '本類';
+      document.getElementById('acfScopeRow').innerHTML = `
+        <button class="sub-chip ${acfScope==='cat'?'active':''}" onclick="acfScope='cat';renderAddCatFoodList()">只看「${esc(catName)}」</button>
+        <button class="sub-chip ${acfScope==='all'?'active':''}" onclick="acfScope='all';renderAddCatFoodList()">搜全部百科</button>
+      `;
+
+      const q = document.getElementById('acfSearch').value.trim();
+      let hits = allFoods().filter(f => matchSearch(f, q));
+      if (acfScope === 'cat') hits = hits.filter(f => f.cat === acfCatId);
+
+      const stockedSet = new Set(state.stockedIds || []);
+      document.getElementById('acfList').innerHTML = hits.length ? hits.map(f => {
+        const already = stockedSet.has(f.id);
+        const sel = acfSelected.has(f.id);
+        const fCatName = (state.categories.find(c => c.id === f.cat)?.name) || '其他';
+        return `
+          <div class="food-card" style="padding:8px 10px;cursor:${already?'default':'pointer'};opacity:${already?'0.62':'1'};border-color:${sel?'var(--border)':'var(--border-soft)'};background:${sel?'var(--soft-bg)':(already?'#FAF7F8':'#fff')};" onclick="${already ? '' : `toggleAcfItem('${f.id}')`}">
+            <span style="font-size:20px;">${esc(f.emoji || '🥗')}</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${Math.round(f.kcal)} kcal · P ${f.P}g${acfScope==='all' ? ` · ${esc(fCatName)}` : ''}</div>
+            </div>
+            ${already
+              ? `<span class="tag-pill">✓ 已在清單</span>`
+              : `<span style="font-size:12px;font-weight:900;color:${sel?'var(--accent)':'var(--ink-sub)'};flex-shrink:0;">${sel ? '☑ 已選' : '☐'}</span>`}
+          </div>`;
+      }).join('') : `<div style="text-align:center;padding:28px 10px;color:var(--ink-sub);font-size:12px;font-weight:700;">找不到符合的食材，試試切到「搜全部百科」</div>`;
+
+      document.getElementById('acfConfirmBtn').textContent = `加入已選 (${acfSelected.size}) 項到「${catName}」`;
+    }
+
+    function toggleAcfItem(id) {
+      if (acfSelected.has(id)) acfSelected.delete(id);
+      else acfSelected.add(id);
+      renderAddCatFoodList();
+    }
+
+    function confirmAddCatFoods() {
+      if (!acfSelected.size) { showToast('請先勾選要加入的食材'); return; }
+      const counts = {};
+      acfSelected.forEach(id => {
+        const f = findFood(id);
+        if (!f) return;
+        if (!state.stockedIds.includes(id)) {
+          state.stockedIds.unshift(id);
+          const cname = (state.categories.find(c => c.id === f.cat)?.name) || '其他';
+          counts[cname] = (counts[cname] || 0) + 1;
+        }
+      });
+      state.stockedInitialized = true;
+      acfSelected.clear();
+      closeModal('addCatFoodModal');
+      commitChange();
+      renderOrderPane();
+      const summary = Object.entries(counts).map(([k, v]) => `${k} ${v}項`).join('、');
+      showToast(summary ? `✅ 已加入：${summary}（未放入備餐籃）` : '勾選食材都已在常備清單中囉');
     }
 
     function goStockForCat(catId) {
       stockFilter = 'all';
-      setOrderSubMode('stock');
-      document.getElementById('globalSearch').value = '';
+      stockCatFilter = catId || 'all';
       searchQuery = '';
-      renderStockManage(catId);
+      document.getElementById('globalSearch').value = '';
+      document.getElementById('searchClearBtn').style.display = 'none';
+      setOrderSubMode('stock');
     }
 
     // =========================================================================
@@ -1997,17 +2161,18 @@
       const list = state.shoppingList || [];
       let html = `
         <div class="card" style="padding:11px;margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span style="font-size:13px;font-weight:900;">🛒 採買清單</span>
             <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="openPickShop()">🔍 從食材庫挑選加入</button>
           </div>
+          <div style="font-size:10px;color:var(--ink-sub);font-weight:700;margin-bottom:7px;">勾選買完 → 點下方「生成採買收據」→「完成採買・歸入各分類」</div>
           <div style="display:flex;gap:6px;margin-bottom:6px;">
             <input id="shName" class="input-ctrl" placeholder="品名（如：嫩豆腐）" style="flex:2;" />
             <input id="shQty" class="input-ctrl" placeholder="數量" value="1" style="flex:1;text-align:center;" />
           </div>
           <div style="display:flex;gap:6px;">
             <select id="shCat" class="input-ctrl" style="flex:1;">
-              ${state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('')}
+              ${state.categories.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}
             </select>
             <button class="pill-btn" style="padding:6px 12px;font-size:12px;" onclick="addManualShop()">＋ 加入</button>
           </div>
@@ -2024,8 +2189,8 @@
           <div class="food-card" style="padding:9px 10px;opacity:${it.checked ? '0.6' : '1'};">
             <button onclick="toggleShopCheck(${idx})" style="width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:${it.checked ? 'var(--border)' : '#fff'};color:#fff;font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0;">${it.checked ? '✓' : ''}</button>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:900;text-decoration:${it.checked ? 'line-through' : 'none'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
-              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${(state.categories.find(c=>c.id===it.cat)?.name)||'其他'}</div>
+              <div style="font-size:13px;font-weight:900;text-decoration:${it.checked ? 'line-through' : 'none'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${esc((state.categories.find(c=>c.id===it.cat)?.name)||'其他')}</div>
             </div>
             <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
               <button class="btn-white" style="width:24px;height:24px;font-size:13px;padding:0;" onclick="adjShopQty(${idx},-1)">−</button>
@@ -2087,8 +2252,8 @@
         const sel = pickSelected.has(f.id);
         return `
           <div class="food-card" style="padding:8px 10px;cursor:pointer;border-color:${sel ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : '#fff'};" onclick="togglePickItem('${f.id}')">
-            <span style="font-size:19px;">${f.emoji}</span>
-            <div style="flex:1;min-width:0;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${f.name}</div>
+            <span style="font-size:19px;">${esc(f.emoji)}</span>
+            <div style="flex:1;min-width:0;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
             <span style="font-size:12px;font-weight:900;color:${sel ? 'var(--accent)' : 'var(--ink-sub)'};">${sel ? '☑ 已選' : '☐'}</span>
           </div>`;
       }).join('');
@@ -2117,6 +2282,12 @@
       renderShopReceipt();
       openModal('shopReceiptModal');
     }
+    function setAllShopChecked(val) {
+      (state.shoppingList || []).forEach(it => { it.checked = val; });
+      commitChange();
+      renderOrderPane();
+      renderShopReceipt();
+    }
     function renderShopReceipt() {
       const list = state.shoppingList || [];
       if (!list.length) {
@@ -2130,6 +2301,10 @@
         groups[cname].push({ ...it, idx });
       });
       document.getElementById('shopReceiptBody').innerHTML = `
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px;">
+          <button class="btn-white" style="padding:4px 10px;font-size:11px;" onclick="setAllShopChecked(true)">全選</button>
+          <button class="btn-white" style="padding:4px 10px;font-size:11px;" onclick="setAllShopChecked(false)">取消全選</button>
+        </div>
         <div class="receipt-paper">
           <div style="text-align:center;">
             <div style="font-size:10px;font-weight:900;color:var(--ink-sub);letter-spacing:1px;">SHOPPING RECEIPT</div>
@@ -2137,16 +2312,16 @@
           </div>
           <hr class="receipt-dash"/>
           ${Object.entries(groups).map(([g, items]) => `
-            <div style="font-size:11px;font-weight:900;color:var(--ink-sub);margin:6px 0 4px;">【${g}】</div>
+            <div style="font-size:11px;font-weight:900;color:var(--ink-sub);margin:6px 0 4px;">【${esc(g)}】</div>
             ${items.map(it => `
               <div onclick="toggleShopCheck(${it.idx})" style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;cursor:pointer;">
-                <span style="font-size:12px;font-weight:800;text-decoration:${it.checked ? 'line-through' : 'none'};color:${it.checked ? '#a49598' : 'var(--border)'};">${it.checked ? '☑' : '☐'} ${it.name}</span>
+                <span style="font-size:12px;font-weight:800;text-decoration:${it.checked ? 'line-through' : 'none'};color:${it.checked ? '#a49598' : 'var(--border)'};">${it.checked ? '☑' : '☐'} ${esc(it.name)}</span>
                 <b style="font-size:12px;">x${it.qty || 1}</b>
               </div>
             `).join('')}
           `).join('')}
           <hr class="receipt-dash"/>
-          <div style="text-align:center;font-size:10px;color:var(--ink-sub);font-weight:700;">點擊項目直接打勾 · 雙人即時同步</div>
+          <div style="text-align:center;font-size:10px;color:var(--ink-sub);font-weight:700;">完成後將自動歸入左邊各分類常備（不會放入備餐籃）</div>
         </div>`;
     }
 
@@ -2159,18 +2334,57 @@
 
     function restockCheckedToPantry() {
       const checked = (state.shoppingList || []).filter(i => i.checked);
-      if (!checked.length) { showToast('請先在收據上勾選已買好的食材'); return; }
-      let added = 0;
-      checked.forEach(it => {
-        const match = it.foodId ? findFood(it.foodId) : allFoods().find(f => f.name.includes(it.name) || it.name.includes(f.name));
-        if (match && !state.stockedIds.includes(match.id)) {
-          state.stockedIds.unshift(match.id);
-          added++;
+      if (!checked.length) { showToast('請先勾選已買好的品項再按完成'); return; }
+
+      const catCounts = {};
+      checked.forEach((it, idx) => {
+        const cleanName = (it.name || '').trim().toLowerCase();
+        // (a) 優先比對 foodId
+        let targetFood = it.foodId ? findFood(it.foodId) : null;
+        // (b) 精準比對名稱或別名（避免「飯」誤配成「滷肉飯」）
+        if (!targetFood && cleanName) {
+          targetFood = allFoods().find(f => {
+            if ((f.name || '').trim().toLowerCase() === cleanName) return true;
+            if ((f.aliases || []).some(a => a.trim().toLowerCase() === cleanName)) return true;
+            if ((f.name || '').split('/').some(p => p.trim().toLowerCase() === cleanName)) return true;
+            return false;
+          }) || null;
         }
+        // (c) 手打新品項 → 自動建立自訂食材（待補營養）並依分類入庫
+        if (!targetFood) {
+          const catId = (it.cat && state.categories.some(c => c.id === it.cat)) ? it.cat : (state.categories[0]?.id || 'carb');
+          const catObj = state.categories.find(c => c.id === catId);
+          targetFood = {
+            id: 'cf_' + Date.now() + '_' + idx,
+            name: (it.name || '').trim() || '未命名食材',
+            emoji: catObj ? catObj.emoji : '🥗',
+            cat: catId,
+            sub: '採買新增',
+            unit: 'g',
+            kcal: 0, P: 0, C: 0, F: 0,
+            hasRC: false, yieldFactor: 1, baseIsCooked: false,
+            needsNutEdit: true,
+            aliases: [], quick: []
+          };
+          state.customFoods.unshift(targetFood);
+        }
+
+        if (!state.stockedIds.includes(targetFood.id)) {
+          state.stockedIds.unshift(targetFood.id);
+        }
+        const catName = (state.categories.find(c => c.id === targetFood.cat)?.name) || '其他';
+        catCounts[catName] = (catCounts[catName] || 0) + 1;
       });
+
+      // 將已入庫的已勾選項目從採買清單移除，絕不更動 cart（備餐籃）
+      state.shoppingList = (state.shoppingList || []).filter(i => !i.checked);
+      state.stockedInitialized = true;
       commitChange();
+      closeModal('shopReceiptModal');
       renderOrderPane();
-      showToast(added ? `📦 已將 ${added} 項補進「點餐」常備！` : '已勾選食材已在常備架上囉！');
+      renderFloatingBar();
+      const summary = Object.entries(catCounts).map(([k, v]) => `${k} ${v}項`).join('、');
+      showToast(`✅ 已歸入：${summary}（未放入備餐籃）`);
     }
 
     // =========================================================================
@@ -2229,10 +2443,11 @@
     // 13. 管理庫存頁（完整 175+ 港台食材百科）
     // =========================================================================
     function renderStockManage(forceCat = null) {
+      if (forceCat !== null) stockCatFilter = forceCat;
       const pane = document.getElementById('stockManageView');
       const stockedSet = new Set(state.stockedIds || []);
       let list = allFoods();
-      if (forceCat) list = list.filter(f => f.cat === forceCat);
+      if (stockCatFilter !== 'all') list = list.filter(f => f.cat === stockCatFilter);
       if (stockFilter === 'stocked') list = list.filter(f => stockedSet.has(f.id));
       if (stockFilter === 'unstocked') list = list.filter(f => !stockedSet.has(f.id));
       if (stockFilter === 'custom') list = state.customFoods || [];
@@ -2243,6 +2458,10 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:13px;font-weight:900;">📚 港台食材百科 (${allFoods().length} 項)</span>
             <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="showToast('已確保內建 ${ENCYCLOPEDIA.length} 項食材完整無缺')">🔄 補齊內建食材庫</button>
+          </div>
+          <div class="chip-row" style="padding-bottom:6px;">
+            <button class="sub-chip ${stockCatFilter==='all'?'active':''}" onclick="stockCatFilter='all';renderStockManage()">全部分類</button>
+            ${state.categories.map(c => `<button class="sub-chip ${stockCatFilter===c.id?'active':''}" onclick="stockCatFilter='${c.id}';renderStockManage()">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}
           </div>
           <div class="chip-row" style="padding-bottom:0;">
             <button class="sub-chip ${stockFilter==='all'?'active':''}" onclick="stockFilter='all';renderStockManage()">全部百科</button>
@@ -2256,12 +2475,13 @@
           const isCustom = f.id.startsWith('cf_');
           return `
             <div class="food-card" style="padding:9px 10px;">
-              <div class="food-icon-circle" style="width:40px;height:40px;font-size:19px;">${f.emoji}</div>
+              <div class="food-icon-circle" style="width:40px;height:40px;font-size:19px;">${esc(f.emoji)}</div>
               <div class="food-info">
-                <div class="food-name">${f.name}</div>
-                <div class="food-meta"><span>${Math.round(f.kcal)} kcal</span><span>P ${f.P}g</span>${f.hasRC?'<span class="tag-pill rc">生/熟</span>':''}</div>
+                <div class="food-name">${esc(f.name)}</div>
+                <div class="food-meta"><span>${Math.round(f.kcal)} kcal</span><span>P ${f.P}g</span>${f.hasRC?'<span class="tag-pill rc">生/熟</span>':''}${f.needsNutEdit?'<span class="tag-pill" style="background:#FFF0D6;color:#9A6200;">待補營養</span>':''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:4px;">
+                ${isCustom ? `<button class="btn-white" style="padding:4px 7px;font-size:10px;" onclick="openCustomFoodModal('${f.id}')">編輯</button>` : ''}
                 ${isCustom ? `<button class="btn-white" style="padding:4px 7px;font-size:10px;color:#C94A5A;" onclick="deleteCustomFood('${f.id}')">刪</button>` : ''}
                 <button class="${on ? 'btn-white' : 'pill-btn'}" style="padding:6px 10px;font-size:11px;" onclick="toggleStock('${f.id}')">${on ? '✓ 已上架' : '＋ 上架'}</button>
               </div>
@@ -2274,6 +2494,7 @@
       const i = state.stockedIds.indexOf(id);
       if (i === -1) { state.stockedIds.unshift(id); showToast('已上架到點餐主頁'); }
       else { state.stockedIds.splice(i, 1); showToast('已從點餐主頁移出'); }
+      state.stockedInitialized = true;
       commitChange();
       renderStockManage();
     }
@@ -2594,10 +2815,81 @@
     }
     function deleteCategory(idx) {
       if (state.categories[idx]?.isDefault) return;
+      const removedId = state.categories[idx]?.id;
       state.categories.splice(idx, 1);
+      if (activeCat === removedId) activeCat = state.categories[0]?.id || 'carb';
       commitChange();
       renderCategoriesPane();
       renderOrderPane();
+    }
+
+    // =========================================================================
+    // 19. 自訂食材彈窗（支援新增與編輯補填營養）
+    // =========================================================================
+    function openCustomFoodModal(editId = null) {
+      document.getElementById('cfCat').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
+      const f = editId ? (state.customFoods || []).find(x => x.id === editId) : null;
+      if (f) {
+        document.getElementById('cfModalTitle').textContent = '✏️ 編輯自訂食材';
+        document.getElementById('cfEditId').value = f.id;
+        document.getElementById('cfName').value = f.name || '';
+        document.getElementById('cfEmoji').value = f.emoji || '🥗';
+        document.getElementById('cfCat').value = f.cat || state.categories[0]?.id;
+        document.getElementById('cfUnit').value = f.unit || 'g';
+        document.getElementById('cfRc').value = f.hasRC ? String(f.yieldFactor) : 'none';
+        document.getElementById('cfKcal').value = f.kcal ?? 0;
+        document.getElementById('cfP').value = f.P ?? 0;
+        document.getElementById('cfC').value = f.C ?? 0;
+        document.getElementById('cfF').value = f.F ?? 0;
+      } else {
+        document.getElementById('cfModalTitle').textContent = '✨ 新增自訂食材';
+        document.getElementById('cfEditId').value = '';
+        document.getElementById('cfName').value = '';
+        document.getElementById('cfEmoji').value = '🥗';
+        if (activeCat && activeCat !== 'shopping') document.getElementById('cfCat').value = activeCat;
+        document.getElementById('cfUnit').value = 'g';
+        document.getElementById('cfRc').value = 'none';
+        document.getElementById('cfKcal').value = 100;
+        document.getElementById('cfP').value = 0;
+        document.getElementById('cfC').value = 0;
+        document.getElementById('cfF').value = 0;
+      }
+      openModal('customFoodModal');
+    }
+    function saveCustomFood() {
+      const name = document.getElementById('cfName').value.trim();
+      if (!name) { showToast('請輸入食材名稱'); return; }
+      const editId = document.getElementById('cfEditId').value.trim();
+      const rc = document.getElementById('cfRc').value;
+      const food = {
+        id: editId || ('cf_' + Date.now()),
+        name,
+        emoji: document.getElementById('cfEmoji').value.trim() || '🥗',
+        cat: document.getElementById('cfCat').value,
+        sub: editId ? '自訂' : '自訂',
+        unit: document.getElementById('cfUnit').value,
+        kcal: Number(document.getElementById('cfKcal').value) || 0,
+        P: Number(document.getElementById('cfP').value) || 0,
+        C: Number(document.getElementById('cfC').value) || 0,
+        F: Number(document.getElementById('cfF').value) || 0,
+        hasRC: rc !== 'none',
+        yieldFactor: rc !== 'none' ? Number(rc) : 1,
+        baseIsCooked: rc === '2.3',
+        needsNutEdit: false,
+        aliases: [], quick: []
+      };
+      if (editId) {
+        const idx = state.customFoods.findIndex(x => x.id === editId);
+        if (idx !== -1) state.customFoods[idx] = { ...state.customFoods[idx], ...food };
+      } else {
+        state.customFoods.unshift(food);
+      }
+      if (!state.stockedIds.includes(food.id)) state.stockedIds.unshift(food.id);
+      state.stockedInitialized = true;
+      commitChange();
+      closeModal('customFoodModal');
+      renderAll();
+      showToast(editId ? `✏️ 已更新「${name}」` : `✨ 已新增並上架「${name}」`);
     }
 
     // =========================================================================
@@ -2723,7 +3015,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.4 · 專屬飲控雙人小廚房</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.5 · 專屬飲控雙人小廚房</button>
         </div>
       `;
     }
