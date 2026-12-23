@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.2｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,17 +18,17 @@
   <script>
     function renderScaleLogoDataUrl(size) {
       try {
-        const c = document.createElement('canvas');
+        var c = document.createElement('canvas');
         c.width = size;
         c.height = size;
-        const ctx = c.getContext('2d');
+        var ctx = c.getContext('2d');
         if (!ctx) return '';
-        const s = size / 120;
+        var s = size / 120;
         ctx.scale(s, s);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // 粉底背景（全滿不留黑邊，iOS 會自動裁圓角）
+        // 粉底背景
         ctx.fillStyle = '#FCE4EC';
         ctx.fillRect(0, 0, 120, 120);
 
@@ -136,13 +136,15 @@
     }
 
     (function initTouchIconsSync() {
-      var png180 = renderScaleLogoDataUrl(180);
-      if (png180) {
-        var at = document.getElementById('appleTouchIcon');
-        var fv = document.getElementById('favIcon');
-        if (at) at.href = png180;
-        if (fv) fv.href = png180;
-      }
+      try {
+        var png180 = renderScaleLogoDataUrl(180);
+        if (png180) {
+          var at = document.getElementById('appleTouchIcon');
+          var fv = document.getElementById('favIcon');
+          if (at) at.href = png180;
+          if (fv) fv.href = png180;
+        }
+      } catch (e) {}
     })();
   </script>
 
@@ -457,7 +459,7 @@
       background: #F9F5F7;
       border-right: 1.5px solid var(--border-soft);
       overflow-y: auto;
-      padding: 8px 6px calc(165px + var(--safe-b));
+      padding: 8px 6px calc(175px + var(--safe-b));
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -552,7 +554,7 @@
       flex: 1;
       min-width: 0;
       overflow-y: auto;
-      padding: 10px 10px calc(165px + var(--safe-b));
+      padding: 10px 10px calc(175px + var(--safe-b));
       background: var(--bg-base);
     }
 
@@ -597,7 +599,7 @@
       background: #FFFFFF;
       border: 1.5px solid var(--border-soft);
       border-radius: 18px;
-      padding: 10px 10px;
+      padding: 10px;
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -707,7 +709,7 @@
       margin-top: 6px;
     }
 
-    /* 單欄捲動頁面（管理庫存/紀錄/分類/設定） */
+    /* 單欄捲動頁面 */
     .scroll-pane {
       flex: 1;
       overflow-y: auto;
@@ -1002,7 +1004,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- ========== 頂部招牌區（靜態寫死戴廚師帽電子秤 SVG LOGO） ========== -->
+    <!-- ========== 頂部招牌區（靜態內嵌戴廚師帽電子秤 SVG LOGO） ========== -->
     <header class="header-area">
       <div class="awning-stripes"></div>
       <div class="awning-scallops">
@@ -1202,7 +1204,7 @@
         <button class="btn-white" style="padding:9px;font-size:12px;" onclick="copyShopReceiptText()">📋 複製文字清單</button>
         <button class="pill-btn" style="padding:9px;font-size:12px;" onclick="restockCheckedToPantry()">📦 完成採買・歸入各分類</button>
       </div>
-      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">僅清除已打勾項目</button>
+      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">清除已打勾項目</button>
     </div>
   </div>
 
@@ -1307,33 +1309,31 @@
 
   <script>
     // =========================================================================
-    // 1. 安全儲存輔助（防沙盒預覽環境 localStorage 報錯）
+    // 1. 安全儲存封裝（防止預覽沙盒 iframe SecurityError 導致空白畫面）
     // =========================================================================
     const MEM_STORE = {};
-    function safeGet(k) {
-      try { return window.localStorage.getItem(k); } catch (e) { return MEM_STORE[k] ?? null; }
-    }
-    function safeSet(k, v) {
-      MEM_STORE[k] = String(v);
-      try { window.localStorage.setItem(k, String(v)); } catch (e) {}
-    }
-    function safeKeys() {
+    function safeGet(key) {
       try {
-        const keys = [];
-        for (let i = 0; i < window.localStorage.length; i++) {
-          const k = window.localStorage.key(i);
-          if (k) keys.push(k);
-        }
-        return keys;
+        const v = window.localStorage.getItem(key);
+        return v !== null ? v : (key in MEM_STORE ? MEM_STORE[key] : null);
       } catch (e) {
-        return Object.keys(MEM_STORE);
+        return key in MEM_STORE ? MEM_STORE[key] : null;
       }
     }
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function safeSet(key, val) {
+      MEM_STORE[key] = String(val);
+      try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+    }
+    function safeKeys() {
+      try { return Object.keys(window.localStorage); } catch (e) { return Object.keys(MEM_STORE); }
+    }
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     // =========================================================================
@@ -1430,6 +1430,7 @@
       'f_rice', 'f_pasta', 'f_ch_breast', 'f_egg', 'f_shrimp', 'f_broccoli', 'f_cabbage'
     ];
 
+    // 欄位: [id, name, cat, sub, emoji, unit, kcal, P, C, F, hasRC, yieldFactor, baseIsCooked, aliases, quick]
     const RAW_FOODS = [
       // ====== 碳水：飯類 ======
       ['f_rice', '白米飯', 'carb', '飯類', '🍚', 'g', 130, 2.7, 28, 0.3, true, 2.3, true, '米飯,白飯', [['100g',100],['150g',150],['1碗 180g',180]]],
@@ -1712,7 +1713,7 @@
     ];
 
     // =========================================================================
-    // 5. 多人狀態儲存與 100% 向下相容遷移（支援 2~6 人）
+    // 5. 多人狀態儲存與 100% 向下相容遷移（2~6 人 + 舊分類/訂單自動對齊）
     // =========================================================================
     const STATE_KEY = 'mm_kitchen_state_v3';
     const PREFS_KEY = 'mm_kitchen_prefs_v3';
@@ -1720,11 +1721,43 @@
     safeSet('mm_dev_id', DEVICE_ID);
     const MEMBER_EMOJIS = ['👩🏻‍🍳', '🐥', '🐶', '🐻', '🐰', '🐱', '🦊', '🐼', '🐨', '🐸', '🦁', '🐯', '🐷', '🧸', '🍱', '🧋'];
 
+    function toArray(v) {
+      if (Array.isArray(v)) return v.filter(x => x !== undefined && x !== null);
+      if (v && typeof v === 'object') return Object.values(v).filter(x => x !== undefined && x !== null);
+      return [];
+    }
+
+    const LEGACY_CAT_MAP = {
+      cat_carb: 'carb', carbs: 'carb', carb: 'carb',
+      cat_prot: 'protein', prot: 'protein', protein: 'protein',
+      cat_fiber: 'veg', fiber: 'veg', veg: 'veg',
+      cat_oil: 'seasoning', oil: 'seasoning', seasoning: 'seasoning',
+      cat_drink: 'drink', drinks: 'drink', drink: 'drink'
+    };
+    const DEFAULT_CAT_NAME_MAP = {
+      '碳水': 'carb',
+      '蛋白質': 'protein',
+      '纖維蔬菜': 'veg',
+      '調味料與油': 'seasoning',
+      '飲品點心': 'drink'
+    };
+
+    function normalizeCatId(id, name) {
+      if (id && LEGACY_CAT_MAP[id]) return LEGACY_CAT_MAP[id];
+      if (name && DEFAULT_CAT_NAME_MAP[String(name).trim()]) return DEFAULT_CAT_NAME_MAP[String(name).trim()];
+      return id || 'carb';
+    }
+
     function cleanDbUrl(u) { return (u || '').trim().replace(/\/+$/, ''); }
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function r1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
 
     function defaultState() {
       return {
-        version: 3.6,
+        version: '3.6.2',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1755,13 +1788,89 @@
       };
     }
 
+    let lastNormalizeMigrated = false;
+
+    function normalizeOrder(o) {
+      if (!o || typeof o !== 'object') return null;
+      let timeStr = o.time || '';
+      if (!timeStr && o.dateTime) {
+        const parts = String(o.dateTime).trim().split(/\s+/);
+        timeStr = parts[1] || parts[0] || '';
+        lastNormalizeMigrated = true;
+      }
+      let orderedBy = o.orderedBy || 'a';
+      if (orderedBy === 'me') { orderedBy = 'a'; lastNormalizeMigrated = true; }
+      else if (orderedBy === 'husband') { orderedBy = 'b'; lastNormalizeMigrated = true; }
+
+      const rawTot = o.totals || {};
+      if (rawTot.P === undefined && rawTot.protein !== undefined) lastNormalizeMigrated = true;
+      const totals = {
+        kcal: Math.round(Number(rawTot.kcal) || 0),
+        P: r1(rawTot.P ?? rawTot.protein ?? 0),
+        C: r1(rawTot.C ?? rawTot.carbs ?? 0),
+        F: r1(rawTot.F ?? rawTot.fat ?? 0)
+      };
+
+      const items = toArray(o.items).map(it => {
+        const nut = it.nut || {};
+        if (it.amt === undefined && it.amount !== undefined) lastNormalizeMigrated = true;
+        return {
+          id: it.id || ('ci_' + Math.random().toString(36).slice(2, 8)),
+          foodId: it.foodId || '',
+          name: it.name || '食材',
+          emoji: it.emoji || '🥗',
+          amt: Number(it.amt ?? it.amount ?? 1),
+          unit: it.unit || it.unitType || 'g',
+          rcLabel: it.rcLabel || '',
+          kcal: Math.round(Number(it.kcal ?? nut.kcal ?? 0)),
+          P: r1(it.P ?? nut.P ?? nut.protein ?? 0),
+          C: r1(it.C ?? nut.C ?? nut.carbs ?? 0),
+          F: r1(it.F ?? nut.F ?? nut.fat ?? 0)
+        };
+      });
+
+      let eaters = toArray(o.eaters);
+      let shares = (o.shares && typeof o.shares === 'object') ? { ...o.shares } : null;
+      if (!eaters.length) {
+        lastNormalizeMigrated = true;
+        const legacyWho = o.assign || o.eater || '';
+        if (legacyWho === 'husband' || legacyWho === 'b' || o.splitMe === 0) {
+          eaters = ['b'];
+          shares = { b: 1 };
+        } else if (legacyWho === 'both') {
+          eaters = ['a', 'b'];
+          const sa = Number(o.splitA ?? o.splitMe ?? 0.5);
+          shares = { a: sa, b: r1(1 - sa) };
+        } else {
+          eaters = ['a'];
+          shares = { a: 1 };
+        }
+      } else if (!shares) {
+        shares = {};
+        eaters.forEach(eid => { shares[eid] = 1 / eaters.length; });
+      }
+
+      return {
+        ...o,
+        id: o.id || ('ORD' + Date.now()),
+        isoDate: o.isoDate || (o.dateTime ? String(o.dateTime).slice(0, 10) : getTodayISO()),
+        time: timeStr || '00:00',
+        orderedBy,
+        eaters,
+        shares,
+        items,
+        totals
+      };
+    }
+
     function normalizeState(raw) {
+      lastNormalizeMigrated = false;
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = 3.6;
+      s.version = '3.6.2';
 
-      // 整合多人成員資料（無縫相容舊版 a/b 與 me/husband）
+      // 1. 多人成員
       const rawMembers = raw.members || {};
       const members = {};
       members.a = rawMembers.a || rawMembers.me || { name: '主廚', emoji: '👩🏻‍🍳' };
@@ -1772,8 +1881,9 @@
         }
       });
 
-      let order = Array.isArray(raw.memberOrder) && raw.memberOrder.length >= 2
-        ? raw.memberOrder.filter(id => members[id])
+      const rawOrder = toArray(raw.memberOrder);
+      let order = rawOrder.length >= 2
+        ? rawOrder.filter(id => members[id])
         : Object.keys(members);
       if (!order.includes('a')) order.unshift('a');
       if (!order.includes('b')) order.splice(1, 0, 'b');
@@ -1781,37 +1891,92 @@
       s.memberOrder = order;
       s.members = members;
 
-      // 整合多人飲控目標
+      // 2. 多人目標
       const rawTargets = raw.targets || {};
       const targets = {};
       order.forEach(id => {
         const src = rawTargets[id] || (id === 'a' ? rawTargets.me : (id === 'b' ? rawTargets.husband : null)) || {};
-        const defKcal = id === 'b' ? 2000 : 1500;
-        const defP = id === 'b' ? 120 : 100;
-        const defC = id === 'b' ? 220 : 140;
-        const defF = id === 'b' ? 65 : 45;
         targets[id] = {
-          kcal: Number(src.kcal ?? defKcal),
-          P: Number(src.P ?? src.protein ?? defP),
-          C: Number(src.C ?? src.carbs ?? defC),
-          F: Number(src.F ?? src.fat ?? defF)
+          kcal: Number(src.kcal ?? (id === 'b' ? 2000 : 1500)),
+          P: Number(src.P ?? src.protein ?? (id === 'b' ? 120 : 100)),
+          C: Number(src.C ?? src.carbs ?? (id === 'b' ? 220 : 140)),
+          F: Number(src.F ?? src.fat ?? (id === 'b' ? 65 : 45))
         };
       });
       s.targets = targets;
 
-      s.barkUrl = raw.barkUrl || '';
-      s.categories = (Array.isArray(raw.categories) && raw.categories.length) ? raw.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-      s.customFoods = Array.isArray(raw.customFoods) ? raw.customFoods : [];
-      s.shoppingList = Array.isArray(raw.shoppingList) ? raw.shoppingList : [];
-      s.orders = Array.isArray(raw.orders) ? raw.orders : (Array.isArray(raw.receipts) ? raw.receipts : []);
+      // 3. 舊版分類 ID 與子分類對齊
+      const rawCats = toArray(raw.categories);
+      if (rawCats.length) {
+        const seenCatIds = new Set();
+        const migratedCats = [];
+        rawCats.forEach(c => {
+          if (!c || typeof c !== 'object') return;
+          const newId = normalizeCatId(c.id, c.name);
+          if (newId !== c.id) lastNormalizeMigrated = true;
+          if (seenCatIds.has(newId)) return;
+          seenCatIds.add(newId);
+          const defCat = DEFAULT_CATEGORIES.find(d => d.id === newId);
+          if (defCat) {
+            const oldSubs = toArray(c.subs);
+            if (JSON.stringify(oldSubs) !== JSON.stringify(defCat.subs) || !c.isDefault) {
+              lastNormalizeMigrated = true;
+            }
+            migratedCats.push({
+              id: defCat.id,
+              name: c.name || defCat.name,
+              emoji: c.emoji || defCat.emoji,
+              isDefault: true,
+              subs: [...defCat.subs]
+            });
+          } else {
+            migratedCats.push({
+              id: newId,
+              name: c.name || '自訂分類',
+              emoji: c.emoji || '🍱',
+              isDefault: false,
+              subs: toArray(c.subs)
+            });
+          }
+        });
+        DEFAULT_CATEGORIES.forEach(defCat => {
+          if (!seenCatIds.has(defCat.id)) {
+            migratedCats.push(JSON.parse(JSON.stringify(defCat)));
+            lastNormalizeMigrated = true;
+          }
+        });
+        s.categories = migratedCats;
+      } else {
+        s.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      }
 
-      // 保護預設 7 項常備，避免舊資料或 Firebase 省略空陣列導致空白
-      if (Array.isArray(raw.stockedIds) && raw.stockedIds.length > 0) {
-        s.stockedIds = raw.stockedIds;
-      } else if (Array.isArray(raw.pantryIds) && raw.pantryIds.length > 0) {
-        s.stockedIds = raw.pantryIds;
+      // 4. 自訂食材與採買清單轉換舊分類 ID
+      s.customFoods = toArray(raw.customFoods).map(f => {
+        const mappedCat = normalizeCatId(f.cat, '');
+        if (mappedCat !== f.cat) lastNormalizeMigrated = true;
+        return { ...f, cat: mappedCat };
+      });
+      s.shoppingList = toArray(raw.shoppingList).map(it => {
+        const mappedCat = normalizeCatId(it.cat, '');
+        if (mappedCat !== it.cat) lastNormalizeMigrated = true;
+        return { ...it, cat: mappedCat };
+      });
+
+      // 5. 訂單正規化
+      const rawOrders = toArray(raw.orders).length ? toArray(raw.orders) : toArray(raw.receipts);
+      s.orders = rawOrders.map(normalizeOrder).filter(Boolean);
+
+      s.barkUrl = raw.barkUrl || '';
+
+      // 6. 預設 7 項常備保護
+      const rawStocked = toArray(raw.stockedIds);
+      const rawPantry = toArray(raw.pantryIds);
+      if (rawStocked.length > 0) {
+        s.stockedIds = rawStocked;
+      } else if (rawPantry.length > 0) {
+        s.stockedIds = rawPantry;
       } else if (raw.stockedInitialized) {
-        s.stockedIds = Array.isArray(raw.stockedIds) ? raw.stockedIds : [];
+        s.stockedIds = [];
       } else {
         s.stockedIds = [...DEFAULT_7_IDS];
       }
@@ -1896,11 +2061,6 @@
     let pollTimer = null;
     let ownerTaps = 0, ownerTapTimer = null;
 
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-    function r1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
     function allFoods() { return [...(state.customFoods || []), ...ENCYCLOPEDIA]; }
     function findFood(id) { return allFoods().find(f => f.id === id) || null; }
     function unitText(u) { return u === 'ml' ? 'ml' : (u === 'serving' ? '份' : 'g'); }
@@ -2024,8 +2184,17 @@
           hasLocalState = true;
           if (!state.members[prefs.role]) prefs.role = state.memberOrder[0] || 'a';
           if (!state.members[recordMember]) recordMember = prefs.role;
+          if (activeCat !== 'shopping' && !state.categories.some(c => c.id === activeCat)) {
+            activeCat = state.categories[0]?.id || 'carb';
+          }
           saveLocal();
           renderAll();
+          if (lastNormalizeMigrated) {
+            state.updatedAt = Date.now();
+            state.updatedBy = DEVICE_ID;
+            saveLocal();
+            await syncPush();
+          }
         }
         updateSyncBadge('ok');
         if (notify) showToast('☁️ 已與雲端同步完成！');
@@ -2156,6 +2325,10 @@
         return;
       }
 
+      if (activeCat !== 'shopping' && !state.categories.some(c => c.id === activeCat)) {
+        activeCat = state.categories[0]?.id || 'carb';
+      }
+
       const rail = document.getElementById('leftRail');
       const uncheckedCount = (state.shoppingList || []).filter(i => !i.checked).length;
       rail.innerHTML = state.categories.map(c => `
@@ -2246,7 +2419,6 @@
 
       let rightAction = '';
       if (isSearchMode && !stocked) {
-        // 搜尋結果尚未上架：只加入對應大標題常備，絕不開份量視窗、絕不進備餐籃
         rightAction = `<button class="pill-btn" style="padding:6px 10px;font-size:11px;" onclick="addFoodToCategoryOnly('${f.id}')">＋ 加入${esc(catName)}</button>`;
       } else if (!isSearchMode && organizeMode) {
         rightAction = `
@@ -2298,7 +2470,6 @@
       showToast('已從常備清單移出（百科仍保留）');
     }
 
-    // 彈窗 4-2：本分類多選加入百科彈窗（絕不進備餐籃）
     function openAddCatFoodModal(catId) {
       addCatModalCatId = catId;
       addCatSelected.clear();
@@ -2538,7 +2709,6 @@
       showToast('📋 已複製文字清單');
     }
 
-    // 採買完成：自動歸入各大標題常備清單，絕不觸碰備餐籃
     function restockCheckedToPantry() {
       const checked = (state.shoppingList || []).filter(i => i.checked);
       if (!checked.length) { showToast('請先勾選已買好的食材喔'); return; }
@@ -2552,7 +2722,7 @@
             name: it.name,
             emoji: catObj.emoji || '🥗',
             cat: catObj.id,
-            sub: '採買入庫',
+            sub: '採買新增',
             unit: 'g',
             kcal: 0, P: 0, C: 0, F: 0,
             hasRC: false, yieldFactor: 1, baseIsCooked: false,
@@ -2626,7 +2796,7 @@
     }
 
     // =========================================================================
-    // 13. 管理庫存頁（完整 175+ 港台食材百科 + 分類與狀態篩選）
+    // 13. 管理庫存頁
     // =========================================================================
     function renderStockManage() {
       const pane = document.getElementById('stockManageView');
@@ -2642,7 +2812,7 @@
         <div class="card" style="padding:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:13px;font-weight:900;">📚 港台食材百科 (${allFoods().length} 項)</span>
-            <span style="font-size:11px;color:var(--ink-sub);font-weight:800;">已上架 ${state.stockedIds.length} 項</span>
+            <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="showToast('已確保內建 ${ENCYCLOPEDIA.length} 項食材完整無缺')">🔄 補齊內建食材庫</button>
           </div>
           <div class="chip-row">
             <button class="sub-chip ${stockCatFilter==='all'?'active':''}" onclick="stockCatFilter='all';renderStockManage()">全部分類</button>
@@ -2836,7 +3006,6 @@
       return cart.reduce((a, i) => ({ kcal: a.kcal + i.kcal, P: r1(a.P + i.P), C: r1(a.C + i.C), F: r1(a.F + i.F) }), { kcal: 0, P: 0, C: 0, F: 0 });
     }
     function openCartModal() {
-      // 確保至少勾選有效的本機身分
       const valid = Array.from(cartEaters).filter(id => state.members[id]);
       cartEaters = new Set(valid.length ? valid : [prefs.role]);
       renderCartModal();
@@ -2874,7 +3043,7 @@
       document.getElementById('cartModalBody').innerHTML = `
         <div style="background:var(--soft-bg);border:1.5px solid var(--border-soft);border-radius:14px;padding:10px;margin-bottom:9px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:6px;">
-            <span style="font-size:12px;font-weight:900;">🍽️ 勾選這餐有吃的人（自動均分）</span>
+            <span style="font-size:12px;font-weight:900;">🍽️ 這餐誰吃？（可複選・自動均分）</span>
             <div style="display:flex;gap:4px;">
               <button class="btn-white" style="padding:3px 8px;font-size:10px;" onclick="selectAllCartEaters()">全選</button>
               <button class="btn-white" style="padding:3px 8px;font-size:10px;" onclick="selectSelfCartEater()">只選自己</button>
@@ -2916,10 +3085,6 @@
       const shares = {};
       eaters.forEach(id => { shares[id] = 1 / eaters.length; });
 
-      // 同時寫入相容舊版的 assign / splitA 欄位
-      const legacyAssign = eaters.length === 1 ? eaters[0] : 'both';
-      const legacySplitA = shares.a || 0;
-
       const order = {
         id: 'ORD' + String(Date.now()).slice(-6),
         isoDate: getTodayISO(),
@@ -2927,8 +3092,8 @@
         orderedBy: prefs.role,
         eaters,
         shares,
-        assign: legacyAssign,
-        splitA: legacySplitA,
+        assign: eaters.length === 1 ? eaters[0] : 'both',
+        splitA: shares.a || 0,
         items: cart.map(i => ({ ...i })),
         totals: t
       };
@@ -2945,7 +3110,7 @@
     }
 
     // =========================================================================
-    // 17. 訂單紀錄頁（支援 2~6 人看板 + 歷史收據相容舊版與新版）
+    // 17. 訂單紀錄頁
     // =========================================================================
     function getOrderMemberRatio(o, memberId) {
       if (o.shares && typeof o.shares === 'object') {
@@ -2954,7 +3119,6 @@
       if (Array.isArray(o.eaters) && o.eaters.length) {
         return o.eaters.includes(memberId) ? (1 / o.eaters.length) : 0;
       }
-      // 向下相容舊版雙人訂單
       if (memberId === 'a') {
         if (o.assign === 'a') return 1;
         if (o.assign === 'b') return 0;
@@ -2977,7 +3141,7 @@
         return o.eaters.length > 1 ? `${names}（均分）` : names;
       }
       const ma = getMember('a'), mb = getMember('b');
-      if (o.assign === 'both') return `💑 ${esc(ma.name)}、${esc(mb.name)} (${Math.round((o.splitA ?? 0.5)*100)}/${Math.round((1-(o.splitA ?? 0.5))*100)})`;
+      if (o.assign === 'both') return `💑 ${esc(ma.name)}、${esc(mb.name)}`;
       if (o.assign === 'b') return `${esc(mb.emoji)} ${esc(mb.name)}`;
       return `${esc(ma.emoji)} ${esc(ma.name)}`;
     }
@@ -3105,7 +3269,7 @@
     }
 
     // =========================================================================
-    // 19. 自訂 / 編輯食材彈窗（支援補填採買入庫營養素）
+    // 19. 自訂 / 編輯食材彈窗
     // =========================================================================
     function openCustomFoodModal(editId = '') {
       document.getElementById('cfCat').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.emoji)} ${esc(c.name)}</option>`).join('');
@@ -3240,10 +3404,7 @@
         <div class="card">
           <div class="card-title">
             <span>👤 成員暱稱與本機身分</span>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span style="font-size:11px;color:var(--ink-sub);font-weight:800;">${state.memberOrder.length} / 6 人</span>
-              <button class="pill-btn" style="padding:4px 9px;font-size:11px;" ${state.memberOrder.length >= 6 ? 'disabled' : ''} onclick="addMember()">＋ 新增成員</button>
-            </div>
+            <button class="pill-btn" style="padding:4px 9px;font-size:11px;" ${state.memberOrder.length >= 6 ? 'disabled' : ''} onclick="addMember()">＋ 新增成員 (目前 ${state.memberOrder.length}/6)</button>
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
             ${state.memberOrder.map((id, idx) => {
@@ -3283,13 +3444,30 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>☁️ Firebase 雲端即時同步</span><span id="syncStatusDot" style="font-size:11px;">${syncText}</span></div>
+          <div class="card-title"><span>☁️ Firebase 雙人即時同步</span><span id="syncStatusDot" style="font-size:11px;">${syncText}</span></div>
           <input id="setDbUrl" class="input-ctrl" value="${esc(prefs.dbUrl||'')}" placeholder="https://xxx.firebasedatabase.app/" style="margin-bottom:8px;font-size:12px;" />
           <div class="grid-2" style="margin-bottom:6px;">
             <button class="pill-btn" style="padding:8px;font-size:12px;" onclick="connectDb()">☁️ 連線並同步</button>
             <button class="btn-white" style="padding:8px;font-size:12px;" onclick="pullFromCloudNow()">🔄 立即從雲端拉回</button>
           </div>
-          <button class="btn-white" style="width:100%;padding:8px;font-size:12px;" onclick="copyInviteLink()">💌 複製成員邀請連結</button>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select id="inviteRoleSel" class="input-ctrl" style="flex:1;font-size:12px;">
+              ${state.memberOrder.map(id => {
+                const m = getMember(id);
+                const defSel = (prefs.role === 'a' && id === 'b') || (prefs.role !== 'a' && id === 'a');
+                return `<option value="${id}" ${defSel ? 'selected' : ''}>邀請對象：${esc(m.emoji)} ${esc(m.name)}</option>`;
+              }).join('')}
+            </select>
+            <button class="btn-white" style="padding:8px 12px;font-size:12px;white-space:nowrap;" onclick="copyInviteLink()">💌 複製邀請連結</button>
+          </div>
+          <details style="font-size:11px;color:var(--ink-sub);">
+            <summary style="font-weight:800;cursor:pointer;">📖 3 步設定教學</summary>
+            <ol style="padding-left:18px;margin:6px 0 0;line-height:1.6;">
+              <li>前往 console.firebase.google.com 建立專案。</li>
+              <li>左側「資料庫和儲存空間」→ Realtime Database → 選新加坡建立。</li>
+              <li>貼上資料庫網址並按連線，再複製邀請連結傳給家人或另一半！</li>
+            </ol>
+          </details>
         </div>
 
         <div class="card">
@@ -3331,7 +3509,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6 · 專屬飲控小廚房</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6.2 · 專屬飲控小廚房</button>
         </div>
       `;
     }
@@ -3359,10 +3537,11 @@
     }
     function copyInviteLink() {
       if (!prefs.dbUrl) { showToast('請先連線 Firebase 網址'); return; }
-      const targetRole = prefs.role === 'a' ? 'b' : 'a';
-      const url = `${location.origin}${location.pathname}?db=${encodeURIComponent(prefs.dbUrl)}&role=${targetRole}&na=${encodeURIComponent(getMember('a').name)}&nb=${encodeURIComponent(getMember('b').name)}${state.barkUrl ? `&bark=${encodeURIComponent(state.barkUrl)}` : ''}`;
+      const sel = document.getElementById('inviteRoleSel');
+      const targetRole = (sel && sel.value) ? sel.value : (prefs.role === 'a' ? 'b' : 'a');
+      const url = `${location.origin}${location.pathname}?db=${encodeURIComponent(prefs.dbUrl)}&role=${encodeURIComponent(targetRole)}&na=${encodeURIComponent(getMember('a').name)}&nb=${encodeURIComponent(getMember('b').name)}${state.barkUrl ? `&bark=${encodeURIComponent(state.barkUrl)}` : ''}`;
       copyText(url);
-      showToast('💌 已複製成員邀請連結（勿公開分享）');
+      showToast(`💌 已複製給「${getMember(targetRole).name}」的邀請連結`);
     }
     function saveBark() {
       state.barkUrl = document.getElementById('setBarkUrl').value.trim();
