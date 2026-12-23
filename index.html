@@ -3,15 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.5.2｜專屬飲控雙人小廚房</title>
+  <title>棉棉小廚房 v3.6｜專屬飲控小廚房</title>
 
-  <!-- iOS & Android PWA 全螢幕與桌面圖示設定 -->
+  <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="棉棉小廚房" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#E8F4FD" id="themeColorMeta" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23FCE4EC%22%20rx%3D%2222%22%2F%3E%3Cpath%20d%3D%22M36%2096%20L42%2066%20L78%2066%20L84%2096%20Q85%20102%2079%20102%20L41%20102%20Q35%20102%2036%2096%20Z%22%20fill%3D%22%23FFE6EC%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%2248%22%20width%3D%2210%22%20height%3D%2214%22%20fill%3D%22%23FFF%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M30%2044%20Q60%2054%2090%2044%20L88%2051%20Q60%2058%2032%2051%20Z%22%20fill%3D%22%23FFF%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M40%2042%20C33%2038%2035%2028%2044%2028%20C46%2021%2060%2020%2065%2026%20C74%2025%2079%2034%2072%2041%20L70%2046%20L43%2046%20Z%22%20fill%3D%22%23FFF%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2282%22%20r%3D%2219%22%20fill%3D%22%23FFF%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%222.8%22%2F%3E%3Cline%20x1%3D%2260%22%20y1%3D%2282%22%20x2%3D%2270%22%20y2%3D%2273%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2282%22%20r%3D%223%22%20fill%3D%22%237EC8E3%22%20stroke%3D%22%234A3B3C%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favIcon" rel="icon" type="image/png" href="" />
+
+  <!-- 同步 Canvas 2D 繪製 180x180 戴廚師帽電子秤 PNG 作為 iPhone 桌面圖示 -->
+  <script>
+    function renderScaleLogoDataUrl(size) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        if (!ctx) return '';
+        const s = size / 120;
+        ctx.scale(s, s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 粉底背景（全滿不留黑邊，iOS 會自動裁圓角）
+        ctx.fillStyle = '#FCE4EC';
+        ctx.fillRect(0, 0, 120, 120);
+
+        // 電子秤梯形底座
+        ctx.beginPath();
+        ctx.moveTo(36, 96);
+        ctx.lineTo(42, 66);
+        ctx.lineTo(78, 66);
+        ctx.lineTo(84, 96);
+        ctx.quadraticCurveTo(85, 102, 79, 102);
+        ctx.lineTo(41, 102);
+        ctx.quadraticCurveTo(35, 102, 36, 96);
+        ctx.closePath();
+        ctx.fillStyle = '#FFE6EC';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 秤盤支柱
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(55, 48, 10, 14);
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(55, 48, 10, 14);
+
+        // 秤盤托盤
+        ctx.beginPath();
+        ctx.moveTo(30, 44);
+        ctx.quadraticCurveTo(60, 54, 90, 44);
+        ctx.lineTo(88, 51);
+        ctx.quadraticCurveTo(60, 58, 32, 51);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 可愛廚師帽
+        ctx.beginPath();
+        ctx.moveTo(40, 42);
+        ctx.bezierCurveTo(33, 38, 35, 28, 44, 28);
+        ctx.bezierCurveTo(46, 21, 60, 20, 65, 26);
+        ctx.bezierCurveTo(74, 25, 79, 34, 72, 41);
+        ctx.lineTo(70, 46);
+        ctx.lineTo(43, 46);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 廚師帽摺痕
+        ctx.beginPath();
+        ctx.moveTo(51, 32); ctx.lineTo(52, 40);
+        ctx.moveTo(60, 30); ctx.lineTo(60, 40);
+        ctx.moveTo(68, 32); ctx.lineTo(67, 40);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 圓形錶盤外框
+        ctx.beginPath();
+        ctx.arc(60, 82, 19, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 錶盤粉色虛線內圈
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([2.5, 2.5]);
+        ctx.arc(60, 82, 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFDFB';
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = '#F08CA8';
+        ctx.stroke();
+        ctx.restore();
+
+        // 錶盤指針
+        ctx.beginPath();
+        ctx.moveTo(60, 82);
+        ctx.lineTo(70, 73);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        // 寶寶藍中心圓點
+        ctx.beginPath();
+        ctx.arc(60, 82, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#7EC8E3';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#4A3B3C';
+        ctx.stroke();
+
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    (function initTouchIconsSync() {
+      var png180 = renderScaleLogoDataUrl(180);
+      if (png180) {
+        var at = document.getElementById('appleTouchIcon');
+        var fv = document.getElementById('favIcon');
+        if (at) at.href = png180;
+        if (fv) fv.href = png180;
+      }
+    })();
+  </script>
 
   <style>
     :root {
@@ -121,7 +254,7 @@
       height: 44px;
       border-radius: 14px;
       border: 2px solid var(--border);
-      background: var(--soft-bg);
+      background: #FCE4EC;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -171,6 +304,11 @@
     .pill-btn:active {
       transform: translateY(2px);
       box-shadow: 0 0.5px 0 var(--border);
+    }
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .btn-accent {
@@ -319,7 +457,7 @@
       background: #F9F5F7;
       border-right: 1.5px solid var(--border-soft);
       overflow-y: auto;
-      padding: 8px 6px calc(175px + var(--safe-b));
+      padding: 8px 6px calc(165px + var(--safe-b));
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -414,7 +552,7 @@
       flex: 1;
       min-width: 0;
       overflow-y: auto;
-      padding: 10px 10px calc(175px + var(--safe-b));
+      padding: 10px 10px calc(165px + var(--safe-b));
       background: var(--bg-base);
     }
 
@@ -864,7 +1002,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- ========== 頂部招牌區（硬編碼 SVG LOGO） ========== -->
+    <!-- ========== 頂部招牌區（靜態寫死戴廚師帽電子秤 SVG LOGO） ========== -->
     <header class="header-area">
       <div class="awning-stripes"></div>
       <div class="awning-scallops">
@@ -895,7 +1033,7 @@
               <h1 class="shop-title">棉棉小廚房</h1>
               <span class="open-pill">OPEN</span>
             </div>
-            <p class="shop-sub">專屬飲控雙人小廚房 💕</p>
+            <p class="shop-sub">專屬飲控小廚房 💕</p>
           </div>
         </div>
         <button class="pill-btn" onclick="openCustomFoodModal()">＋ 新增食材</button>
@@ -998,7 +1136,7 @@
 
       <div style="background:var(--soft-bg);border:1.5px solid var(--border-soft);border-radius:16px;padding:10px 12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span id="pmCalcLabel" style="font-size:11px;font-weight:800;color:var(--ink-sub);">營養素試算</span>
+          <span style="font-size:11px;font-weight:800;color:var(--ink-sub);">營養素試算</span>
           <span id="pmKcal" style="font-size:16px;font-weight:900;color:var(--accent);">0 kcal</span>
         </div>
         <div class="grid-3" style="text-align:center;font-size:11px;">
@@ -1034,7 +1172,7 @@
     </div>
   </div>
 
-  <!-- ========== 彈窗 3：購物車與雙人分流下單 ========== -->
+  <!-- ========== 彈窗 3：購物車與多人勾選均分下單 ========== -->
   <div class="modal-mask" id="cartModal" onclick="maskClose(event,'cartModal')">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1055,7 +1193,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="font-size:15px;font-weight:900;">🧾 採買對照收據</div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="toggleAllShopCheck()">全選/取消</button>
+          <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="toggleAllShopCheck()">全選 / 取消全選</button>
           <button class="close-btn" onclick="closeModal('shopReceiptModal')">✕</button>
         </div>
       </div>
@@ -1064,11 +1202,11 @@
         <button class="btn-white" style="padding:9px;font-size:12px;" onclick="copyShopReceiptText()">📋 複製文字清單</button>
         <button class="pill-btn" style="padding:9px;font-size:12px;" onclick="restockCheckedToPantry()">📦 完成採買・歸入各分類</button>
       </div>
-      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">僅清除已勾選（不入庫）</button>
+      <button class="btn-white" style="padding:8px;font-size:12px;color:#C94A5A;border-color:#F1C5CB;" onclick="clearCheckedShopItems()">僅清除已打勾項目</button>
     </div>
   </div>
 
-  <!-- ========== 彈窗 4-2：從內建食材百科加入本類常備（不進備餐籃） ========== -->
+  <!-- ========== 彈窗 4-2：本分類多選加入百科彈窗（絕不進備餐籃） ========== -->
   <div class="modal-mask" id="addCatFoodModal" onclick="maskClose(event,'addCatFoodModal')">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1077,7 +1215,7 @@
       </div>
       <input id="acfSearch" type="text" class="input-ctrl" oninput="renderAddCatFoodList()" placeholder="搜尋本類食材（例：白米飯、意粉、番薯...）" />
       <div class="modal-scroll" id="acfList" style="min-height:200px;"></div>
-      <button class="pill-btn" style="width:100%;padding:11px;font-size:13px;" onclick="closeModal('addCatFoodModal')">完成</button>
+      <button class="pill-btn" style="width:100%;padding:11px;font-size:13px;" onclick="confirmAddCatFoodModal()">確認加入本分類清單</button>
     </div>
   </div>
 
@@ -1169,7 +1307,7 @@
 
   <script>
     // =========================================================================
-    // 1. 安全儲存輔助（防沙盒 iframe / 無痕模式 localStorage 報錯）
+    // 1. 安全儲存輔助（防沙盒預覽環境 localStorage 報錯）
     // =========================================================================
     const MEM_STORE = {};
     function safeGet(k) {
@@ -1574,22 +1712,23 @@
     ];
 
     // =========================================================================
-    // 5. 狀態儲存與無痛相容升級（保留原 Key 與雲端路徑）
+    // 5. 多人狀態儲存與 100% 向下相容遷移（支援 2~6 人）
     // =========================================================================
     const STATE_KEY = 'mm_kitchen_state_v3';
     const PREFS_KEY = 'mm_kitchen_prefs_v3';
     const DEVICE_ID = safeGet('mm_dev_id') || ('d_' + Math.random().toString(36).slice(2, 9));
     safeSet('mm_dev_id', DEVICE_ID);
-    const MEMBER_EMOJIS = ['👩🏻‍🍳', '🐻', '🐰', '🐱', '🐶', '🦊', '🐼', '🐥', '🧸', '🍱'];
+    const MEMBER_EMOJIS = ['👩🏻‍🍳', '🐥', '🐶', '🐻', '🐰', '🐱', '🦊', '🐼', '🐨', '🐸', '🦁', '🐯', '🐷', '🧸', '🍱', '🧋'];
 
     function cleanDbUrl(u) { return (u || '').trim().replace(/\/+$/, ''); }
 
     function defaultState() {
       return {
-        version: 3.52,
+        version: 3.6,
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
+        memberOrder: ['a', 'b'],
         members: {
           a: { name: '主廚', emoji: '👩🏻‍🍳' },
           b: { name: '吃貨', emoji: '🐻' }
@@ -1620,32 +1759,53 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = 3.52;
-      s.members = {
-        a: raw.members?.a || raw.members?.me || base.members.a,
-        b: raw.members?.b || raw.members?.husband || base.members.b
-      };
-      s.targets = {
-        a: {
-          kcal: Number(raw.targets?.a?.kcal ?? raw.targets?.me?.kcal ?? 1500),
-          P: Number(raw.targets?.a?.P ?? raw.targets?.me?.protein ?? 100),
-          C: Number(raw.targets?.a?.C ?? raw.targets?.me?.carbs ?? 140),
-          F: Number(raw.targets?.a?.F ?? raw.targets?.me?.fat ?? 45)
-        },
-        b: {
-          kcal: Number(raw.targets?.b?.kcal ?? raw.targets?.husband?.kcal ?? 2000),
-          P: Number(raw.targets?.b?.P ?? raw.targets?.husband?.protein ?? 120),
-          C: Number(raw.targets?.b?.C ?? raw.targets?.husband?.carbs ?? 220),
-          F: Number(raw.targets?.b?.F ?? raw.targets?.husband?.fat ?? 65)
+      s.version = 3.6;
+
+      // 整合多人成員資料（無縫相容舊版 a/b 與 me/husband）
+      const rawMembers = raw.members || {};
+      const members = {};
+      members.a = rawMembers.a || rawMembers.me || { name: '主廚', emoji: '👩🏻‍🍳' };
+      members.b = rawMembers.b || rawMembers.husband || { name: '吃貨', emoji: '🐻' };
+      Object.keys(rawMembers).forEach(k => {
+        if (k !== 'a' && k !== 'b' && k !== 'me' && k !== 'husband' && rawMembers[k]) {
+          members[k] = { name: rawMembers[k].name || '成員', emoji: rawMembers[k].emoji || '🐻' };
         }
-      };
+      });
+
+      let order = Array.isArray(raw.memberOrder) && raw.memberOrder.length >= 2
+        ? raw.memberOrder.filter(id => members[id])
+        : Object.keys(members);
+      if (!order.includes('a')) order.unshift('a');
+      if (!order.includes('b')) order.splice(1, 0, 'b');
+      order = Array.from(new Set(order)).slice(0, 6);
+      s.memberOrder = order;
+      s.members = members;
+
+      // 整合多人飲控目標
+      const rawTargets = raw.targets || {};
+      const targets = {};
+      order.forEach(id => {
+        const src = rawTargets[id] || (id === 'a' ? rawTargets.me : (id === 'b' ? rawTargets.husband : null)) || {};
+        const defKcal = id === 'b' ? 2000 : 1500;
+        const defP = id === 'b' ? 120 : 100;
+        const defC = id === 'b' ? 220 : 140;
+        const defF = id === 'b' ? 65 : 45;
+        targets[id] = {
+          kcal: Number(src.kcal ?? defKcal),
+          P: Number(src.P ?? src.protein ?? defP),
+          C: Number(src.C ?? src.carbs ?? defC),
+          F: Number(src.F ?? src.fat ?? defF)
+        };
+      });
+      s.targets = targets;
+
       s.barkUrl = raw.barkUrl || '';
       s.categories = (Array.isArray(raw.categories) && raw.categories.length) ? raw.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       s.customFoods = Array.isArray(raw.customFoods) ? raw.customFoods : [];
       s.shoppingList = Array.isArray(raw.shoppingList) ? raw.shoppingList : [];
       s.orders = Array.isArray(raw.orders) ? raw.orders : (Array.isArray(raw.receipts) ? raw.receipts : []);
 
-      // 修復預設 7 項與 Firebase 省略空陣列問題
+      // 保護預設 7 項常備，避免舊資料或 Firebase 省略空陣列導致空白
       if (Array.isArray(raw.stockedIds) && raw.stockedIds.length > 0) {
         s.stockedIds = raw.stockedIds;
       } else if (Array.isArray(raw.pantryIds) && raw.pantryIds.length > 0) {
@@ -1683,13 +1843,14 @@
         if (rawP) {
           const oldP = JSON.parse(rawP);
           if (oldP && typeof oldP === 'object') {
-            p.role = (oldP.role === 'b' || oldP.role === 'husband') ? 'b' : 'a';
+            if (oldP.role === 'husband') p.role = 'b';
+            else if (oldP.role === 'me') p.role = 'a';
+            else if (oldP.role && s.members[oldP.role]) p.role = oldP.role;
             if (oldP.themeId) p.themeId = oldP.themeId;
             if (oldP.customTheme) p.customTheme = oldP.customTheme;
             if (oldP.dbUrl) p.dbUrl = cleanDbUrl(oldP.dbUrl);
           }
         }
-        // 自動救援：若 dbUrl 或 barkUrl 為空，安全掃描 localStorage 找回先前存過的網址
         if (!p.dbUrl || !s.barkUrl) {
           safeKeys().forEach(k => {
             const v = safeGet(k) || '';
@@ -1704,13 +1865,14 @@
           });
         }
       } catch (e) {}
+      if (!s.members[p.role]) p.role = s.memberOrder[0] || 'a';
       return { s, p };
     }
 
     const loaded = loadWithMigration();
     let state = loaded.s;
     let prefs = loaded.p;
-    let lastSyncState = 'idle'; // 'idle' | 'ok' | 'err'
+    let lastSyncState = 'idle';
 
     // 介面互動暫存狀態
     let curNav = 'order';
@@ -1722,8 +1884,7 @@
     let stockCatFilter = 'all';
     let searchQuery = '';
     let cart = [];
-    let cartAssign = prefs.role;
-    let cartSplitA = 0.5;
+    let cartEaters = new Set([prefs.role]);
     let recordDate = getTodayISO();
     let recordMember = prefs.role;
     let pmFood = null;
@@ -1731,6 +1892,7 @@
     let btSize = 'L', btBase = 'pure', btSugar = 's0', btTops = new Set();
     let pickSelected = new Set();
     let addCatModalCatId = 'carb';
+    let addCatSelected = new Set();
     let pollTimer = null;
     let ownerTaps = 0, ownerTapTimer = null;
 
@@ -1742,6 +1904,7 @@
     function allFoods() { return [...(state.customFoods || []), ...ENCYCLOPEDIA]; }
     function findFood(id) { return allFoods().find(f => f.id === id) || null; }
     function unitText(u) { return u === 'ml' ? 'ml' : (u === 'serving' ? '份' : 'g'); }
+    function getMember(id) { return state.members[id] || { name: '成員', emoji: '👤' }; }
 
     function saveLocal() {
       safeSet(STATE_KEY, JSON.stringify(state));
@@ -1826,7 +1989,7 @@
     }
 
     // =========================================================================
-    // 8. 雙人雲端同步（Firebase REST）與 Bark 推播
+    // 8. 雲端同步（Firebase REST）與 Bark 推播
     // =========================================================================
     function syncEndpoint() {
       const base = cleanDbUrl(prefs.dbUrl);
@@ -1847,7 +2010,7 @@
       } catch (e) { updateSyncBadge('err'); }
     }
 
-    async function syncPull(notify = false) {
+    async function syncPull(forcePull = false, notify = false) {
       const ep = syncEndpoint();
       if (!ep) return false;
       try {
@@ -1855,10 +2018,12 @@
         if (!res.ok) throw new Error();
         const cloud = await res.json();
         if (!cloud) {
-          if (notify || hasLocalState) await syncPush();
-        } else if (notify || !hasLocalState || !state.updatedAt || (cloud.updatedAt && cloud.updatedAt > state.updatedAt && cloud.updatedBy !== DEVICE_ID)) {
+          if (!forcePull && hasLocalState) await syncPush();
+        } else if (forcePull || !hasLocalState || !state.updatedAt || (cloud.updatedAt && cloud.updatedAt > state.updatedAt && cloud.updatedBy !== DEVICE_ID)) {
           state = normalizeState(cloud);
           hasLocalState = true;
+          if (!state.members[prefs.role]) prefs.role = state.memberOrder[0] || 'a';
+          if (!state.members[recordMember]) recordMember = prefs.role;
           saveLocal();
           renderAll();
         }
@@ -1886,7 +2051,7 @@
       if (pollTimer) clearInterval(pollTimer);
       if (!prefs.dbUrl) return;
       pollTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') syncPull(false);
+        if (document.visibilityState === 'visible') syncPull(false, false);
       }, 6000);
     }
 
@@ -1896,15 +2061,16 @@
         const db = q.get('db');
         if (!db) return false;
         prefs.dbUrl = cleanDbUrl(db);
-        if (q.get('role') === 'a' || q.get('role') === 'b') prefs.role = q.get('role');
+        const r = q.get('role');
+        if (r) prefs.role = r;
         if (q.get('bark')) state.barkUrl = q.get('bark');
-        if (q.get('na')) state.members.a.name = q.get('na');
-        if (q.get('nb')) state.members.b.name = q.get('nb');
-        cartAssign = prefs.role;
+        if (q.get('na') && state.members.a) state.members.a.name = q.get('na');
+        if (q.get('nb') && state.members.b) state.members.b.name = q.get('nb');
+        cartEaters = new Set([prefs.role]);
         recordMember = prefs.role;
         saveLocal();
         try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
-        showToast('💌 已自動連線伴侶小廚房！');
+        showToast('💌 已自動連線小廚房！');
         return true;
       } catch (e) {
         return false;
@@ -2040,7 +2206,7 @@
 
       if (q) {
         const hits = allFoods().filter(f => matchSearch(f, q));
-        html += `<div class="section-title-sm"><span>搜尋結果 (${hits.length})</span><span style="font-size:10px;">未上架點按鈕直接加入分類</span></div>`;
+        html += `<div class="section-title-sm"><span>搜尋結果 (${hits.length})</span><span style="font-size:10px;">未上架直接加入對應分類</span></div>`;
         html += hits.length ? hits.map(f => foodCardHtml(f, true)).join('') :
           `<div style="text-align:center;padding:30px 10px;color:var(--ink-sub);font-size:12px;font-weight:700;">找不到「${esc(q)}」<br/>點右上角「＋ 新增食材」自訂吧！</div>`;
         right.innerHTML = html;
@@ -2059,7 +2225,7 @@
       html += `
         <div class="section-title-sm">
           <span>${esc(activeSub === '全部' ? catObj.name : activeSub)} (${list.length})</span>
-          <button class="btn-white" style="padding:3px 9px;font-size:10px;" onclick="organizeMode=!organizeMode;renderOrderPane();">${organizeMode ? '✓ 完成' : '✏️ 整理'}</button>
+          <button class="btn-white" style="padding:3px 9px;font-size:10px;" onclick="organizeMode=!organizeMode;renderOrderPane();">${organizeMode ? '完成' : '整理'}</button>
         </div>`;
 
       if (list.length) {
@@ -2080,7 +2246,7 @@
 
       let rightAction = '';
       if (isSearchMode && !stocked) {
-        // 搜尋結果尚未上架：只加入左邊對應大標題常備，絕不進備餐籃！
+        // 搜尋結果尚未上架：只加入對應大標題常備，絕不開份量視窗、絕不進備餐籃
         rightAction = `<button class="pill-btn" style="padding:6px 10px;font-size:11px;" onclick="addFoodToCategoryOnly('${f.id}')">＋ 加入${esc(catName)}</button>`;
       } else if (!isSearchMode && organizeMode) {
         rightAction = `
@@ -2122,19 +2288,20 @@
       }
       const catName = (state.categories.find(c => c.id === f.cat)?.name) || '常備';
       renderOrderPane();
-      showToast(`✅ 已加入「${catName}」常備清單`);
+      showToast(`已加入「${catName}」清單！`);
     }
 
     function removeFromPantry(id) {
       state.stockedIds = state.stockedIds.filter(x => x !== id);
       commitChange();
       renderOrderPane();
-      showToast('已從點餐常備移出（百科仍保留）');
+      showToast('已從常備清單移出（百科仍保留）');
     }
 
-    // 彈窗 4-2：在大標題內直接多選加入百科常備（不進備餐籃）
+    // 彈窗 4-2：本分類多選加入百科彈窗（絕不進備餐籃）
     function openAddCatFoodModal(catId) {
       addCatModalCatId = catId;
+      addCatSelected.clear();
       const catObj = state.categories.find(c => c.id === catId) || state.categories[0];
       document.getElementById('acfModalTitle').textContent = `＋ 加入「${catObj.name}」常備`;
       document.getElementById('acfSearch').value = '';
@@ -2152,26 +2319,41 @@
         return;
       }
       container.innerHTML = list.map(f => {
-        const on = stockedSet.has(f.id);
+        const alreadyIn = stockedSet.has(f.id);
+        const sel = addCatSelected.has(f.id);
         return `
-          <div class="food-card" style="padding:8px 10px;border-color:${on ? 'var(--border)' : 'var(--border-soft)'};background:${on ? 'var(--soft-bg)' : '#fff'};">
+          <div class="food-card" style="padding:8px 10px;cursor:${alreadyIn ? 'default' : 'pointer'};border-color:${(alreadyIn || sel) ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : '#fff'};opacity:${alreadyIn ? '0.68' : '1'};" onclick="${alreadyIn ? '' : `toggleAddCatSelect('${f.id}')`}">
             <span style="font-size:19px;">${esc(f.emoji)}</span>
             <div style="flex:1;min-width:0;">
               <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
               <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${Math.round(f.kcal)} kcal · 蛋白 ${f.P}g</div>
             </div>
-            <button class="${on ? 'btn-white' : 'pill-btn'}" style="padding:5px 10px;font-size:11px;" onclick="toggleCatFoodModalItem('${f.id}')">${on ? '✓ 已在分類' : '＋ 加入'}</button>
+            <span style="font-size:11px;font-weight:900;color:${alreadyIn ? 'var(--ink-sub)' : (sel ? 'var(--accent)' : 'var(--ink-sub)')};">${alreadyIn ? '✓ 已存在' : (sel ? '☑ 已選' : '☐ 選擇')}</span>
           </div>`;
       }).join('');
     }
 
-    function toggleCatFoodModalItem(id) {
-      const i = state.stockedIds.indexOf(id);
-      if (i === -1) state.stockedIds.unshift(id);
-      else state.stockedIds.splice(i, 1);
-      commitChange();
+    function toggleAddCatSelect(id) {
+      if (addCatSelected.has(id)) addCatSelected.delete(id);
+      else addCatSelected.add(id);
       renderAddCatFoodList();
-      renderOrderPane();
+    }
+
+    function confirmAddCatFoodModal() {
+      let added = 0;
+      addCatSelected.forEach(id => {
+        if (!state.stockedIds.includes(id)) {
+          state.stockedIds.unshift(id);
+          added++;
+        }
+      });
+      closeModal('addCatFoodModal');
+      if (added > 0) {
+        commitChange();
+        renderOrderPane();
+        const catName = (state.categories.find(c => c.id === addCatModalCatId)?.name) || '本分類';
+        showToast(`✅ 已加入 ${added} 項至「${catName}」清單！`);
+      }
     }
 
     // =========================================================================
@@ -2204,6 +2386,11 @@
           清單是空的，開始記錄要買的食材吧！
         </div>`;
       } else {
+        html += `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;gap:6px;">
+            <button class="btn-white" style="padding:4px 9px;font-size:11px;" onclick="toggleAllShopCheck()">全選 / 取消全選</button>
+            <button class="pill-btn" style="padding:5px 10px;font-size:11px;" onclick="restockCheckedToPantry()">📦 完成採買・歸入各分類</button>
+          </div>`;
         html += list.map((it, idx) => `
           <div class="food-card" style="padding:9px 10px;opacity:${it.checked ? '0.6' : '1'};">
             <button onclick="toggleShopCheck(${idx})" style="width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:${it.checked ? 'var(--border)' : '#fff'};color:#fff;font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0;">${it.checked ? '✓' : ''}</button>
@@ -2248,7 +2435,7 @@
       list.forEach(i => { i.checked = !allChecked; });
       commitChange();
       renderOrderPane();
-      renderShopReceipt();
+      if (document.getElementById('shopReceiptModal').classList.contains('open')) renderShopReceipt();
     }
     function adjShopQty(idx, d) {
       state.shoppingList[idx].qty = Math.max(1, (Number(state.shoppingList[idx].qty) || 1) + d);
@@ -2351,7 +2538,7 @@
       showToast('📋 已複製文字清單');
     }
 
-    // 採買完成：自動依分類歸入左邊大標題常備，絕不進備餐籃！
+    // 採買完成：自動歸入各大標題常備清單，絕不觸碰備餐籃
     function restockCheckedToPantry() {
       const checked = (state.shoppingList || []).filter(i => i.checked);
       if (!checked.length) { showToast('請先勾選已買好的食材喔'); return; }
@@ -2383,7 +2570,7 @@
       commitChange();
       closeModal('shopReceiptModal');
       renderOrderPane();
-      showToast(`📦 已將 ${count} 項歸入各分類大標題！`);
+      showToast(`📦 已將 ${count} 項採買食材歸入各分類清單！`);
     }
 
     // =========================================================================
@@ -2399,7 +2586,7 @@
             <div class="cart-circle" onclick="openShopReceipt()">📋</div>
             <div style="min-width:0;">
               <div style="font-size:13px;font-weight:900;">已勾 ${done} / ${total} 項</div>
-              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">完成採買將歸入左邊各分類</div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">完成採買自動歸入左邊大標題</div>
             </div>
           </div>
           <button class="btn-white" style="padding:6px 9px;font-size:11px;flex-shrink:0;" onclick="clearCheckedShopItems()">清已買</button>
@@ -2439,7 +2626,7 @@
     }
 
     // =========================================================================
-    // 13. 管理庫存頁（完整 175+ 港台食材百科 + 分類/狀態篩選）
+    // 13. 管理庫存頁（完整 175+ 港台食材百科 + 分類與狀態篩選）
     // =========================================================================
     function renderStockManage() {
       const pane = document.getElementById('stockManageView');
@@ -2458,7 +2645,7 @@
             <span style="font-size:11px;color:var(--ink-sub);font-weight:800;">已上架 ${state.stockedIds.length} 項</span>
           </div>
           <div class="chip-row">
-            <button class="sub-chip ${stockCatFilter==='all'?'active':''}" onclick="stockCatFilter='all';renderStockManage()">全分類</button>
+            <button class="sub-chip ${stockCatFilter==='all'?'active':''}" onclick="stockCatFilter='all';renderStockManage()">全部分類</button>
             ${state.categories.map(c => `<button class="sub-chip ${stockCatFilter===c.id?'active':''}" onclick="stockCatFilter='${c.id}';renderStockManage()">${esc(c.emoji)} ${esc(c.name)}</button>`).join('')}
           </div>
           <div class="chip-row" style="padding-bottom:0;">
@@ -2643,32 +2830,67 @@
     }
 
     // =========================================================================
-    // 16. 購物車與雙人分流下單
+    // 16. 購物車與多人勾選均分下單（支援 2~6 人）
     // =========================================================================
     function cartTotals() {
       return cart.reduce((a, i) => ({ kcal: a.kcal + i.kcal, P: r1(a.P + i.P), C: r1(a.C + i.C), F: r1(a.F + i.F) }), { kcal: 0, P: 0, C: 0, F: 0 });
     }
-    function openCartModal() { renderCartModal(); openModal('cartModal'); }
+    function openCartModal() {
+      // 確保至少勾選有效的本機身分
+      const valid = Array.from(cartEaters).filter(id => state.members[id]);
+      cartEaters = new Set(valid.length ? valid : [prefs.role]);
+      renderCartModal();
+      openModal('cartModal');
+    }
     function clearCart() { cart = []; renderFloatingBar(); closeModal('cartModal'); }
 
+    function toggleCartEater(id) {
+      if (cartEaters.has(id)) {
+        if (cartEaters.size <= 1) { showToast('至少要勾選 1 位用餐成員喔'); return; }
+        cartEaters.delete(id);
+      } else {
+        cartEaters.add(id);
+      }
+      renderCartModal();
+    }
+    function selectAllCartEaters() {
+      cartEaters = new Set(state.memberOrder);
+      renderCartModal();
+    }
+    function selectSelfCartEater() {
+      cartEaters = new Set([prefs.role]);
+      renderCartModal();
+    }
+
     function renderCartModal() {
-      const ma = state.members.a, mb = state.members.b;
-      const pctA = Math.round(cartSplitA * 100);
       const t = cartTotals();
+      const eatersArr = state.memberOrder.filter(id => cartEaters.has(id));
+      const cnt = Math.max(1, eatersArr.length);
+      const perKcal = Math.round(t.kcal / cnt);
+      const perP = r1(t.P / cnt);
+      const perC = r1(t.C / cnt);
+      const perF = r1(t.F / cnt);
+
       document.getElementById('cartModalBody').innerHTML = `
-        <div class="grid-3" style="margin-bottom:8px;">
-          <button class="${cartAssign==='a'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="cartAssign='a';renderCartModal()">${esc(ma.emoji)} ${esc(ma.name)}</button>
-          <button class="${cartAssign==='b'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="cartAssign='b';renderCartModal()">${esc(mb.emoji)} ${esc(mb.name)}</button>
-          <button class="${cartAssign==='both'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="cartAssign='both';renderCartModal()">💑 一起吃</button>
-        </div>
-        ${cartAssign === 'both' ? `
-          <div style="background:var(--soft-bg);border-radius:12px;padding:8px 10px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;margin-bottom:4px;">
-              <span>${esc(ma.name)} ${pctA}% (${Math.round(t.kcal*cartSplitA)} kcal)</span>
-              <span>${esc(mb.name)} ${100-pctA}% (${Math.round(t.kcal*(1-cartSplitA))} kcal)</span>
+        <div style="background:var(--soft-bg);border:1.5px solid var(--border-soft);border-radius:14px;padding:10px;margin-bottom:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:6px;">
+            <span style="font-size:12px;font-weight:900;">🍽️ 勾選這餐有吃的人（自動均分）</span>
+            <div style="display:flex;gap:4px;">
+              <button class="btn-white" style="padding:3px 8px;font-size:10px;" onclick="selectAllCartEaters()">全選</button>
+              <button class="btn-white" style="padding:3px 8px;font-size:10px;" onclick="selectSelfCartEater()">只選自己</button>
             </div>
-            <input type="range" min="10" max="90" step="5" value="${pctA}" oninput="cartSplitA=this.value/100;renderCartModal()" style="width:100%;accent-color:var(--accent);" />
-          </div>` : ''}
+          </div>
+          <div class="grid-2" style="gap:6px;margin-bottom:7px;">
+            ${state.memberOrder.map(id => {
+              const m = getMember(id);
+              const on = cartEaters.has(id);
+              return `<button class="${on ? 'pill-btn' : 'btn-white'}" style="padding:7px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;" onclick="toggleCartEater('${id}')"><span>${esc(m.emoji)} ${esc(m.name)}</span><span>${on ? '☑' : '☐'}</span></button>`;
+            }).join('')}
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--border);text-align:center;background:#fff;border-radius:10px;padding:6px;">
+            共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${perKcal} kcal</b>（P ${perP}g · C ${perC}g · F ${perF}g）
+          </div>
+        </div>
         ${cart.length ? cart.map((i, idx) => `
           <div class="food-card" style="padding:8px 10px;">
             <span style="font-size:19px;">${esc(i.emoji)}</span>
@@ -2686,39 +2908,86 @@
 
     function submitOrder() {
       if (!cart.length) { showToast('請先加入餐點喔'); return; }
+      const eaters = state.memberOrder.filter(id => cartEaters.has(id));
+      if (!eaters.length) { showToast('請至少勾選 1 位用餐成員'); return; }
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
       const t = cartTotals();
+      const shares = {};
+      eaters.forEach(id => { shares[id] = 1 / eaters.length; });
+
+      // 同時寫入相容舊版的 assign / splitA 欄位
+      const legacyAssign = eaters.length === 1 ? eaters[0] : 'both';
+      const legacySplitA = shares.a || 0;
+
       const order = {
         id: 'ORD' + String(Date.now()).slice(-6),
         isoDate: getTodayISO(),
         time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
         orderedBy: prefs.role,
-        assign: cartAssign,
-        splitA: cartAssign === 'both' ? cartSplitA : (cartAssign === 'a' ? 1 : 0),
+        eaters,
+        shares,
+        assign: legacyAssign,
+        splitA: legacySplitA,
         items: cart.map(i => ({ ...i })),
         totals: t
       };
       state.orders.unshift(order);
-      const orderer = state.members[prefs.role];
+      const orderer = getMember(prefs.role);
       cart = [];
       commitChange();
       closeModal('cartModal');
       renderFloatingBar();
       switchNav('records');
       showToast('🧾 訂單已送出！');
-      sendBark(`🍱 ${orderer.name} 剛下單！`, `共 ${t.kcal} kcal ｜ ${order.items.map(i => `${i.name}${i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : ` ${i.amt}${unitText(i.unit)}`}`).join('、')}`);
+      const eaterText = eaters.map(id => getMember(id).name).join('、');
+      sendBark(`🍱 ${orderer.name} 剛下單！`, `用餐：${eaterText}｜共 ${t.kcal} kcal｜${order.items.map(i => `${i.name}${i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : ` ${i.amt}${unitText(i.unit)}`}`).join('、')}`);
     }
 
     // =========================================================================
-    // 17. 訂單紀錄頁（雙人飲控看板 + 歷史感熱紙收據）
+    // 17. 訂單紀錄頁（支援 2~6 人看板 + 歷史收據相容舊版與新版）
     // =========================================================================
+    function getOrderMemberRatio(o, memberId) {
+      if (o.shares && typeof o.shares === 'object') {
+        return Number(o.shares[memberId]) || 0;
+      }
+      if (Array.isArray(o.eaters) && o.eaters.length) {
+        return o.eaters.includes(memberId) ? (1 / o.eaters.length) : 0;
+      }
+      // 向下相容舊版雙人訂單
+      if (memberId === 'a') {
+        if (o.assign === 'a') return 1;
+        if (o.assign === 'b') return 0;
+        return o.splitA ?? 0.5;
+      }
+      if (memberId === 'b') {
+        if (o.assign === 'b') return 1;
+        if (o.assign === 'a') return 0;
+        return 1 - (o.splitA ?? 0.5);
+      }
+      return 0;
+    }
+
+    function formatOrderEaters(o) {
+      if (Array.isArray(o.eaters) && o.eaters.length) {
+        const names = o.eaters.map(id => {
+          const m = getMember(id);
+          return `${esc(m.emoji)} ${esc(m.name)}`;
+        }).join('、');
+        return o.eaters.length > 1 ? `${names}（均分）` : names;
+      }
+      const ma = getMember('a'), mb = getMember('b');
+      if (o.assign === 'both') return `💑 ${esc(ma.name)}、${esc(mb.name)} (${Math.round((o.splitA ?? 0.5)*100)}/${Math.round((1-(o.splitA ?? 0.5))*100)})`;
+      if (o.assign === 'b') return `${esc(mb.emoji)} ${esc(mb.name)}`;
+      return `${esc(ma.emoji)} ${esc(ma.name)}`;
+    }
+
     function renderRecords() {
-      const ma = state.members.a, mb = state.members.b;
+      if (!state.members[recordMember]) recordMember = state.memberOrder[0] || 'a';
       const dayOrders = (state.orders || []).filter(o => o.isoDate === recordDate);
       const sum = { kcal: 0, P: 0, C: 0, F: 0 };
       dayOrders.forEach(o => {
-        const ratio = recordMember === 'a' ? (o.splitA ?? 0.5) : (1 - (o.splitA ?? 0.5));
+        const ratio = getOrderMemberRatio(o, recordMember);
         if (ratio > 0 && o.totals) {
           sum.kcal += Math.round(o.totals.kcal * ratio);
           sum.P = r1(sum.P + o.totals.P * ratio);
@@ -2726,7 +2995,7 @@
           sum.F = r1(sum.F + o.totals.F * ratio);
         }
       });
-      const tg = state.targets[recordMember];
+      const tg = state.targets[recordMember] || { kcal: 1500, P: 100, C: 140, F: 45 };
       const bars = [
         { l: '🔥 熱量', v: sum.kcal, m: tg.kcal, u: 'kcal', c: 'var(--accent)' },
         { l: '💪 蛋白質', v: sum.P, m: tg.P, u: 'g', c: '#5CACE2' },
@@ -2740,9 +3009,11 @@
             <span>📊 每日飲控看板</span>
             <input type="date" value="${recordDate}" onchange="recordDate=this.value;renderRecords()" class="input-ctrl" style="width:auto;padding:4px 8px;font-size:11px;" />
           </div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <button class="${recordMember==='a'?'pill-btn':'btn-white'}" style="padding:7px;font-size:12px;" onclick="recordMember='a';renderRecords()">${esc(ma.emoji)} ${esc(ma.name)}</button>
-            <button class="${recordMember==='b'?'pill-btn':'btn-white'}" style="padding:7px;font-size:12px;" onclick="recordMember='b';renderRecords()">${esc(mb.emoji)} ${esc(mb.name)}</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            ${state.memberOrder.map(id => {
+              const m = getMember(id);
+              return `<button class="${recordMember===id?'pill-btn':'btn-white'}" style="flex:1;min-width:90px;padding:7px 8px;font-size:12px;" onclick="recordMember='${id}';renderRecords()">${esc(m.emoji)} ${esc(m.name)}</button>`;
+            }).join('')}
           </div>
           ${bars.map(b => {
             const pct = b.m > 0 ? Math.min(100, Math.round(b.v / b.m * 100)) : 0;
@@ -2772,9 +3043,9 @@
                 <b>${i.kcal} kcal</b>
               </div>`).join('')}
             <hr class="receipt-dash"/>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;">
-              <span style="color:var(--ink-sub);">${o.assign==='both' ? `💑 一起吃 (${Math.round(o.splitA*100)}/${Math.round((1-o.splitA)*100)})` : (o.assign==='a' ? `${esc(ma.emoji)} ${esc(ma.name)}` : `${esc(mb.emoji)} ${esc(mb.name)}`)}</span>
-              <span style="color:var(--accent);">合計 ${o.totals.kcal} kcal</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:900;">
+              <span style="color:var(--ink-sub);font-size:11px;">${formatOrderEaters(o)}</span>
+              <span style="color:var(--accent);flex-shrink:0;">合計 ${o.totals.kcal} kcal</span>
             </div>
           </div>`).join('') : '<div style="text-align:center;padding:30px;color:var(--ink-sub);font-size:12px;font-weight:700;">還沒有任何訂單紀錄喔 🍳</div>'}
       `;
@@ -2903,11 +3174,59 @@
     }
 
     // =========================================================================
-    // 20. 廚房設定頁（雙人暱稱、目標額度、Firebase、Bark、15 色系、店長隱藏鈕）
+    // 20. 廚房設定頁（2~6 位成員、每日目標、Firebase、Bark、15 色系、LOGO 下載）
     // =========================================================================
+    function addMember() {
+      if (state.memberOrder.length >= 6) { showToast('最多支援 6 位成員喔'); return; }
+      let num = state.memberOrder.length + 1;
+      let newId = 'm' + num;
+      while (state.members[newId]) { num++; newId = 'm' + num; }
+      const emoji = MEMBER_EMOJIS[(state.memberOrder.length + 2) % MEMBER_EMOJIS.length];
+      state.memberOrder.push(newId);
+      state.members[newId] = { name: `成員${state.memberOrder.length}`, emoji };
+      state.targets[newId] = { kcal: 1600, P: 100, C: 160, F: 50 };
+      commitChange();
+      renderSettings();
+      showToast(`已新增成員（目前 ${state.memberOrder.length} / 6 人）`);
+    }
+
+    function removeMember(id) {
+      if (state.memberOrder.length <= 2 || id === 'a' || id === 'b') return;
+      state.memberOrder = state.memberOrder.filter(x => x !== id);
+      delete state.members[id];
+      delete state.targets[id];
+      cartEaters.delete(id);
+      if (prefs.role === id) prefs.role = state.memberOrder[0] || 'a';
+      if (recordMember === id) recordMember = prefs.role;
+      commitChange();
+      renderSettings();
+      showToast('已移除該成員');
+    }
+
+    function updateMemberName(id, val) {
+      if (!state.members[id]) return;
+      state.members[id].name = val.trim() || '成員';
+      commitChange();
+      renderSettings();
+    }
+
+    function updateMemberTarget(id, key, val) {
+      if (!state.targets[id]) state.targets[id] = { kcal: 1500, P: 100, C: 140, F: 45 };
+      state.targets[id][key] = Number(val) || 0;
+      commitChange();
+    }
+
+    function downloadLogoPng() {
+      const url = renderScaleLogoDataUrl(512);
+      if (!url) { showToast('產生圖檔失敗'); return; }
+      const a = document.createElement('a');
+      a.download = 'icon.png';
+      a.href = url;
+      a.click();
+      showToast('📥 已下載桌面 LOGO (icon.png)');
+    }
+
     function renderSettings() {
-      const ma = state.members.a, mb = state.members.b;
-      const ta = state.targets.a, tb = state.targets.b;
       const syncText = !prefs.dbUrl ? '⚪ 單機模式' : (lastSyncState === 'ok' ? '🟢 已連線同步' : (lastSyncState === 'err' ? '🔴 連線異常' : '🟡 連線中...'));
 
       const themeSwatches = list => list.map(t => `
@@ -2919,50 +3238,58 @@
 
       document.getElementById('settingsContent').innerHTML = `
         <div class="card">
-          <div class="card-title"><span>👤 成員暱稱與本機身分</span></div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div style="display:flex;gap:5px;">
-              <button class="btn-white" style="width:38px;font-size:18px;" onclick="cycleEmoji('a')">${esc(ma.emoji)}</button>
-              <input class="input-ctrl" value="${esc(ma.name)}" onchange="state.members.a.name=this.value.trim()||'主廚';commitChange();renderSettings();" />
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button class="btn-white" style="width:38px;font-size:18px;" onclick="cycleEmoji('b')">${esc(mb.emoji)}</button>
-              <input class="input-ctrl" value="${esc(mb.name)}" onchange="state.members.b.name=this.value.trim()||'吃貨';commitChange();renderSettings();" />
+          <div class="card-title">
+            <span>👤 成員暱稱與本機身分</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:11px;color:var(--ink-sub);font-weight:800;">${state.memberOrder.length} / 6 人</span>
+              <button class="pill-btn" style="padding:4px 9px;font-size:11px;" ${state.memberOrder.length >= 6 ? 'disabled' : ''} onclick="addMember()">＋ 新增成員</button>
             </div>
           </div>
-          <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:4px;">這支手機是誰？</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            ${state.memberOrder.map((id, idx) => {
+              const m = getMember(id);
+              const canDel = idx >= 2 && id !== 'a' && id !== 'b';
+              return `
+                <div style="display:flex;gap:4px;align-items:center;">
+                  <button class="btn-white" style="width:36px;height:36px;font-size:17px;flex-shrink:0;" onclick="cycleEmoji('${id}')">${esc(m.emoji)}</button>
+                  <input class="input-ctrl" style="padding:6px 8px;min-width:0;" value="${esc(m.name)}" onchange="updateMemberName('${id}',this.value)" />
+                  ${canDel ? `<button style="border:none;background:none;color:#C94A5A;font-weight:900;font-size:13px;cursor:pointer;padding:0 2px;" onclick="removeMember('${id}')">✕</button>` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:5px;">這支手機是誰？</div>
           <div class="grid-2">
-            <button class="${prefs.role==='a'?'pill-btn':'btn-white'}" style="padding:7px;font-size:12px;" onclick="prefs.role='a';cartAssign='a';saveLocal();renderSettings();">${esc(ma.emoji)} ${esc(ma.name)}</button>
-            <button class="${prefs.role==='b'?'pill-btn':'btn-white'}" style="padding:7px;font-size:12px;" onclick="prefs.role='b';cartAssign='b';saveLocal();renderSettings();">${esc(mb.emoji)} ${esc(mb.name)}</button>
+            ${state.memberOrder.map(id => {
+              const m = getMember(id);
+              return `<button class="${prefs.role===id?'pill-btn':'btn-white'}" style="padding:7px;font-size:12px;" onclick="prefs.role='${id}';cartEaters=new Set(['${id}']);recordMember='${id}';saveLocal();renderSettings();">${esc(m.emoji)} ${esc(m.name)}</button>`;
+            }).join('')}
           </div>
         </div>
 
         <div class="card">
           <div class="card-title"><span>🎯 每日飲控目標設定</span></div>
-          <div style="font-size:11px;font-weight:900;margin-bottom:4px;">${esc(ma.emoji)} ${esc(ma.name)}</div>
-          <div class="grid-4" style="margin-bottom:8px;">
-            <div><label style="font-size:10px;color:var(--ink-sub);">熱量</label><input type="number" class="input-ctrl" value="${ta.kcal}" onchange="state.targets.a.kcal=Number(this.value)||1500;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">蛋白</label><input type="number" class="input-ctrl" value="${ta.P}" onchange="state.targets.a.P=Number(this.value)||100;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">碳水</label><input type="number" class="input-ctrl" value="${ta.C}" onchange="state.targets.a.C=Number(this.value)||140;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">脂肪</label><input type="number" class="input-ctrl" value="${ta.F}" onchange="state.targets.a.F=Number(this.value)||45;commitChange();" /></div>
-          </div>
-          <div style="font-size:11px;font-weight:900;margin-bottom:4px;">${esc(mb.emoji)} ${esc(mb.name)}</div>
-          <div class="grid-4">
-            <div><label style="font-size:10px;color:var(--ink-sub);">熱量</label><input type="number" class="input-ctrl" value="${tb.kcal}" onchange="state.targets.b.kcal=Number(this.value)||2000;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">蛋白</label><input type="number" class="input-ctrl" value="${tb.P}" onchange="state.targets.b.P=Number(this.value)||120;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">碳水</label><input type="number" class="input-ctrl" value="${tb.C}" onchange="state.targets.b.C=Number(this.value)||220;commitChange();" /></div>
-            <div><label style="font-size:10px;color:var(--ink-sub);">脂肪</label><input type="number" class="input-ctrl" value="${tb.F}" onchange="state.targets.b.F=Number(this.value)||65;commitChange();" /></div>
-          </div>
+          ${state.memberOrder.map((id, idx) => {
+            const m = getMember(id);
+            const tg = state.targets[id] || { kcal: 1500, P: 100, C: 140, F: 45 };
+            return `
+              <div style="font-size:11px;font-weight:900;margin-bottom:4px;margin-top:${idx ? '8px' : '0'};">${esc(m.emoji)} ${esc(m.name)}</div>
+              <div class="grid-4">
+                <div><label style="font-size:10px;color:var(--ink-sub);">熱量</label><input type="number" class="input-ctrl" value="${tg.kcal}" onchange="updateMemberTarget('${id}','kcal',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">蛋白</label><input type="number" class="input-ctrl" value="${tg.P}" onchange="updateMemberTarget('${id}','P',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">碳水</label><input type="number" class="input-ctrl" value="${tg.C}" onchange="updateMemberTarget('${id}','C',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">脂肪</label><input type="number" class="input-ctrl" value="${tg.F}" onchange="updateMemberTarget('${id}','F',this.value)" /></div>
+              </div>`;
+          }).join('')}
         </div>
 
         <div class="card">
-          <div class="card-title"><span>☁️ Firebase 雙人即時同步</span><span id="syncStatusDot" style="font-size:11px;">${syncText}</span></div>
+          <div class="card-title"><span>☁️ Firebase 雲端即時同步</span><span id="syncStatusDot" style="font-size:11px;">${syncText}</span></div>
           <input id="setDbUrl" class="input-ctrl" value="${esc(prefs.dbUrl||'')}" placeholder="https://xxx.firebasedatabase.app/" style="margin-bottom:8px;font-size:12px;" />
           <div class="grid-2" style="margin-bottom:6px;">
             <button class="pill-btn" style="padding:8px;font-size:12px;" onclick="connectDb()">☁️ 連線並同步</button>
             <button class="btn-white" style="padding:8px;font-size:12px;" onclick="pullFromCloudNow()">🔄 立即從雲端拉回</button>
           </div>
-          <button class="btn-white" style="width:100%;padding:8px;font-size:12px;" onclick="copyInviteLink()">💌 複製伴侶邀請連結</button>
+          <button class="btn-white" style="width:100%;padding:8px;font-size:12px;" onclick="copyInviteLink()">💌 複製成員邀請連結</button>
         </div>
 
         <div class="card">
@@ -2990,10 +3317,11 @@
 
         <div class="card">
           <div class="card-title"><span>💾 維護與備份</span></div>
-          <div class="grid-2">
+          <div class="grid-2" style="margin-bottom:6px;">
             <button class="btn-white" style="padding:8px;font-size:11px;" onclick="state.stockedIds=[...DEFAULT_7_IDS];commitChange();renderOrderPane();showToast('已重設為預設 7 項常備')">🧹 重設點餐為 7 項</button>
             <button class="btn-white" style="padding:8px;font-size:11px;" onclick="exportBackup()">💾 匯出 JSON 備份</button>
           </div>
+          <button class="btn-white" style="width:100%;padding:8px;font-size:11px;" onclick="downloadLogoPng()">📥 下載桌面 LOGO (icon.png)</button>
         </div>
 
         <!-- 店長專屬隱藏工具（連點版本號 5 下出現） -->
@@ -3003,12 +3331,13 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.5.2 · 專屬飲控雙人小廚房</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6 · 專屬飲控小廚房</button>
         </div>
       `;
     }
 
     function cycleEmoji(role) {
+      if (!state.members[role]) return;
       const cur = state.members[role].emoji;
       state.members[role].emoji = MEMBER_EMOJIS[(MEMBER_EMOJIS.indexOf(cur) + 1) % MEMBER_EMOJIS.length];
       commitChange(); renderSettings();
@@ -3017,7 +3346,7 @@
       const url = cleanDbUrl(document.getElementById('setDbUrl').value);
       if (!url.startsWith('http')) { showToast('請輸入有效的 Firebase 網址'); return; }
       prefs.dbUrl = url; saveLocal();
-      syncPull(true).then(ok => { if (ok) startPolling(); });
+      syncPull(false, true).then(ok => { if (ok) startPolling(); });
     }
     function pullFromCloudNow() {
       const inputVal = cleanDbUrl(document.getElementById('setDbUrl').value);
@@ -3026,14 +3355,14 @@
         saveLocal();
       }
       if (!prefs.dbUrl) { showToast('請先貼上 Firebase 網址'); return; }
-      syncPull(true).then(ok => { if (ok) startPolling(); });
+      syncPull(true, true).then(ok => { if (ok) startPolling(); });
     }
     function copyInviteLink() {
       if (!prefs.dbUrl) { showToast('請先連線 Firebase 網址'); return; }
       const targetRole = prefs.role === 'a' ? 'b' : 'a';
-      const url = `${location.origin}${location.pathname}?db=${encodeURIComponent(prefs.dbUrl)}&role=${targetRole}&na=${encodeURIComponent(state.members.a.name)}&nb=${encodeURIComponent(state.members.b.name)}${state.barkUrl ? `&bark=${encodeURIComponent(state.barkUrl)}` : ''}`;
+      const url = `${location.origin}${location.pathname}?db=${encodeURIComponent(prefs.dbUrl)}&role=${targetRole}&na=${encodeURIComponent(getMember('a').name)}&nb=${encodeURIComponent(getMember('b').name)}${state.barkUrl ? `&bark=${encodeURIComponent(state.barkUrl)}` : ''}`;
       copyText(url);
-      showToast('💌 已複製伴侶邀請連結（勿公開分享）');
+      showToast('💌 已複製成員邀請連結（勿公開分享）');
     }
     function saveBark() {
       state.barkUrl = document.getElementById('setBarkUrl').value.trim();
@@ -3089,14 +3418,18 @@
         const t = (prefs.themeId === 'custom' && prefs.customTheme) ? prefs.customTheme : (ALL_THEMES.find(x => x.id === prefs.themeId) || MACARON_THEMES[0]);
         applyTheme(t, false);
         renderAll();
-        if (prefs.dbUrl) syncPull(fromInvite).then(ok => { if (ok) startPolling(); });
+        if (prefs.dbUrl) syncPull(fromInvite, fromInvite).then(ok => { if (ok) startPolling(); });
       } catch (e) {
         const right = document.getElementById('rightContent');
         if (right) right.innerHTML = `<div style="padding:20px;color:#C94A5A;font-size:12px;">初始化發生錯誤：${esc(e.message)}</div>`;
       }
     }
 
-    initApp();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
