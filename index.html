@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.3｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.4｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,6 +25,14 @@
       --border: #4A3B3C;       /* 邊框文字色 */
       --border-soft: #EDE3E6;
       --ink-sub: #8A7A7C;
+      --surface: #FFFFFF;
+      --surface-alt: #F9F5F7;
+      --input-bg: #FFFFFF;
+      --search-bg: #F4EFF1;
+      --outer-end: #F7F2F4;
+      --receipt-bg: #FFFDF9;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --awning-alt: #FFFFFF;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
       --nav-h: 64px;
@@ -41,7 +49,7 @@
       height: 100%;
       width: 100%;
       font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--soft-bg) 35%, #F7F2F4 100%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--soft-bg) 35%, var(--outer-end) 100%);
       color: var(--border);
       overflow: hidden;
       overscroll-behavior: none;
@@ -81,8 +89,8 @@
         90deg,
         var(--primary) 0px,
         var(--primary) 22px,
-        #FFFFFF 22px,
-        #FFFFFF 44px
+        var(--awning-alt) 22px,
+        var(--awning-alt) 44px
       );
     }
 
@@ -102,10 +110,10 @@
       border-radius: 0 0 11px 11px;
     }
     .awning-scallop:nth-child(odd) { background: var(--primary); }
-    .awning-scallop:nth-child(even) { background: #FFFFFF; }
+    .awning-scallop:nth-child(even) { background: var(--awning-alt); }
 
     .shop-card {
-      background: #FFFFFF;
+      background: var(--surface);
       border: 2.5px solid var(--border);
       border-top: none;
       border-radius: 0 0 22px 22px;
@@ -197,7 +205,7 @@
     }
 
     .btn-white {
-      background: #FFFFFF;
+      background: var(--surface);
       border: 2px solid var(--border);
       border-radius: 999px;
       font-weight: 800;
@@ -211,7 +219,7 @@
       align-items: center;
       gap: 8px;
       padding: 6px 12px 8px;
-      background: #FFFFFF;
+      background: var(--surface);
       border-bottom: 1.5px solid var(--border-soft);
       flex-shrink: 0;
     }
@@ -256,7 +264,7 @@
     }
     .search-box input {
       width: 100%;
-      background: #F4EFF1;
+      background: var(--search-bg);
       border: 1.5px solid transparent;
       border-radius: 999px;
       padding: 7px 26px 7px 28px;
@@ -265,7 +273,7 @@
       outline: none;
     }
     .search-box input:focus {
-      background: #FFFFFF;
+      background: var(--input-bg);
       border-color: var(--border);
     }
     .search-icon {
@@ -324,7 +332,7 @@
     .left-rail {
       width: 82px;
       flex-shrink: 0;
-      background: #F9F5F7;
+      background: var(--surface-alt);
       border-right: 1.5px solid var(--border-soft);
       overflow-y: auto;
       padding: 8px 6px calc(175px + var(--safe-b));
@@ -361,7 +369,7 @@
       line-height: 1.1;
     }
     .cat-item.active {
-      background: #FFFFFF;
+      background: var(--surface);
       color: var(--border);
       font-weight: 900;
       box-shadow: 0 2px 6px rgba(74, 59, 60, 0.08);
@@ -379,8 +387,8 @@
 
     .rail-dashed-btn {
       width: 100%;
-      border: 2px dashed #C7B6BC;
-      background: #FFFFFF;
+      border: 2px dashed var(--border-soft);
+      background: var(--surface);
       border-radius: 14px;
       padding: 8px 4px;
       display: flex;
@@ -434,7 +442,7 @@
     }
     .sub-chip {
       border: 1.5px solid var(--border-soft);
-      background: #FFFFFF;
+      background: var(--surface);
       color: var(--ink-sub);
       border-radius: 999px;
       padding: 5px 11px;
@@ -464,7 +472,7 @@
 
     /* 清爽食材大卡片 */
     .food-card {
-      background: #FFFFFF;
+      background: var(--surface);
       border: 1.5px solid var(--border-soft);
       border-radius: 18px;
       padding: 10px;
@@ -512,8 +520,8 @@
       font-weight: 900;
       padding: 1px 6px;
       border-radius: 999px;
-      background: #F4EFF1;
-      color: #6B5B5E;
+      background: var(--search-bg);
+      color: var(--ink-sub);
     }
     .tag-pill.rc {
       background: #FFF6E0;
@@ -534,7 +542,7 @@
       height: 36px;
       border-radius: 50%;
       border: 2px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface);
       font-size: 20px;
       font-weight: 700;
       line-height: 1;
@@ -551,7 +559,7 @@
     }
 
     .bt-banner {
-      background: linear-gradient(135deg, var(--soft-bg) 0%, #FFFFFF 100%);
+      background: linear-gradient(135deg, var(--soft-bg) 0%, var(--surface) 100%);
       border: 2px solid var(--border);
       border-radius: 18px;
       padding: 11px 12px;
@@ -566,8 +574,8 @@
 
     .link-dashed-btn {
       width: 100%;
-      border: 1.5px dashed #C7B6BC;
-      background: #FAF7F8;
+      border: 1.5px dashed var(--border-soft);
+      background: var(--surface-alt);
       color: var(--ink-sub);
       border-radius: 14px;
       padding: 10px;
@@ -585,7 +593,7 @@
     }
 
     .card {
-      background: #FFFFFF;
+      background: var(--surface);
       border: 2px solid var(--border-soft);
       border-radius: 20px;
       padding: 13px;
@@ -609,7 +617,7 @@
 
     /* 感熱紙收據樣式 */
     .receipt-paper {
-      background: #FFFDF9;
+      background: var(--receipt-bg);
       border: 2px solid var(--border);
       border-radius: 18px;
       padding: 14px;
@@ -630,7 +638,7 @@
       transform: translateX(-50%);
       width: calc(100% - 20px);
       max-width: 420px;
-      background: #FFFFFF;
+      background: var(--surface);
       border: 2.5px solid var(--border);
       border-radius: 999px;
       padding: 6px 8px;
@@ -676,7 +684,7 @@
       height: 38px;
       border-radius: 50%;
       border: 2px solid var(--border-soft);
-      background: #F9F5F7;
+      background: var(--surface-alt);
       font-size: 18px;
       display: flex;
       align-items: center;
@@ -698,7 +706,7 @@
       max-width: 440px;
       height: calc(var(--nav-h) + max(8px, var(--safe-b)));
       padding: 6px 8px max(8px, var(--safe-b));
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--nav-bg);
       backdrop-filter: blur(12px);
       border-top: 1.5px solid var(--border-soft);
       display: grid;
@@ -745,7 +753,7 @@
       width: 100%;
       max-width: 420px;
       max-height: 88vh;
-      background: #FFFFFF;
+      background: var(--surface);
       border: 2.5px solid var(--border);
       border-radius: 26px;
       padding: 16px;
@@ -773,7 +781,7 @@
       height: 30px;
       border-radius: 50%;
       border: none;
-      background: #F4EFF1;
+      background: var(--search-bg);
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
@@ -784,7 +792,7 @@
     .rc-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #F4EFF1;
+      background: var(--search-bg);
       border: 2px solid var(--border);
       border-radius: 999px;
       padding: 3px;
@@ -815,7 +823,7 @@
       font-size: 13px;
       font-weight: 700;
       outline: none;
-      background: #FFFFFF;
+      background: var(--input-bg);
     }
     .input-ctrl:focus { border-color: var(--border); }
 
@@ -827,7 +835,7 @@
       width: 100%;
       height: 10px;
       border-radius: 999px;
-      background: #F1E9EC;
+      background: var(--search-bg);
       overflow: hidden;
     }
     .macro-bar-fill {
@@ -842,7 +850,7 @@
       left: 50%;
       transform: translateX(-50%);
       background: var(--border);
-      color: #FFFFFF;
+      color: var(--bg-base);
       padding: 9px 16px;
       border-radius: 999px;
       font-size: 12px;
@@ -901,10 +909,10 @@
           </div>
           <div style="min-width:0;">
             <div class="shop-title-row">
-              <h1 class="shop-title">棉棉小廚房</h1>
+              <h1 class="shop-title" id="shopTitleEl">棉棉小廚房</h1>
               <span class="open-pill">OPEN</span>
             </div>
-            <p class="shop-sub">專屬飲控小廚房 💕</p>
+            <p class="shop-sub" id="shopSubEl">專屬飲控小廚房 💕</p>
           </div>
         </div>
         <button class="pill-btn" onclick="openCustomFoodModal()">＋ 新增食材</button>
@@ -1011,9 +1019,9 @@
           <span id="pmKcal" style="font-size:16px;font-weight:900;color:var(--accent);">0 kcal</span>
         </div>
         <div class="grid-3" style="text-align:center;font-size:11px;">
-          <div style="background:#fff;border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">蛋白質</div><b id="pmP">0g</b></div>
-          <div style="background:#fff;border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">碳水</div><b id="pmC">0g</b></div>
-          <div style="background:#fff;border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">脂肪</div><b id="pmF">0g</b></div>
+          <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">蛋白質</div><b id="pmP">0g</b></div>
+          <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">碳水</div><b id="pmC">0g</b></div>
+          <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">脂肪</div><b id="pmF">0g</b></div>
         </div>
       </div>
 
@@ -1626,7 +1634,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.3',
+        version: '3.6.4',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1653,6 +1661,9 @@
         role: 'a',
         themeId: 'baby_pink_blue',
         customTheme: null,
+        colorMode: 'auto',
+        kitchenName: '棉棉小廚房',
+        kitchenSub: '專屬飲控小廚房 💕',
         dbUrl: ''
       };
     }
@@ -1737,7 +1748,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.3';
+      s.version = '3.6.4';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -1882,6 +1893,9 @@
             else if (oldP.role && s.members[oldP.role]) p.role = oldP.role;
             if (oldP.themeId) p.themeId = oldP.themeId;
             if (oldP.customTheme) p.customTheme = oldP.customTheme;
+            if (oldP.colorMode) p.colorMode = oldP.colorMode;
+            if (oldP.kitchenName) p.kitchenName = oldP.kitchenName;
+            if (oldP.kitchenSub) p.kitchenSub = oldP.kitchenSub;
             if (oldP.dbUrl) p.dbUrl = cleanDbUrl(oldP.dbUrl);
           }
         }
@@ -2040,31 +2054,105 @@
       return ALL_THEMES.find(x => x.id === prefs.themeId) || MACARON_THEMES[0];
     }
 
+    function isEffectiveDark() {
+      const m = prefs.colorMode || 'auto';
+      if (m === 'dark') return true;
+      if (m === 'light') return false;
+      try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+    }
+
+    function applyBrandText() {
+      const name = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
+      const sub = (prefs.kitchenSub || '專屬飲控小廚房 💕').trim() || '專屬飲控小廚房 💕';
+      const tEl = document.getElementById('shopTitleEl');
+      const sEl = document.getElementById('shopSubEl');
+      if (tEl) tEl.textContent = name;
+      if (sEl) sEl.textContent = sub;
+      document.title = `${name} v3.6.4｜${sub}`;
+    }
+
+    function setColorMode(mode) {
+      prefs.colorMode = ['auto', 'light', 'dark'].includes(mode) ? mode : 'auto';
+      applyTheme(getCurrentTheme(), true);
+      if (curNav === 'settings') renderSettings();
+    }
+
+    function saveBrandText() {
+      const nEl = document.getElementById('setKitchenName');
+      const sEl = document.getElementById('setKitchenSub');
+      prefs.kitchenName = (nEl ? nEl.value.trim() : '') || '棉棉小廚房';
+      prefs.kitchenSub = (sEl ? sEl.value.trim() : '') || '專屬飲控小廚房 💕';
+      applyBrandText();
+      saveLocal();
+      showToast('✨ 已更新廚房名稱與副標題');
+    }
+
     function applyTheme(t, doSave = true) {
       const pri = normalizeHex(t.primary, '#FFD6E0');
       const acc = normalizeHex(t.accent, '#6BB6E3');
-      const bgBase = normalizeHex(t.bgBase, '#FFFDFB');
-      const bd = normalizeHex(t.border, '#4A3B3C');
-      const bgTop = t.bgTop ? normalizeHex(t.bgTop, mixHex(pri, '#FFFFFF', 0.35)) : mixHex(pri, '#FFFFFF', 0.35);
-      const soft = t.soft ? normalizeHex(t.soft, mixHex(pri, bgBase, 0.18)) : mixHex(pri, bgBase, 0.18);
+      const bgBaseRaw = normalizeHex(t.bgBase, '#FFFDFB');
+      const bdRaw = normalizeHex(t.border, '#4A3B3C');
+      const dark = isEffectiveDark();
       const root = document.documentElement.style;
-      root.setProperty('--primary', pri);
-      root.setProperty('--accent', acc);
-      root.setProperty('--accent-ink', getContrastInk(acc, bd));
-      root.setProperty('--bg-top', bgTop);
-      root.setProperty('--bg-base', bgBase);
-      root.setProperty('--soft-bg', soft);
-      root.setProperty('--border', bd);
       const meta = document.getElementById('themeColorMeta');
-      if (meta) meta.content = bgTop;
+
+      if (dark) {
+        const dBgBase = '#1A181B';
+        const dSurface = '#252227';
+        const dSurfaceAlt = '#201D22';
+        const dBgTop = mixHex(pri, '#1E1B20', 0.25);
+        const dSoft = mixHex(pri, '#262329', 0.20);
+        const dBorder = '#E8DDE0';
+        const dBorderSoft = '#3E3942';
+        root.setProperty('--primary', mixHex(pri, '#2D2830', 0.78));
+        root.setProperty('--accent', acc);
+        root.setProperty('--accent-ink', getContrastInk(acc, '#1A181B'));
+        root.setProperty('--bg-top', dBgTop);
+        root.setProperty('--bg-base', dBgBase);
+        root.setProperty('--soft-bg', dSoft);
+        root.setProperty('--border', dBorder);
+        root.setProperty('--border-soft', dBorderSoft);
+        root.setProperty('--ink-sub', '#B5A8AC');
+        root.setProperty('--surface', dSurface);
+        root.setProperty('--surface-alt', dSurfaceAlt);
+        root.setProperty('--input-bg', '#1E1B20');
+        root.setProperty('--search-bg', '#2F2B33');
+        root.setProperty('--outer-end', '#141215');
+        root.setProperty('--receipt-bg', '#232026');
+        root.setProperty('--nav-bg', 'rgba(26, 24, 27, 0.96)');
+        root.setProperty('--awning-alt', '#332E36');
+        if (meta) meta.content = dBgTop;
+      } else {
+        const bgTop = t.bgTop ? normalizeHex(t.bgTop, mixHex(pri, '#FFFFFF', 0.35)) : mixHex(pri, '#FFFFFF', 0.35);
+        const soft = t.soft ? normalizeHex(t.soft, mixHex(pri, bgBaseRaw, 0.18)) : mixHex(pri, bgBaseRaw, 0.18);
+        root.setProperty('--primary', pri);
+        root.setProperty('--accent', acc);
+        root.setProperty('--accent-ink', getContrastInk(acc, bdRaw));
+        root.setProperty('--bg-top', bgTop);
+        root.setProperty('--bg-base', bgBaseRaw);
+        root.setProperty('--soft-bg', soft);
+        root.setProperty('--border', bdRaw);
+        root.setProperty('--border-soft', '#EDE3E6');
+        root.setProperty('--ink-sub', '#8A7A7C');
+        root.setProperty('--surface', '#FFFFFF');
+        root.setProperty('--surface-alt', '#F9F5F7');
+        root.setProperty('--input-bg', '#FFFFFF');
+        root.setProperty('--search-bg', '#F4EFF1');
+        root.setProperty('--outer-end', '#F7F2F4');
+        root.setProperty('--receipt-bg', '#FFFDF9');
+        root.setProperty('--nav-bg', 'rgba(255, 255, 255, 0.96)');
+        root.setProperty('--awning-alt', '#FFFFFF');
+        if (meta) meta.content = bgTop;
+      }
+
       const cpPri = document.getElementById('cpPri');
       const cpAcc = document.getElementById('cpAcc');
       const cpBg = document.getElementById('cpBg');
       const cpBd = document.getElementById('cpBd');
       if (cpPri && cpPri.value.toUpperCase() !== pri) cpPri.value = pri;
       if (cpAcc && cpAcc.value.toUpperCase() !== acc) cpAcc.value = acc;
-      if (cpBg && cpBg.value.toUpperCase() !== bgBase) cpBg.value = bgBase;
-      if (cpBd && cpBd.value.toUpperCase() !== bd) cpBd.value = bd;
+      if (cpBg && cpBg.value.toUpperCase() !== bgBaseRaw) cpBg.value = bgBaseRaw;
+      if (cpBd && cpBd.value.toUpperCase() !== bdRaw) cpBd.value = bdRaw;
       if (doSave) saveLocal();
     }
 
@@ -2324,7 +2412,7 @@
       if (list.length) {
         html += list.map(f => foodCardHtml(f, false)).join('');
       } else {
-        html += `<div style="text-align:center;padding:24px 12px;background:#fff;border:1.5px dashed #d6c8cc;border-radius:16px;color:var(--ink-sub);font-size:12px;font-weight:700;">目前這個分類還沒有上架常備食材喔</div>`;
+        html += `<div style="text-align:center;padding:24px 12px;background:var(--surface);border:1.5px dashed var(--border-soft);border-radius:16px;color:var(--ink-sub);font-size:12px;font-weight:700;">目前這個分類還沒有上架常備食材喔</div>`;
       }
 
       html += `<button class="link-dashed-btn" onclick="openAddCatFoodModal('${catObj.id}')">＋ 從內建食材百科加入本類常備</button>`;
@@ -2413,7 +2501,7 @@
         const alreadyIn = stockedSet.has(f.id);
         const sel = addCatSelected.has(f.id);
         return `
-          <div class="food-card" style="padding:8px 10px;cursor:${alreadyIn ? 'default' : 'pointer'};border-color:${(alreadyIn || sel) ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : '#fff'};opacity:${alreadyIn ? '0.68' : '1'};" onclick="${alreadyIn ? '' : `toggleAddCatSelect('${f.id}')`}">
+          <div class="food-card" style="padding:8px 10px;cursor:${alreadyIn ? 'default' : 'pointer'};border-color:${(alreadyIn || sel) ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : 'var(--surface)'};opacity:${alreadyIn ? '0.68' : '1'};" onclick="${alreadyIn ? '' : `toggleAddCatSelect('${f.id}')`}">
             <span style="font-size:19px;">${esc(f.emoji)}</span>
             <div style="flex:1;min-width:0;">
               <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
@@ -2472,7 +2560,7 @@
       `;
 
       if (!list.length) {
-        html += `<div style="text-align:center;padding:34px 14px;background:#fff;border:1.5px dashed #d6c8cc;border-radius:18px;color:var(--ink-sub);font-size:12px;font-weight:700;">
+        html += `<div style="text-align:center;padding:34px 14px;background:var(--surface);border:1.5px dashed var(--border-soft);border-radius:18px;color:var(--ink-sub);font-size:12px;font-weight:700;">
           <div style="font-size:28px;margin-bottom:6px;">🧺</div>
           清單是空的，開始記錄要買的食材吧！
         </div>`;
@@ -2484,7 +2572,7 @@
           </div>`;
         html += list.map((it, idx) => `
           <div class="food-card" style="padding:9px 10px;opacity:${it.checked ? '0.6' : '1'};">
-            <button onclick="toggleShopCheck(${idx})" style="width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:${it.checked ? 'var(--border)' : '#fff'};color:#fff;font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0;">${it.checked ? '✓' : ''}</button>
+            <button onclick="toggleShopCheck(${idx})" style="width:24px;height:24px;border-radius:7px;border:2px solid var(--border);background:${it.checked ? 'var(--border)' : 'var(--surface)'};color:var(--bg-base);font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0;">${it.checked ? '✓' : ''}</button>
             <div style="flex:1;min-width:0;">
               <div style="font-size:13px;font-weight:900;text-decoration:${it.checked ? 'line-through' : 'none'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
               <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">歸入：${esc((state.categories.find(c=>c.id===it.cat)?.name)||'其他')}</div>
@@ -2558,7 +2646,7 @@
       document.getElementById('pickShopList').innerHTML = hits.map(f => {
         const sel = pickSelected.has(f.id);
         return `
-          <div class="food-card" style="padding:8px 10px;cursor:pointer;border-color:${sel ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : '#fff'};" onclick="togglePickItem('${f.id}')">
+          <div class="food-card" style="padding:8px 10px;cursor:pointer;border-color:${sel ? 'var(--border)' : 'var(--border-soft)'};background:${sel ? 'var(--soft-bg)' : 'var(--surface)'};" onclick="togglePickItem('${f.id}')">
             <span style="font-size:19px;">${esc(f.emoji)}</span>
             <div style="flex:1;min-width:0;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
             <span style="font-size:12px;font-weight:900;color:${sel ? 'var(--accent)' : 'var(--ink-sub)'};">${sel ? '☑ 已選' : '☐'}</span>
@@ -2976,7 +3064,7 @@
               return `<button class="${on ? 'pill-btn' : 'btn-white'}" style="padding:7px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;" onclick="toggleCartEater('${id}')"><span>${esc(m.emoji)} ${esc(m.name)}</span><span>${on ? '☑' : '☐'}</span></button>`;
             }).join('')}
           </div>
-          <div style="font-size:11px;font-weight:800;color:var(--border);text-align:center;background:#fff;border-radius:10px;padding:6px;">
+          <div style="font-size:11px;font-weight:800;color:var(--border);text-align:center;background:var(--surface);border-radius:10px;padding:6px;">
             共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${perKcal} kcal</b>（P ${perP}g · C ${perC}g · F ${perF}g）
           </div>
         </div>
@@ -3088,7 +3176,7 @@
       ];
 
       document.getElementById('recordsContent').innerHTML = `
-        <div class="card card-strong" style="background:linear-gradient(160deg,var(--soft-bg),#fff);">
+        <div class="card card-strong" style="background:linear-gradient(160deg,var(--soft-bg),var(--surface));">
           <div class="card-title">
             <span>📊 每日飲控看板</span>
             <input type="date" value="${recordDate}" onchange="recordDate=this.value;renderRecords()" class="input-ctrl" style="width:auto;padding:4px 8px;font-size:11px;" />
@@ -3317,7 +3405,7 @@
       const curBd = normalizeHex(curTheme.border, '#4A3B3C');
 
       const themeSwatches = list => list.map(t => `
-        <button onclick="selectTheme('${t.id}')" class="btn-white" style="padding:7px;border-radius:12px;display:flex;align-items:center;gap:6px;border-color:${prefs.themeId===t.id?'var(--border)':'var(--border-soft)'};background:${prefs.themeId===t.id?'var(--soft-bg)':'#fff'};">
+        <button onclick="selectTheme('${t.id}')" class="btn-white" style="padding:7px;border-radius:12px;display:flex;align-items:center;gap:6px;border-color:${prefs.themeId===t.id?'var(--border)':'var(--border-soft)'};background:${prefs.themeId===t.id?'var(--soft-bg)':'var(--surface)'};">
           <span style="width:14px;height:14px;border-radius:50%;background:${t.primary};border:1.5px solid var(--border);"></span>
           <span style="width:14px;height:14px;border-radius:50%;background:${t.accent};border:1.5px solid var(--border);margin-left:-10px;"></span>
           <span style="font-size:11px;font-weight:800;">${t.name}</span>
@@ -3408,12 +3496,31 @@
           <div class="grid-2" style="margin-bottom:10px;">${themeSwatches(MACARON_THEMES)}</div>
           <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:5px;">莫蘭迪色系 (7款)</div>
           <div class="grid-2" style="margin-bottom:10px;">${themeSwatches(MORANDI_THEMES)}</div>
-          <div class="grid-4" style="text-align:center;">
+          <div class="grid-4" style="text-align:center;margin-bottom:10px;">
             <div><input type="color" id="cpPri" value="${curPri}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">雨棚</div></div>
             <div><input type="color" id="cpAcc" value="${curAcc}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">按鈕</div></div>
             <div><input type="color" id="cpBg" value="${curBg}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">底色</div></div>
             <div><input type="color" id="cpBd" value="${curBd}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">邊框</div></div>
           </div>
+          <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:5px;">🌓 日夜顯示模式</div>
+          <div class="grid-3">
+            <button class="${(prefs.colorMode||'auto')==='auto'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="setColorMode('auto')">🌓 跟隨系統</button>
+            <button class="${prefs.colorMode==='light'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="setColorMode('light')">☀️ 永遠日間</button>
+            <button class="${prefs.colorMode==='dark'?'pill-btn':'btn-white'}" style="padding:7px 4px;font-size:11px;" onclick="setColorMode('dark')">🌙 永遠夜間</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>🏷️ 廚房名稱與副標題</span></div>
+          <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:800;color:var(--ink-sub);">主標題（招牌名稱）</label>
+            <input id="setKitchenName" class="input-ctrl" value="${esc(prefs.kitchenName || '棉棉小廚房')}" placeholder="棉棉小廚房" style="margin-top:3px;" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label style="font-size:11px;font-weight:800;color:var(--ink-sub);">副標題</label>
+            <input id="setKitchenSub" class="input-ctrl" value="${esc(prefs.kitchenSub || '專屬飲控小廚房 💕')}" placeholder="專屬飲控小廚房 💕" style="margin-top:3px;" />
+          </div>
+          <button class="pill-btn" style="width:100%;padding:8px;font-size:12px;" onclick="saveBrandText()">💾 套用名稱與副標題</button>
         </div>
 
         <div class="card">
@@ -3432,7 +3539,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6.3 · 專屬飲控小廚房</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.4 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
         </div>
       `;
     }
@@ -3524,6 +3631,15 @@
         const fromInvite = parseInviteUrl();
         const t = (prefs.themeId === 'custom' && prefs.customTheme) ? prefs.customTheme : (ALL_THEMES.find(x => x.id === prefs.themeId) || MACARON_THEMES[0]);
         applyTheme(t, false);
+        applyBrandText();
+        try {
+          if (window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            const onSysMode = () => { if ((prefs.colorMode || 'auto') === 'auto') applyTheme(getCurrentTheme(), false); };
+            if (mq.addEventListener) mq.addEventListener('change', onSysMode);
+            else if (mq.addListener) mq.addListener(onSysMode);
+          }
+        } catch (e) {}
         renderAll();
         if (prefs.dbUrl) syncPull(fromInvite, fromInvite).then(ok => { if (ok) startPolling(); });
       } catch (e) {
