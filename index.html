@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.5｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.6｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1650,7 +1650,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.5',
+        version: '3.6.6',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1764,7 +1764,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.5';
+      s.version = '3.6.6';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -2100,7 +2100,7 @@
       const sEl = document.getElementById('shopSubEl');
       if (tEl) tEl.textContent = name;
       if (sEl) sEl.textContent = sub;
-      document.title = `${name} v3.6.5｜${sub}`;
+      document.title = `${name} v3.6.6｜${sub}`;
     }
 
     function setColorMode(mode) {
@@ -3233,7 +3233,7 @@
                 <div class="macro-bar-bg"><div class="macro-bar-fill" style="width:${pct}%;background:${diff<0?'#E05263':b.c};"></div></div>
               </div>`;
           }).join('')}
-          <button class="pill-btn" style="width:100%;padding:9px 10px;font-size:12px;margin-top:4px;" onclick="copyDailyAIReport()">🤖 複製今日飲控給 AI（貼給 Gemini 分析）</button>
+          <button class="pill-btn" style="width:100%;padding:9px 10px;font-size:12px;margin-top:4px;" onclick="copyDailyAIReport()">🤖 複製今日飲控日報給 AI</button>
         </div>
 
         <div class="section-title-sm"><span>🧾 歷史訂單收據 (${state.orders.length})</span></div>
@@ -3377,7 +3377,7 @@
         '請幫我評估這一餐的熱量與蛋白質／碳水／脂肪比例是否均衡，如果有可以優化的地方也給我具體建議！'
       ].join('\n');
       copyText(prompt);
-      showToast('🤖 已複製此餐明細，直接貼給 Gemini 吧！');
+      showToast('🤖 已複製此餐明細，可直接貼給 AI 分析！');
     }
 
     function copyDailyAIReport() {
@@ -3440,7 +3440,7 @@
       lines.push('請幫我分析今天的飲食攝取狀況（熱量、蛋白質、碳水、脂肪是否均衡），並根據剩下的營養額度，給我下一餐的具體搭配建議！');
 
       copyText(lines.join('\n'));
-      showToast(`🤖 已複製 ${m.name} 的 ${recordDate} 飲控日報，直接貼給 Gemini 吧！`);
+      showToast(`🤖 已複製 ${m.name} 的 ${recordDate} 飲控日報，可直接貼給 AI 分析！`);
     }
 
     function wrapCanvasLines(ctx, text, maxWidth) {
@@ -4037,7 +4037,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.5 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.6 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
         </div>
       `;
     }
