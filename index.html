@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.4｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.5｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1066,6 +1066,22 @@
     </div>
   </div>
 
+  <!-- ========== 彈窗 3-2：點餐感熱紙收據（複製文字 / 儲存圖片 / AI 單餐分析） ========== -->
+  <div class="modal-mask" id="orderReceiptModal" onclick="maskClose(event,'orderReceiptModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:15px;font-weight:900;">🧾 點餐感熱紙收據</div>
+        <button class="close-btn" onclick="closeModal('orderReceiptModal')">✕</button>
+      </div>
+      <div class="modal-scroll" id="orderReceiptBody"></div>
+      <div class="grid-2">
+        <button class="btn-white" style="padding:9px;font-size:12px;" onclick="copyOrderReceiptText()">📋 複製文字</button>
+        <button class="pill-btn" style="padding:9px;font-size:12px;" onclick="saveOrderReceiptImage()">🖼️ 儲存圖片</button>
+      </div>
+      <button class="btn-white" style="padding:8px;font-size:12px;" onclick="copyOrderReceiptForAI()">🤖 複製此餐給 AI 分析</button>
+    </div>
+  </div>
+
   <!-- ========== 彈窗 4：採買感熱紙對照收據 ========== -->
   <div class="modal-mask" id="shopReceiptModal" onclick="maskClose(event,'shopReceiptModal')">
     <div class="modal-sheet">
@@ -1634,7 +1650,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.4',
+        version: '3.6.5',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1748,7 +1764,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.4';
+      s.version = '3.6.5';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -1941,6 +1957,7 @@
     let pickSelected = new Set();
     let addCatModalCatId = 'carb';
     let addCatSelected = new Set();
+    let curReceiptOrderId = '';
     let pollTimer = null;
     let ownerTaps = 0, ownerTapTimer = null;
 
@@ -1970,17 +1987,32 @@
       window._tt = setTimeout(() => { t.style.display = 'none'; }, 2300);
     }
 
-    function copyText(str) {
+    function fallbackCopyText(str) {
       try {
         const ta = document.createElement('textarea');
         ta.value = str;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
+        ta.focus();
         ta.select();
-        document.execCommand('copy');
+        ta.setSelectionRange(0, str.length);
+        const ok = document.execCommand('copy');
         document.body.removeChild(ta);
-      } catch (e) {}
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyText(str) {
+      const ok = fallbackCopyText(str);
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).catch(() => {});
+      }
     }
 
     function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
@@ -2068,7 +2100,7 @@
       const sEl = document.getElementById('shopSubEl');
       if (tEl) tEl.textContent = name;
       if (sEl) sEl.textContent = sub;
-      document.title = `${name} v3.6.4｜${sub}`;
+      document.title = `${name} v3.6.5｜${sub}`;
     }
 
     function setColorMode(mode) {
@@ -3111,8 +3143,10 @@
       commitChange();
       closeModal('cartModal');
       renderFloatingBar();
+      recordDate = order.isoDate;
       switchNav('records');
-      showToast('🧾 訂單已送出！');
+      openOrderReceipt(order.id);
+      showToast('🧾 訂單已送出！已生成收據');
       const eaterText = eaters.map(id => getMember(id).name).join('、');
       sendBark(`🍱 ${orderer.name} 剛下單！`, `用餐：${eaterText}｜共 ${t.kcal} kcal｜${order.items.map(i => `${i.name}${i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : ` ${i.amt}${unitText(i.unit)}`}`).join('、')}`);
     }
@@ -3199,14 +3233,18 @@
                 <div class="macro-bar-bg"><div class="macro-bar-fill" style="width:${pct}%;background:${diff<0?'#E05263':b.c};"></div></div>
               </div>`;
           }).join('')}
+          <button class="pill-btn" style="width:100%;padding:9px 10px;font-size:12px;margin-top:4px;" onclick="copyDailyAIReport()">🤖 複製今日飲控給 AI（貼給 Gemini 分析）</button>
         </div>
 
         <div class="section-title-sm"><span>🧾 歷史訂單收據 (${state.orders.length})</span></div>
         ${state.orders.length ? state.orders.map((o, idx) => `
           <div class="receipt-paper" style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;gap:6px;">
               <span>#${esc(o.id)} · ${esc(o.isoDate)} ${esc(o.time)}</span>
-              <button style="border:none;background:none;color:#C94A5A;font-size:11px;font-weight:800;cursor:pointer;" onclick="state.orders.splice(${idx},1);commitChange();renderRecords();">刪除</button>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <button class="btn-white" style="padding:3px 9px;font-size:11px;" onclick="openOrderReceipt('${esc(o.id)}')">🧾 收據</button>
+                <button style="border:none;background:none;color:#C94A5A;font-size:11px;font-weight:800;cursor:pointer;" onclick="state.orders.splice(${idx},1);commitChange();renderRecords();">刪除</button>
+              </div>
             </div>
             <hr class="receipt-dash"/>
             ${o.items.map(i => `
@@ -3221,6 +3259,466 @@
             </div>
           </div>`).join('') : '<div style="text-align:center;padding:30px;color:var(--ink-sub);font-size:12px;font-weight:700;">還沒有任何訂單紀錄喔 🍳</div>'}
       `;
+    }
+
+    // =========================================================================
+    // 17-2. 點餐感熱紙收據彈窗（複製文字 / 原生 Canvas 儲存圖片）與 AI 飲控連動（路線 A）
+    // =========================================================================
+    function findOrderById(orderId) {
+      return (state.orders || []).find(o => o.id === orderId) || null;
+    }
+
+    function formatOrderEatersPlain(o) {
+      if (Array.isArray(o.eaters) && o.eaters.length) {
+        const names = o.eaters.map(id => {
+          const m = getMember(id);
+          return `${m.emoji} ${m.name}`;
+        }).join('、');
+        return o.eaters.length > 1 ? `${names}（${o.eaters.length}人均分）` : names;
+      }
+      const ma = getMember('a'), mb = getMember('b');
+      if (o.assign === 'both') return `${ma.name}、${mb.name}（均分）`;
+      if (o.assign === 'b') return `${mb.emoji} ${mb.name}`;
+      return `${ma.emoji} ${ma.name}`;
+    }
+
+    function getOrderEaterCount(o) {
+      if (Array.isArray(o.eaters) && o.eaters.length) return o.eaters.length;
+      return o.assign === 'both' ? 2 : 1;
+    }
+
+    function openOrderReceipt(orderId) {
+      const o = findOrderById(orderId);
+      if (!o) { showToast('找不到這筆訂單紀錄'); return; }
+      curReceiptOrderId = o.id;
+      const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
+      const kSub = (prefs.kitchenSub || '專屬飲控小廚房 💕').trim() || '專屬飲控小廚房 💕';
+      const orderer = getMember(o.orderedBy || 'a');
+      const cnt = getOrderEaterCount(o);
+      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+
+      document.getElementById('orderReceiptBody').innerHTML = `
+        <div class="receipt-paper">
+          <div style="text-align:center;">
+            <div style="font-size:10px;font-weight:900;color:var(--ink-sub);letter-spacing:1.2px;">ORDER RECEIPT</div>
+            <div style="font-size:15px;font-weight:900;margin-top:2px;">${esc(kName)}</div>
+            <div style="font-size:11px;color:var(--ink-sub);font-weight:700;margin-top:1px;">${esc(kSub)}</div>
+          </div>
+          <hr class="receipt-dash"/>
+          <div style="font-size:11px;color:var(--ink-sub);font-weight:700;line-height:1.65;">
+            <div style="display:flex;justify-content:space-between;"><span>單號 #${esc(o.id)}</span><span>${esc(o.isoDate)} ${esc(o.time)}</span></div>
+            <div>下單：${esc(orderer.emoji)} ${esc(orderer.name)}</div>
+            <div>用餐：${formatOrderEaters(o)}</div>
+          </div>
+          <hr class="receipt-dash"/>
+          ${o.items.map(i => `
+            <div style="margin-bottom:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:12px;">
+                <span style="font-weight:800;">${esc(i.emoji || '🍽️')} ${esc(i.name)} ${i.rcLabel ? `(${esc(i.rcLabel)} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`}</span>
+                <b style="flex-shrink:0;">${i.kcal} kcal</b>
+              </div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;padding-left:20px;margin-top:1px;">P ${i.P}g · C ${i.C}g · F ${i.F}g</div>
+            </div>`).join('')}
+          <hr class="receipt-dash"/>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;">
+            <span>總計</span>
+            <span style="color:var(--accent);">${t.kcal} kcal</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink-sub);font-weight:800;margin-top:3px;">蛋白質 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g</div>
+          ${cnt > 1 ? `
+            <div style="margin-top:8px;background:var(--soft-bg);border-radius:10px;padding:7px 9px;font-size:11px;font-weight:800;text-align:center;">
+              共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${Math.round(t.kcal / cnt)} kcal</b>（P ${r1(t.P / cnt)}g · C ${r1(t.C / cnt)}g · F ${r1(t.F / cnt)}g）
+            </div>` : ''}
+        </div>
+        <div id="orderReceiptImgWrap" style="display:none;margin-top:10px;text-align:center;">
+          <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:6px;">📸 收據圖片已生成（iPhone 可直接長按圖片「加入照片」）</div>
+          <img id="orderReceiptImgPreview" alt="點餐收據圖片" style="width:100%;border-radius:14px;border:1.5px solid var(--border-soft);display:block;" />
+        </div>`;
+      openModal('orderReceiptModal');
+    }
+
+    function buildOrderReceiptText(o) {
+      const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
+      const orderer = getMember(o.orderedBy || 'a');
+      const cnt = getOrderEaterCount(o);
+      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+      const lines = [
+        `🧾 ${kName}｜點餐收據`,
+        `單號：#${o.id}｜${o.isoDate} ${o.time}`,
+        `下單：${orderer.emoji} ${orderer.name}`,
+        `用餐：${formatOrderEatersPlain(o)}`,
+        '--------------------'
+      ];
+      o.items.forEach(i => {
+        const qtyStr = i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`;
+        lines.push(`• ${i.name} ${qtyStr}：${i.kcal} kcal (P${i.P} C${i.C} F${i.F})`);
+      });
+      lines.push('--------------------');
+      lines.push(`總計：${t.kcal} kcal｜蛋白 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g`);
+      if (cnt > 1) {
+        lines.push(`人均（${cnt}人均分）：${Math.round(t.kcal / cnt)} kcal｜蛋白 ${r1(t.P / cnt)}g · 碳水 ${r1(t.C / cnt)}g · 脂肪 ${r1(t.F / cnt)}g`);
+      }
+      return lines.join('\n');
+    }
+
+    function copyOrderReceiptText() {
+      const o = findOrderById(curReceiptOrderId);
+      if (!o) return;
+      copyText(buildOrderReceiptText(o));
+      showToast('📋 已複製點餐收據文字');
+    }
+
+    function copyOrderReceiptForAI() {
+      const o = findOrderById(curReceiptOrderId);
+      if (!o) return;
+      const prompt = [
+        buildOrderReceiptText(o),
+        '--------------------',
+        '請幫我評估這一餐的熱量與蛋白質／碳水／脂肪比例是否均衡，如果有可以優化的地方也給我具體建議！'
+      ].join('\n');
+      copyText(prompt);
+      showToast('🤖 已複製此餐明細，直接貼給 Gemini 吧！');
+    }
+
+    function copyDailyAIReport() {
+      if (!state.members[recordMember]) recordMember = state.memberOrder[0] || 'a';
+      const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
+      const m = getMember(recordMember);
+      const tg = state.targets[recordMember] || { kcal: 1500, P: 100, C: 140, F: 45 };
+      const dayOrders = (state.orders || []).filter(o => o.isoDate === recordDate);
+      const memberOrders = [];
+      const sum = { kcal: 0, P: 0, C: 0, F: 0 };
+
+      dayOrders.forEach(o => {
+        const ratio = getOrderMemberRatio(o, recordMember);
+        if (ratio > 0 && o.totals) {
+          const mkcal = Math.round(o.totals.kcal * ratio);
+          const mP = r1(o.totals.P * ratio);
+          const mC = r1(o.totals.C * ratio);
+          const mF = r1(o.totals.F * ratio);
+          sum.kcal += mkcal;
+          sum.P = r1(sum.P + mP);
+          sum.C = r1(sum.C + mC);
+          sum.F = r1(sum.F + mF);
+          memberOrders.push({ o, ratio, mkcal, mP, mC, mF });
+        }
+      });
+
+      const fmtDiff = (target, val, unit) => {
+        const d = r1(target - val);
+        return d < 0 ? `超標 ${Math.abs(d)}${unit}` : `剩餘 ${d}${unit}`;
+      };
+
+      const lines = [
+        `📊 【${kName}｜每日飲控日報】`,
+        `成員：${m.emoji} ${m.name}｜日期：${recordDate}`,
+        '--------------------',
+        '【今日攝取進度】',
+        `🔥 熱量：${sum.kcal} / ${tg.kcal} kcal（${fmtDiff(tg.kcal, sum.kcal, ' kcal')}）`,
+        `💪 蛋白質：${sum.P} / ${tg.P} g（${fmtDiff(tg.P, sum.P, 'g')}）`,
+        `🍚 碳水：${sum.C} / ${tg.C} g（${fmtDiff(tg.C, sum.C, 'g')}）`,
+        `🥑 脂肪：${sum.F} / ${tg.F} g（${fmtDiff(tg.F, sum.F, 'g')}）`,
+        '--------------------',
+        '【今日餐點明細】'
+      ];
+
+      if (!memberOrders.length) {
+        lines.push('（今日尚未記錄任何餐點）');
+      } else {
+        memberOrders.slice().reverse().forEach((entry, idx) => {
+          const { o, ratio, mkcal, mP, mC, mF } = entry;
+          const shareNote = ratio < 0.999 ? `（多人均分，個人計入 ${Math.round(ratio * 100)}%）` : '';
+          lines.push(`${idx + 1}. ${o.time}${shareNote}｜個人計入 ${mkcal} kcal（P${mP} C${mC} F${mF}）`);
+          o.items.forEach(i => {
+            const qtyStr = i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`;
+            lines.push(`   - ${i.name} ${qtyStr}：${i.kcal} kcal`);
+          });
+        });
+      }
+
+      lines.push('--------------------');
+      lines.push('請幫我分析今天的飲食攝取狀況（熱量、蛋白質、碳水、脂肪是否均衡），並根據剩下的營養額度，給我下一餐的具體搭配建議！');
+
+      copyText(lines.join('\n'));
+      showToast(`🤖 已複製 ${m.name} 的 ${recordDate} 飲控日報，直接貼給 Gemini 吧！`);
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const chars = Array.from(String(text || ''));
+      const lines = [];
+      let cur = '';
+      for (let i = 0; i < chars.length; i++) {
+        const test = cur + chars[i];
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = chars[i];
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [''];
+    }
+
+    function renderOrderReceiptCanvas(o) {
+      const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
+      const kSub = (prefs.kitchenSub || '專屬飲控小廚房 💕').trim() || '專屬飲控小廚房 💕';
+      const orderer = getMember(o.orderedBy || 'a');
+      const eatersStr = formatOrderEatersPlain(o);
+      const cnt = getOrderEaterCount(o);
+      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+      const curTheme = getCurrentTheme();
+      const pri = normalizeHex(curTheme.primary, '#FFD6E0');
+      const acc = normalizeHex(curTheme.accent, '#6BB6E3');
+
+      const W = 760;
+      const padX = 52;
+      const cardX = 28;
+      const cardW = W - cardX * 2;
+      const innerW = cardW - padX * 2;
+      const fontStack = 'system-ui, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
+
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+
+      mctx.font = `700 24px ${fontStack}`;
+      const eaterLines = wrapCanvasLines(mctx, `用餐：${eatersStr}`, innerW);
+
+      mctx.font = `800 26px ${fontStack}`;
+      const itemLayouts = o.items.map(i => {
+        const qtyStr = i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`;
+        const title = `${i.emoji || '🍽️'} ${i.name} ${qtyStr}`;
+        const lines = wrapCanvasLines(mctx, title, innerW - 150);
+        return {
+          lines,
+          kcalText: `${i.kcal} kcal`,
+          macroText: `P ${i.P}g · C ${i.C}g · F ${i.F}g`
+        };
+      });
+
+      let H = 56;
+      H += 34 + 44 + 34;
+      H += 28;
+      H += 34 + 34 + (eaterLines.length * 34);
+      H += 30;
+      itemLayouts.forEach(it => {
+        H += (it.lines.length * 34) + 28 + 16;
+      });
+      H += 26;
+      H += 46 + 34;
+      if (cnt > 1) H += 74;
+      H += 64;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Outer background
+      ctx.fillStyle = mixHex(pri, '#FFFDFB', 0.22);
+      ctx.fillRect(0, 0, W, H);
+
+      // Classic cream thermal receipt paper with zigzag edges
+      const paperTop = 28;
+      const paperBottom = H - 28;
+      const toothW = 22;
+      const toothH = 10;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(74, 59, 60, 0.12)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#FFFDF9';
+      ctx.beginPath();
+      ctx.moveTo(cardX, paperTop + toothH);
+      for (let x = cardX; x < cardX + cardW; x += toothW) {
+        const nx = Math.min(x + toothW, cardX + cardW);
+        ctx.lineTo((x + nx) / 2, paperTop);
+        ctx.lineTo(nx, paperTop + toothH);
+      }
+      ctx.lineTo(cardX + cardW, paperBottom - toothH);
+      for (let x = cardX + cardW; x > cardX; x -= toothW) {
+        const nx = Math.max(x - toothW, cardX);
+        ctx.lineTo((x + nx) / 2, paperBottom);
+        ctx.lineTo(nx, paperBottom - toothH);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Top theme pastel strip
+      ctx.fillStyle = pri;
+      ctx.fillRect(cardX, paperTop + toothH, cardW, 10);
+
+      // Border stroke
+      ctx.strokeStyle = '#4A3B3C';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const drawDash = (y) => {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(74, 59, 60, 0.28)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(cardX + padX, y);
+        ctx.lineTo(cardX + cardW - padX, y);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      let y = paperTop + toothH + 46;
+      ctx.textBaseline = 'alphabetic';
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8A7A7C';
+      ctx.font = `900 20px ${fontStack}`;
+      ctx.fillText('ORDER RECEIPT', W / 2, y);
+      y += 42;
+
+      ctx.fillStyle = '#4A3B3C';
+      ctx.font = `900 36px ${fontStack}`;
+      ctx.fillText(kName, W / 2, y);
+      y += 32;
+
+      ctx.fillStyle = '#8A7A7C';
+      ctx.font = `700 22px ${fontStack}`;
+      ctx.fillText(kSub, W / 2, y);
+      y += 24;
+
+      drawDash(y);
+      y += 34;
+
+      // Meta
+      ctx.fillStyle = '#6D5E60';
+      ctx.font = `700 24px ${fontStack}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`單號 #${o.id}`, cardX + padX, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${o.isoDate} ${o.time}`, cardX + cardW - padX, y);
+      y += 34;
+
+      ctx.textAlign = 'left';
+      ctx.fillText(`下單：${orderer.emoji} ${orderer.name}`, cardX + padX, y);
+      y += 34;
+
+      eaterLines.forEach(line => {
+        ctx.fillText(line, cardX + padX, y);
+        y += 34;
+      });
+
+      y -= 4;
+      drawDash(y);
+      y += 36;
+
+      // Items
+      itemLayouts.forEach(it => {
+        ctx.fillStyle = '#4A3B3C';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(it.kcalText, cardX + cardW - padX, y);
+        ctx.textAlign = 'left';
+        it.lines.forEach((line, li) => {
+          ctx.fillText(line, cardX + padX, y + li * 34);
+        });
+        y += (it.lines.length * 34) - 4;
+        ctx.fillStyle = '#8A7A7C';
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText(it.macroText, cardX + padX + 34, y + 6);
+        y += 42;
+      });
+
+      y -= 10;
+      drawDash(y);
+      y += 42;
+
+      // Totals
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#4A3B3C';
+      ctx.font = `900 32px ${fontStack}`;
+      ctx.fillText('總計', cardX + padX, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = acc;
+      ctx.fillText(`${t.kcal} kcal`, cardX + cardW - padX, y);
+      y += 36;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6D5E60';
+      ctx.font = `800 23px ${fontStack}`;
+      ctx.fillText(`蛋白質 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g`, cardX + padX, y);
+      y += 22;
+
+      if (cnt > 1) {
+        y += 10;
+        const boxH = 54;
+        ctx.fillStyle = mixHex(pri, '#FFFFFF', 0.25);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cardX + padX, y, innerW, boxH, 14);
+        else ctx.rect(cardX + padX, y, innerW, boxH);
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#4A3B3C';
+        ctx.font = `800 22px ${fontStack}`;
+        ctx.fillText(`共 ${cnt} 人均分 · 每人約 ${Math.round(t.kcal / cnt)} kcal（P${r1(t.P / cnt)} C${r1(t.C / cnt)} F${r1(t.F / cnt)}）`, W / 2, y + 35);
+        y += boxH + 14;
+      }
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#A39496';
+      ctx.font = `700 19px ${fontStack}`;
+      ctx.fillText(`${kName} · 飲控收據`, W / 2, paperBottom - toothH - 18);
+
+      return canvas;
+    }
+
+    function saveOrderReceiptImage() {
+      const o = findOrderById(curReceiptOrderId);
+      if (!o) return;
+      try {
+        const canvas = renderOrderReceiptCanvas(o);
+        const dataUrl = canvas.toDataURL('image/png');
+        const wrap = document.getElementById('orderReceiptImgWrap');
+        const imgEl = document.getElementById('orderReceiptImgPreview');
+        if (imgEl && wrap) {
+          imgEl.src = dataUrl;
+          wrap.style.display = 'block';
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        const filename = `棉棉小廚房收據_${o.isoDate}_${o.id}.png`;
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('📸 圖片已生成，可長按上方圖片儲存');
+            return;
+          }
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: `${prefs.kitchenName || '棉棉小廚房'} 點餐收據`
+              });
+              showToast('🖼️ 已開啟系統分享／儲存選單');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          try {
+            const a = document.createElement('a');
+            a.download = filename;
+            a.href = dataUrl;
+            a.click();
+            showToast('🖼️ 已下載收據圖片（iPhone 也可長按上方圖片儲存）');
+          } catch (e) {
+            showToast('📸 圖片已生成，請長按上方圖片「加入照片」');
+          }
+        }, 'image/png');
+      } catch (e) {
+        showToast('生成圖片失敗，請改用「複製文字」');
+      }
     }
 
     // =========================================================================
@@ -3539,7 +4037,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.4 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.5 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
         </div>
       `;
     }
