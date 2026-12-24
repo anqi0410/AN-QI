@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.7｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.8｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1018,14 +1018,40 @@
           <span style="font-size:11px;font-weight:800;color:var(--ink-sub);">營養素試算</span>
           <span id="pmKcal" style="font-size:16px;font-weight:900;color:var(--accent);">0 kcal</span>
         </div>
-        <div class="grid-3" style="text-align:center;font-size:11px;">
+        <div class="grid-3" style="text-align:center;font-size:11px;margin-bottom:6px;">
           <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">蛋白質</div><b id="pmP">0g</b></div>
           <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">碳水</div><b id="pmC">0g</b></div>
           <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">脂肪</div><b id="pmF">0g</b></div>
         </div>
+        <div class="grid-2" style="text-align:center;font-size:11px;">
+          <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">🥦 膳食纖維</div><b id="pmFib">0g</b></div>
+          <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">🧂 鈉</div><b id="pmNa">0mg</b></div>
+        </div>
       </div>
 
       <button class="pill-btn" style="width:100%;padding:12px;font-size:14px;" onclick="confirmAddPortion()">加入備餐籃 🛒</button>
+    </div>
+  </div>
+
+  <!-- ========== 彈窗 1-2：健康餐盤靈感機（先預覽再加入） ========== -->
+  <div class="modal-mask" id="healthyPlateModal" onclick="maskClose(event,'healthyPlateModal')">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:15px;font-weight:900;">🥗 健康餐盤靈感機</div>
+          <div style="font-size:11px;color:var(--ink-sub);font-weight:700;">均衡碳水＋蛋白＋纖維 · 已排除加工品與辛香料</div>
+        </div>
+        <button class="close-btn" onclick="closeModal('healthyPlateModal')">✕</button>
+      </div>
+      <div class="grid-2">
+        <button class="pill-btn" id="hpSrcStocked" style="padding:7px 6px;font-size:11px;" onclick="setHealthyPlateSource('stocked')">🏠 只抽已上架常備</button>
+        <button class="btn-white" id="hpSrcAll" style="padding:7px 6px;font-size:11px;" onclick="setHealthyPlateSource('all')">📚 從全部健康百科抽</button>
+      </div>
+      <div class="modal-scroll" id="healthyPlateBody"></div>
+      <div class="grid-2">
+        <button class="btn-white" style="padding:10px;font-size:12px;" onclick="rollHealthyPlateAll()">🎲 整盤重抽</button>
+        <button class="pill-btn" style="padding:10px;font-size:12px;" onclick="confirmAddHealthyPlate()">🛒 加入備餐籃</button>
+      </div>
     </div>
   </div>
 
@@ -1174,11 +1200,15 @@
         </div>
         <div style="background:var(--soft-bg);border-radius:14px;padding:10px;">
           <div style="font-size:11px;font-weight:900;margin-bottom:6px;">基準營養（每 100g / 100ml / 1份）</div>
-          <div class="grid-4">
-            <div><label style="font-size:10px;color:var(--ink-sub);">熱量</label><input id="cfKcal" type="number" step="0.1" class="input-ctrl" value="100" /></div>
+          <div class="grid-3" style="margin-bottom:6px;">
+            <div><label style="font-size:10px;color:var(--ink-sub);">熱量(kcal)</label><input id="cfKcal" type="number" step="0.1" class="input-ctrl" value="100" /></div>
             <div><label style="font-size:10px;color:var(--ink-sub);">蛋白(g)</label><input id="cfP" type="number" step="0.1" class="input-ctrl" value="0" /></div>
             <div><label style="font-size:10px;color:var(--ink-sub);">碳水(g)</label><input id="cfC" type="number" step="0.1" class="input-ctrl" value="0" /></div>
+          </div>
+          <div class="grid-3">
             <div><label style="font-size:10px;color:var(--ink-sub);">脂肪(g)</label><input id="cfF" type="number" step="0.1" class="input-ctrl" value="0" /></div>
+            <div><label style="font-size:10px;color:var(--ink-sub);">纖維(g·選填)</label><input id="cfFib" type="number" step="0.1" class="input-ctrl" value="0" /></div>
+            <div><label style="font-size:10px;color:var(--ink-sub);">鈉(mg·選填)</label><input id="cfNa" type="number" step="1" class="input-ctrl" value="0" /></div>
           </div>
         </div>
       </div>
@@ -1605,24 +1635,72 @@
       ['f_collagen', '膠原蛋白粉（1匙 5g）', 'supplement', '電解質與日常營養', '✨', 'serving', 20, 5.0, 0, 0, false, 1, true, '膠原蛋白,美容,補劑,補計', [['1匙',1],['2匙',2]]]
     ];
 
-    const ENCYCLOPEDIA = RAW_FOODS.map(r => ({
-      id: r[0], name: r[1], cat: r[2], sub: r[3], emoji: r[4], unit: r[5],
-      kcal: r[6], P: r[7], C: r[8], F: r[9],
-      hasRC: r[10], yieldFactor: r[11], baseIsCooked: r[12],
-      aliases: r[13] ? r[13].split(',') : [], quick: r[14] || []
-    }));
+    // 每 100g / 100ml / 1份 參考 [膳食纖維(g), 鈉(mg)]
+    const FOOD_EXTRAS = {
+      'f_rice':[0.4,1], 'f_brown_rice':[1.8,5], 'f_purple_rice':[2.2,4], 'f_multigrain':[2.5,5], 'f_quinoa':[2.8,7], 'f_oats':[10.6,2],
+      'f_luroufan':[0.6,480], 'f_turkey_rice':[0.5,420], 'f_pasta':[3.2,6], 'f_macaroni':[3.2,6], 'f_udon':[0.9,220], 'f_guanmiao':[2.5,680],
+      'f_yangchun':[2.4,520], 'f_pot_noodle':[2.2,650], 'f_vermicelli':[1.2,10], 'f_bantiao':[0.8,120], 'f_rice_noodle':[1.5,15], 'f_nissin_full':[2.8,1950],
+      'f_nissin_only':[2.4,620], 'f_shin_full':[3.0,1580], 'f_shin_only':[2.5,580], 'f_shin_black':[3.2,1520], 'f_weili_full':[2.8,1850], 'f_weili_only':[2.2,600],
+      'f_uni_pork':[2.4,1820], 'f_laike_shrimp':[2.5,1980], 'f_laike_pork':[2.6,1950], 'f_science':[2.5,1750], 'f_dry_noodle':[2.8,1150], 'f_cold_noodle':[1.8,420],
+      'f_potsticker':[0.6,135], 'f_dumpling':[0.7,115], 'f_wonton':[0.3,125], 'f_sweet_potato':[2.5,36], 'f_potato':[2.2,6], 'f_pumpkin':[1.5,1],
+      'f_taro':[4.1,11], 'f_lotus_root':[4.9,40], 'f_yam':[2.0,9], 'f_corn':[2.7,15], 'f_blood_cake':[0.8,260], 'f_tempura':[0.5,540],
+      'f_mantou_w':[1.8,160], 'f_mantou_b':[1.9,175], 'f_mantou_m':[4.2,190], 'f_toast_w':[6.0,420], 'f_toast_white':[2.4,450], 'f_bagel':[2.3,430],
+      'f_danbing_skin':[1.8,460], 'f_scallion_c':[2.2,520], 'f_scallion_p':[2.0,490], 'f_radish_cake':[1.2,380], 'f_danbing_o':[1.2,380], 'f_danbing_t':[1.1,430],
+      'f_cheungfun':[0.6,220], 'f_bolobun':[1.8,340], 'f_charsiu_bun':[1.5,390], 'f_siumai':[0.3,145], 'f_hargow':[0.3,130], 'f_ricecake':[0.8,35],
+      'f_ch_breast':[0,65], 'f_ch_sv':[0,380], 'f_ch_thigh_no':[0,82], 'f_ch_thigh_sk':[0,78], 'f_ch_wing':[0,85], 'f_ch_tender':[0,60],
+      'f_pk_loin':[0,52], 'f_pk_shoulder':[0,62], 'f_pk_belly':[0,55], 'f_pk_ground':[0,60], 'f_pk_jowl':[0,58], 'f_bf_shank':[0,65],
+      'f_bf_blade':[0,58], 'f_bf_fillet':[0,54], 'f_bf_rib':[0,60], 'f_lamb':[0,72], 'f_shrimp':[0,145], 'f_shrimp_shell':[0,140],
+      'f_scallop':[0,160], 'f_squid':[0,120], 'f_clam':[0,185], 'f_tilapia':[0,52], 'f_milkfish':[0,68], 'f_salmon':[0,55],
+      'f_mackerel':[0,90], 'f_cod':[0,68], 'f_seabass':[0,65], 'f_tuna_w':[0,320], 'f_tuna_o':[0,360], 'f_egg':[0,140],
+      'f_egg_white':[0,166], 'f_tea_egg':[0,260], 'f_braised_egg':[0,320], 'f_century_egg':[0,350], 'f_salted_egg':[0,950], 'f_firm_tofu':[0.9,12],
+      'f_soft_tofu':[0.4,8], 'f_frozen_tofu':[1.1,14], 'f_tofu_dry':[1.8,480], 'f_tofu_skin':[1.5,18], 'f_fried_skin':[1.5,25], 'f_oil_tofu':[1.0,180],
+      'f_edamame':[5.2,6], 'f_pork_ball':[0.2,165], 'f_squid_ball':[0.2,155], 'f_milkfish_ball':[0.2,150], 'f_fish_ball':[0.2,140], 'f_ham':[0,1150],
+      'f_bacon':[0,1350], 'f_spam':[0,1320], 'f_sausage':[0,480], 'f_greek_yogurt':[0,36], 'f_low_yogurt':[0,55], 'f_cheese_slice':[0,240],
+      'f_mozzarella':[0,620], 'f_broccoli':[3.3,33], 'f_cauliflower':[2.0,30], 'f_cabbage':[2.5,18], 'f_napa':[1.2,16], 'f_bokchoy':[1.4,65],
+      'f_w_spinach':[2.9,65], 'f_sp_leaf':[3.3,30], 'f_a_veg':[1.7,25], 'f_lettuce':[1.3,15], 'f_spinach':[2.2,79], 'f_water_lily':[1.5,15],
+      'f_chayote':[2.3,12], 'f_kailan':[2.5,22], 'f_choysum':[1.8,28], 'f_green_bean':[3.4,6], 'f_snowpea':[2.6,4], 'f_okra':[3.7,7],
+      'f_loofah':[1.1,3], 'f_bitter_g':[2.8,5], 'f_cucumber':[0.9,2], 'f_big_cuc':[0.8,3], 'f_zucchini':[1.0,8], 'f_eggplant':[3.0,2],
+      'f_green_pep':[1.7,3], 'f_bell_pep':[2.1,4], 'f_tomato':[1.2,5], 'f_cherry_t':[1.8,6], 'f_carrot':[2.8,69], 'f_daikon':[1.6,21],
+      'f_celery':[1.6,80], 'f_scallion':[2.6,16], 'f_garlic':[2.1,17], 'f_onion':[1.7,4], 'f_baby_corn':[2.6,12], 'f_bamboo_s':[2.3,4],
+      'f_sprouts':[1.8,6], 'f_salt_veg':[2.0,460], 'f_king_o':[3.1,8], 'f_enoki':[2.7,3], 'f_shimeji':[2.8,5], 'f_shiitake':[3.8,9],
+      'f_oyster_m':[2.3,18], 'f_wood_ear':[7.4,25], 'f_kelp':[2.8,220], 'f_seaweed':[5.0,480], 'f_olive_oil':[0,0], 'f_avo_oil':[0,0],
+      'f_sun_oil':[0,0], 'f_sesame_oil':[0,0], 'f_lard':[0,0], 'f_butter':[0,580], 'f_soy_sauce':[0.8,5500], 'f_soy_paste':[0.5,4200],
+      'f_oyster_s':[0.2,4400], 'f_shacha':[1.5,1450], 'f_sweet_chili':[0.8,2400], 'f_chili_s':[1.8,3200], 'f_black_vin':[0,1500], 'f_white_vin':[0,5],
+      'f_rice_wine':[0,5], 'f_mirin':[0,15], 'f_miso':[5.4,3700], 'f_ketchup':[0.3,950], 'f_mayo':[0,580], 'f_goma':[2.0,1250],
+      'f_wafu':[0.2,2100], 'f_thai_chili':[0.5,1650], 'f_gochujang':[2.5,2400], 'f_pb':[6.0,420], 'f_pork_floss':[0.5,1450], 'f_fried_sh':[2.5,45],
+      'f_spices':[0,800], 'f_sugar':[0,1], 'f_honey':[0.2,4], 'f_spray_oil':[0,0], 'f_monk_sugar':[0,0], 'f_dashi_pwd':[0,15000],
+      'f_dark_soy':[0.6,5200], 'f_fish_sauce':[0,7800], 'f_tomato_paste':[4.1,60], 'f_soymilk_0':[2.0,35], 'f_soymilk_l':[0.8,30], 'f_black_soy':[1.2,32],
+      'f_rice_milk':[0.5,25], 'f_milk_full':[0,44], 'f_milk_low':[0,44], 'f_oat_milk':[0.8,45], 'f_yogurt_d':[0.5,45], 'f_green_tea':[0,3],
+      'f_black_tea':[0,5], 'f_milk_tea_0':[0,95], 'f_americano':[0,5], 'f_latte_0':[0,30], 'f_papaya_m':[0.2,42], 'f_jcc_latte':[0,48],
+      'f_grass_jelly':[1.5,15], 'f_aiyu':[1.2,5], 'f_agar':[2.5,10], 'f_pudding':[0,75], 'f_dark_choco':[10.9,20], 'f_nuts':[7.5,120],
+      'f_seaweed_s':[6.5,1150], 'f_rice_cracker':[2.0,280], 'f_egg_tart':[0.5,135], 'f_boba':[0.5,15], 'f_taroball':[1.5,20], 'f_whey':[0.5,90],
+      'f_whey_iso':[0.2,70], 'f_whey_hydro':[0.2,75], 'f_clear_whey':[0,50], 'f_plant_protein':[2.5,180], 'f_casein':[0.5,95], 'f_rtd_protein':[1.0,180],
+      'f_protein_bar':[5.0,220], 'f_creatine':[0,0], 'f_bcaa':[0,25], 'f_eaa':[0,30], 'f_preworkout':[0,120], 'f_glutamine':[0,0],
+      'f_beta_alanine':[0,0], 'f_elec_zero':[0,350], 'f_elec_sugar':[0,320], 'f_fish_oil':[0,0], 'f_multivit':[0,5], 'f_vit_d3':[0,0],
+      'f_magnesium':[0,0], 'f_vit_b':[0,0], 'f_collagen':[0,15]
+    };
+
+    const ENCYCLOPEDIA = RAW_FOODS.map(r => {
+      const ex = FOOD_EXTRAS[r[0]] || [0, 0];
+      return {
+        id: r[0], name: r[1], cat: r[2], sub: r[3], emoji: r[4], unit: r[5],
+        kcal: r[6], P: r[7], C: r[8], F: r[9], Fib: ex[0], Na: ex[1],
+        hasRC: r[10], yieldFactor: r[11], baseIsCooked: r[12],
+        aliases: r[13] ? r[13].split(',') : [], quick: r[14] || []
+      };
+    });
 
     const BT_BASES = [
-      { id: 'pure', name: '純茶無糖', emoji: '🍵', kcal: 0, P: 0, C: 0, F: 0 },
-      { id: 'fresh_milk', name: '鮮奶茶/拿鐵', emoji: '🧋', kcal: 145, P: 7.5, C: 11, F: 8 },
-      { id: 'creamer', name: '奶精奶茶', emoji: '🧋', kcal: 215, P: 1, C: 22, F: 13.5 },
-      { id: 'yakult', name: '多多綠無糖', emoji: '🥤', kcal: 145, P: 2.5, C: 32, F: 0.5 },
-      { id: 'lemon', name: '檸檬青無糖', emoji: '🍋', kcal: 20, P: 0, C: 5, F: 0 },
-      { id: 'passion', name: '百香果綠基底', emoji: '🍹', kcal: 115, P: 0.5, C: 28, F: 0 },
-      { id: 'grapefruit', name: '葡萄柚綠基底', emoji: '🍹', kcal: 125, P: 0.7, C: 30, F: 0 },
-      { id: 'taro_milk', name: '芋頭鮮奶無糖', emoji: '🟣', kcal: 310, P: 9, C: 48, F: 9 },
-      { id: 'soy_black', name: '豆漿紅茶無糖', emoji: '🥛', kcal: 90, P: 8.5, C: 6, F: 3.5 },
-      { id: 'matcha_milk', name: '抹茶鮮奶無糖', emoji: '🍵', kcal: 160, P: 8, C: 14, F: 8 }
+      { id: 'pure', name: '純茶無糖', emoji: '🍵', kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 15 },
+      { id: 'fresh_milk', name: '鮮奶茶/拿鐵', emoji: '🧋', kcal: 145, P: 7.5, C: 11, F: 8, Fib: 0, Na: 95 },
+      { id: 'creamer', name: '奶精奶茶', emoji: '🧋', kcal: 215, P: 1, C: 22, F: 13.5, Fib: 0, Na: 85 },
+      { id: 'yakult', name: '多多綠無糖', emoji: '🥤', kcal: 145, P: 2.5, C: 32, F: 0.5, Fib: 0, Na: 45 },
+      { id: 'lemon', name: '檸檬青無糖', emoji: '🍋', kcal: 20, P: 0, C: 5, F: 0, Fib: 0.5, Na: 15 },
+      { id: 'passion', name: '百香果綠基底', emoji: '🍹', kcal: 115, P: 0.5, C: 28, F: 0, Fib: 1.5, Na: 20 },
+      { id: 'grapefruit', name: '葡萄柚綠基底', emoji: '🍹', kcal: 125, P: 0.7, C: 30, F: 0, Fib: 1.2, Na: 20 },
+      { id: 'taro_milk', name: '芋頭鮮奶無糖', emoji: '🟣', kcal: 310, P: 9, C: 48, F: 9, Fib: 3.5, Na: 110 },
+      { id: 'soy_black', name: '豆漿紅茶無糖', emoji: '🥛', kcal: 90, P: 8.5, C: 6, F: 3.5, Fib: 2.0, Na: 75 },
+      { id: 'matcha_milk', name: '抹茶鮮奶無糖', emoji: '🍵', kcal: 160, P: 8, C: 14, F: 8, Fib: 0.8, Na: 100 }
     ];
     const BT_SUGARS = [
       { id: 's0', name: '無糖', kcal: 0, C: 0 },
@@ -1633,17 +1711,17 @@
       { id: 's10', name: '全糖', kcal: 200, C: 50 }
     ];
     const BT_TOPPINGS = [
-      { id: 'aiyu', name: '愛玉', kcal: 30, P: 0, C: 7.5, F: 0 },
-      { id: 'grass', name: '仙草凍/茶凍', kcal: 40, P: 0.2, C: 9.5, F: 0 },
-      { id: 'agar', name: '寒天晶球', kcal: 50, P: 0, C: 12, F: 0 },
-      { id: 'coco', name: '椰果', kcal: 80, P: 0, C: 20, F: 0 },
-      { id: 'oat', name: '燕麥', kcal: 100, P: 3, C: 18, F: 1.8 },
-      { id: 'pudding', name: '統一布丁1顆', kcal: 110, P: 3.5, C: 16, F: 3.5 },
-      { id: 'fenguo', name: '粉粿', kcal: 130, P: 0.2, C: 32, F: 0 },
-      { id: 'taroball', name: '芋圓/地瓜圓', kcal: 145, P: 1.5, C: 34, F: 0.3 },
-      { id: 'pearl', name: '小珍珠', kcal: 150, P: 0.2, C: 37, F: 0.1 },
-      { id: 'boba', name: '黑糖波霸', kcal: 175, P: 0.2, C: 43, F: 0.1 },
-      { id: 'cheese', name: '芝士奶蓋', kcal: 190, P: 3, C: 6, F: 16 }
+      { id: 'aiyu', name: '愛玉', kcal: 30, P: 0, C: 7.5, F: 0, Fib: 1.2, Na: 5 },
+      { id: 'grass', name: '仙草凍/茶凍', kcal: 40, P: 0.2, C: 9.5, F: 0, Fib: 1.5, Na: 15 },
+      { id: 'agar', name: '寒天晶球', kcal: 50, P: 0, C: 12, F: 0, Fib: 2.5, Na: 10 },
+      { id: 'coco', name: '椰果', kcal: 80, P: 0, C: 20, F: 0, Fib: 1.2, Na: 15 },
+      { id: 'oat', name: '燕麥', kcal: 100, P: 3, C: 18, F: 1.8, Fib: 2.8, Na: 5 },
+      { id: 'pudding', name: '統一布丁1顆', kcal: 110, P: 3.5, C: 16, F: 3.5, Fib: 0, Na: 75 },
+      { id: 'fenguo', name: '粉粿', kcal: 130, P: 0.2, C: 32, F: 0, Fib: 0.3, Na: 15 },
+      { id: 'taroball', name: '芋圓/地瓜圓', kcal: 145, P: 1.5, C: 34, F: 0.3, Fib: 1.5, Na: 20 },
+      { id: 'pearl', name: '小珍珠', kcal: 150, P: 0.2, C: 37, F: 0.1, Fib: 0.4, Na: 15 },
+      { id: 'boba', name: '黑糖波霸', kcal: 175, P: 0.2, C: 43, F: 0.1, Fib: 0.5, Na: 15 },
+      { id: 'cheese', name: '芝士奶蓋', kcal: 190, P: 3, C: 6, F: 16, Fib: 0, Na: 260 }
     ];
 
     // =========================================================================
@@ -1694,7 +1772,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.7',
+        version: '3.6.8',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1704,8 +1782,8 @@
           b: { name: '吃貨', emoji: '🐻' }
         },
         targets: {
-          a: { kcal: 1500, P: 100, C: 140, F: 45 },
-          b: { kcal: 2000, P: 120, C: 220, F: 65 }
+          a: { kcal: 1500, P: 100, C: 140, F: 45, Fib: 25, Na: 2300 },
+          b: { kcal: 2000, P: 120, C: 220, F: 65, Fib: 25, Na: 2300 }
         },
         barkUrl: '',
         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
@@ -1749,7 +1827,9 @@
         kcal: Math.round(Number(rawTot.kcal) || 0),
         P: r1(rawTot.P ?? rawTot.protein ?? 0),
         C: r1(rawTot.C ?? rawTot.carbs ?? 0),
-        F: r1(rawTot.F ?? rawTot.fat ?? 0)
+        F: r1(rawTot.F ?? rawTot.fat ?? 0),
+        Fib: r1(rawTot.Fib ?? rawTot.fiber ?? 0),
+        Na: Math.round(Number(rawTot.Na ?? rawTot.sodium ?? 0))
       };
 
       const items = toArray(o.items).map(it => {
@@ -1766,7 +1846,9 @@
           kcal: Math.round(Number(it.kcal ?? nut.kcal ?? 0)),
           P: r1(it.P ?? nut.P ?? nut.protein ?? 0),
           C: r1(it.C ?? nut.C ?? nut.carbs ?? 0),
-          F: r1(it.F ?? nut.F ?? nut.fat ?? 0)
+          F: r1(it.F ?? nut.F ?? nut.fat ?? 0),
+          Fib: r1(it.Fib ?? nut.Fib ?? nut.fiber ?? 0),
+          Na: Math.round(Number(it.Na ?? nut.Na ?? nut.sodium ?? 0))
         };
       });
 
@@ -1809,7 +1891,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.7';
+      s.version = '3.6.8';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -1841,7 +1923,9 @@
           kcal: Number(src.kcal ?? (id === 'b' ? 2000 : 1500)),
           P: Number(src.P ?? src.protein ?? (id === 'b' ? 120 : 100)),
           C: Number(src.C ?? src.carbs ?? (id === 'b' ? 220 : 140)),
-          F: Number(src.F ?? src.fat ?? (id === 'b' ? 65 : 45))
+          F: Number(src.F ?? src.fat ?? (id === 'b' ? 65 : 45)),
+          Fib: Number(src.Fib ?? src.fiber ?? 25),
+          Na: Number(src.Na ?? src.sodium ?? 2300)
         };
       });
       s.targets = targets;
@@ -2110,6 +2194,8 @@
         P: r1((food.P || 0) * factor),
         C: r1((food.C || 0) * factor),
         F: r1((food.F || 0) * factor),
+        Fib: r1((food.Fib || 0) * factor),
+        Na: Math.round((food.Na || 0) * factor),
         note
       };
     }
@@ -2167,7 +2253,7 @@
       const sEl = document.getElementById('shopSubEl');
       if (tEl) tEl.textContent = name;
       if (sEl) sEl.textContent = sub;
-      document.title = `${name} v3.6.7｜${sub}`;
+      document.title = `${name} v3.6.8｜${sub}`;
     }
 
     function setColorMode(mode) {
@@ -2550,7 +2636,7 @@
               <span class="tag-pill">${stocked ? '常備' : esc(catName)}</span>
               ${f.hasRC ? '<span class="tag-pill rc">生/熟可切</span>' : ''}
               ${f.needsNutrition ? '<span class="tag-pill warn">待補營養</span>' : ''}
-              <span>蛋白 ${f.P}g</span>
+              ${f.cat === 'veg' ? `<span>纖維 ${f.Fib || 0}g</span>` : (f.cat === 'seasoning' ? `<span>鈉 ${f.Na || 0}mg</span>` : `<span>蛋白 ${f.P}g</span>`)}
             </div>
             <div class="food-kcal">${Math.round(f.kcal)} kcal ${baseStr}</div>
           </div>
@@ -2831,7 +2917,7 @@
             cat: catObj.id,
             sub: '採買新增',
             unit: 'g',
-            kcal: 0, P: 0, C: 0, F: 0,
+            kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0,
             hasRC: false, yieldFactor: 1, baseIsCooked: false,
             needsNutrition: true,
             aliases: [], quick: []
@@ -2897,25 +2983,210 @@
             <div style="font-size:10px;color:var(--ink-sub);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cart.length ? `已選 ${cart.length} 項 · P:${totals.P} C:${totals.C} F:${totals.F}` : '點選食材或手搖開始備餐'}</div>
           </div>
         </div>
-        <button class="dice-btn" onclick="rollRandomMeal()" title="隨機靈感餐點">🎲</button>
+        <button class="dice-btn" onclick="openHealthyPlateModal()" title="健康餐盤靈感機">🎲</button>
         <button class="pill-btn" style="padding:8px 13px;font-size:12px;" onclick="openCartModal()">確認下單</button>
       `;
     }
 
-    function rollRandomMeal() {
-      const pool = allFoods().filter(f => f.cat === 'protein');
-      const carbPool = allFoods().filter(f => f.cat === 'carb');
-      const vegPool = allFoods().filter(f => f.cat === 'veg');
-      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-      const p = pick(pool), c = pick(carbPool), v = pick(vegPool);
-      [c, p, v].forEach(f => {
-        if (!f) return;
-        const amt = f.unit === 'serving' ? 1 : 100;
-        const n = calcFoodNut(f, amt, f.hasRC ? (f.baseIsCooked ? 'cooked' : 'raw') : 'raw');
-        cart.push({ id: 'ci_' + Date.now() + Math.random(), foodId: f.id, name: f.name, emoji: f.emoji, amt, unit: f.unit, rcLabel: f.hasRC ? '預設' : '', kcal: n.kcal, P: n.P, C: n.C, F: n.F });
+    // =========================================================================
+    // 12-2. 健康餐盤靈感機（排除加工品／高油點心／辛香料，支援先預覽與單道重抽）
+    // =========================================================================
+    const HEALTHY_EXCLUDE_IDS = new Set([
+      'f_luroufan', 'f_turkey_rice', 'f_pot_noodle', 'f_nissin_full', 'f_nissin_only',
+      'f_shin_full', 'f_shin_only', 'f_shin_black', 'f_weili_full', 'f_weili_only',
+      'f_uni_pork', 'f_laike_shrimp', 'f_laike_pork', 'f_science', 'f_dry_noodle',
+      'f_cold_noodle', 'f_potsticker', 'f_dumpling', 'f_wonton', 'f_blood_cake',
+      'f_tempura', 'f_mantou_b', 'f_toast_white', 'f_danbing_skin', 'f_scallion_c',
+      'f_scallion_p', 'f_radish_cake', 'f_danbing_o', 'f_danbing_t', 'f_cheungfun',
+      'f_bolobun', 'f_charsiu_bun', 'f_siumai', 'f_hargow', 'f_ricecake',
+      'f_ch_thigh_sk', 'f_ch_wing', 'f_pk_belly', 'f_pk_jowl', 'f_bf_rib', 'f_lamb',
+      'f_tuna_o', 'f_century_egg', 'f_salted_egg', 'f_fried_skin', 'f_oil_tofu',
+      'f_pork_ball', 'f_squid_ball', 'f_milkfish_ball', 'f_fish_ball',
+      'f_ham', 'f_bacon', 'f_spam', 'f_sausage', 'f_cheese_slice', 'f_mozzarella',
+      'f_scallion', 'f_garlic', 'f_onion', 'f_salt_veg', 'f_seaweed'
+    ]);
+    const HEALTHY_EXCLUDE_RE = /(洋蔥|青蔥|^蔥$|蒜頭|大蒜|薑|辣椒|培根|煙肉|香腸|熱狗|火腿|午餐肉|泡麵|即食麵|公仔麵|科學麵|貢丸|魚丸|花枝丸|魚蛋|炸豆皮|菠蘿包|叉燒包|蔥抓餅|蔥油餅|蛋餅|鍋貼|水餃|燒賣|蝦餃|鹹蛋|皮蛋|油豆腐|甜不辣|米血)/;
+
+    let hpSource = 'stocked';
+    let hpDraft = { carb: null, protein: null, veg: null };
+
+    function isHealthyPlateCandidate(f, catId) {
+      if (!f || f.cat !== catId) return false;
+      if (f.needsNutrition) return false;
+      if (HEALTHY_EXCLUDE_IDS.has(f.id)) return false;
+      if (HEALTHY_EXCLUDE_RE.test(f.name || '')) return false;
+      return true;
+    }
+
+    function getHealthyDefaultPortion(f, slot) {
+      if (f.unit === 'serving') {
+        const amt = (f.id === 'f_tea_egg' || f.id === 'f_braised_egg') ? 2 : 1;
+        return { amt, rcState: 'cooked' };
+      }
+      if (slot === 'carb') {
+        if (f.id === 'f_oats' || f.id === 'f_vermicelli') return { amt: 40, rcState: 'raw' };
+        if (f.id === 'f_toast_w') return { amt: 72, rcState: 'cooked' };
+        if (f.id === 'f_bagel' || f.id === 'f_mantou_w' || f.id === 'f_mantou_m') return { amt: 100, rcState: 'cooked' };
+        if (f.hasRC && !f.baseIsCooked && f.yieldFactor >= 2) return { amt: 60, rcState: 'raw' };
+        if (f.hasRC && f.baseIsCooked) return { amt: 150, rcState: 'cooked' };
+        return { amt: 150, rcState: 'raw' };
+      }
+      if (slot === 'protein') {
+        if (f.id === 'f_egg') return { amt: 100, rcState: 'raw' };
+        return { amt: 150, rcState: f.hasRC ? (f.baseIsCooked ? 'cooked' : 'raw') : 'cooked' };
+      }
+      return { amt: 150, rcState: f.hasRC ? 'raw' : 'cooked' };
+    }
+
+    function buildHealthySlotItem(f, slot, fromFallback) {
+      const def = getHealthyDefaultPortion(f, slot);
+      const n = calcFoodNut(f, def.amt, def.rcState);
+      const rcLabel = f.hasRC ? (def.rcState === 'cooked' ? '熟重' : '生重') : '';
+      return {
+        slot,
+        fromFallback: !!fromFallback,
+        foodId: f.id,
+        name: f.name,
+        emoji: f.emoji || '🥗',
+        amt: def.amt,
+        unit: f.unit,
+        rcLabel,
+        kcal: n.kcal,
+        P: n.P,
+        C: n.C,
+        F: n.F,
+        Fib: n.Fib,
+        Na: n.Na
+      };
+    }
+
+    function pickHealthySlot(slot, excludeId = '') {
+      const allPool = allFoods().filter(f => isHealthyPlateCandidate(f, slot));
+      const stockedSet = new Set(state.stockedIds || []);
+      let pool = hpSource === 'stocked' ? allPool.filter(f => stockedSet.has(f.id)) : allPool;
+      let fromFallback = false;
+      if (!pool.length) {
+        pool = allPool;
+        fromFallback = hpSource === 'stocked';
+      }
+      if (!pool.length) return null;
+      let candidates = excludeId && pool.length > 1 ? pool.filter(f => f.id !== excludeId) : pool;
+      if (!candidates.length) candidates = pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      return buildHealthySlotItem(chosen, slot, fromFallback);
+    }
+
+    function openHealthyPlateModal() {
+      rollHealthyPlateAll(false);
+      openModal('healthyPlateModal');
+    }
+
+    function setHealthyPlateSource(src) {
+      hpSource = src === 'all' ? 'all' : 'stocked';
+      rollHealthyPlateAll(false);
+    }
+
+    function rollHealthyPlateAll(notify = true) {
+      hpDraft = {
+        carb: pickHealthySlot('carb', hpDraft.carb?.foodId || ''),
+        protein: pickHealthySlot('protein', hpDraft.protein?.foodId || ''),
+        veg: pickHealthySlot('veg', hpDraft.veg?.foodId || '')
+      };
+      renderHealthyPlateModal();
+      if (notify) showToast('🎲 已換一組健康餐盤靈感！');
+    }
+
+    function rerollHealthySlot(slot) {
+      const curId = hpDraft[slot]?.foodId || '';
+      hpDraft[slot] = pickHealthySlot(slot, curId);
+      renderHealthyPlateModal();
+    }
+
+    function renderHealthyPlateModal() {
+      const btnStock = document.getElementById('hpSrcStocked');
+      const btnAll = document.getElementById('hpSrcAll');
+      if (btnStock) btnStock.className = hpSource === 'stocked' ? 'pill-btn' : 'btn-white';
+      if (btnAll) btnAll.className = hpSource === 'all' ? 'pill-btn' : 'btn-white';
+
+      const slots = [
+        { key: 'carb', label: '🍚 優質碳水' },
+        { key: 'protein', label: '🍗 優質蛋白' },
+        { key: 'veg', label: '🥬 纖維蔬菜' }
+      ];
+      const items = slots.map(s => hpDraft[s.key]).filter(Boolean);
+      const tot = items.reduce((a, i) => ({
+        kcal: a.kcal + i.kcal,
+        P: r1(a.P + i.P),
+        C: r1(a.C + i.C),
+        F: r1(a.F + i.F),
+        Fib: r1(a.Fib + i.Fib),
+        Na: Math.round(a.Na + i.Na)
+      }), { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0 });
+
+      document.getElementById('healthyPlateBody').innerHTML = `
+        ${slots.map(s => {
+          const it = hpDraft[s.key];
+          if (!it) return '';
+          return `
+            <div class="food-card" style="padding:9px 10px;">
+              <div class="food-icon-circle" style="width:42px;height:42px;font-size:20px;">${esc(it.emoji)}</div>
+              <div class="food-info">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+                  <span class="tag-pill">${s.label}</span>
+                  ${it.fromFallback ? '<span class="tag-pill rc">百科補位</span>' : ''}
+                  ${it.rcLabel ? `<span class="tag-pill">${esc(it.rcLabel)} ${it.amt}${unitText(it.unit)}</span>` : `<span class="tag-pill">${it.amt}${unitText(it.unit)}</span>`}
+                </div>
+                <div class="food-name">${esc(it.name)}</div>
+                <div class="food-meta">
+                  <b style="color:var(--border);">${it.kcal} kcal</b>
+                  <span>P${it.P} · C${it.C} · F${it.F} · 纖${it.Fib}g · 鈉${it.Na}mg</span>
+                </div>
+              </div>
+              <button class="btn-white" style="padding:6px 9px;font-size:11px;flex-shrink:0;" onclick="rerollHealthySlot('${s.key}')">🔄 換這道</button>
+            </div>`;
+        }).join('')}
+
+        <div style="background:var(--soft-bg);border:1.5px solid var(--border-soft);border-radius:16px;padding:10px 12px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:800;color:var(--ink-sub);">整盤營養預覽</span>
+            <span style="font-size:16px;font-weight:900;color:var(--accent);">約 ${tot.kcal} kcal</span>
+          </div>
+          <div class="grid-3" style="text-align:center;font-size:11px;margin-bottom:6px;">
+            <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">蛋白質</div><b>${tot.P}g</b></div>
+            <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">碳水</div><b>${tot.C}g</b></div>
+            <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">脂肪</div><b>${tot.F}g</b></div>
+          </div>
+          <div class="grid-2" style="text-align:center;font-size:11px;">
+            <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">🥦 膳食纖維</div><b>${tot.Fib}g</b></div>
+            <div style="background:var(--surface);border-radius:10px;padding:5px;"><div style="color:var(--ink-sub);font-size:10px;">🧂 鈉</div><b>${tot.Na}mg</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmAddHealthyPlate() {
+      const items = [hpDraft.carb, hpDraft.protein, hpDraft.veg].filter(Boolean);
+      if (!items.length) return;
+      items.forEach(it => {
+        cart.push({
+          id: 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          foodId: it.foodId,
+          name: it.name,
+          emoji: it.emoji,
+          amt: it.amt,
+          unit: it.unit,
+          rcLabel: it.rcLabel,
+          kcal: it.kcal,
+          P: it.P,
+          C: it.C,
+          F: it.F,
+          Fib: it.Fib,
+          Na: it.Na
+        });
       });
+      closeModal('healthyPlateModal');
       renderFloatingBar();
-      showToast(`🎲 靈感推薦：${c.name}＋${p.name}＋${v.name}`);
+      showToast(`🥗 已將健康餐盤（${items.map(i => i.name).join('＋')}）加入備餐籃！`);
     }
 
     // =========================================================================
@@ -2956,7 +3227,7 @@
               <div class="food-icon-circle" style="width:40px;height:40px;font-size:19px;">${esc(f.emoji)}</div>
               <div class="food-info">
                 <div class="food-name">${esc(f.name)}</div>
-                <div class="food-meta"><span>${Math.round(f.kcal)} kcal</span><span>P ${f.P}g</span>${f.hasRC?'<span class="tag-pill rc">生/熟</span>':''}${f.needsNutrition?'<span class="tag-pill warn">待補營養</span>':''}</div>
+                <div class="food-meta"><span>${Math.round(f.kcal)} kcal</span>${f.cat === 'veg' ? `<span>纖 ${f.Fib || 0}g</span>` : (f.cat === 'seasoning' ? `<span>鈉 ${f.Na || 0}mg</span>` : `<span>P ${f.P}g</span>`)}${f.hasRC?'<span class="tag-pill rc">生/熟</span>':''}${f.needsNutrition?'<span class="tag-pill warn">待補營養</span>':''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:4px;">
                 ${isCustom ? `<button class="btn-white" style="padding:4px 7px;font-size:10px;" onclick="openCustomFoodModal('${f.id}')">編</button><button class="btn-white" style="padding:4px 7px;font-size:10px;color:#C94A5A;" onclick="deleteCustomFood('${f.id}')">刪</button>` : ''}
@@ -3040,6 +3311,10 @@
       document.getElementById('pmP').textContent = `${n.P}g`;
       document.getElementById('pmC').textContent = `${n.C}g`;
       document.getElementById('pmF').textContent = `${n.F}g`;
+      const fibEl = document.getElementById('pmFib');
+      const naEl = document.getElementById('pmNa');
+      if (fibEl) fibEl.textContent = `${n.Fib}g`;
+      if (naEl) naEl.textContent = `${n.Na}mg`;
     }
 
     function confirmAddPortion() {
@@ -3055,7 +3330,7 @@
         amt,
         unit: pmFood.unit,
         rcLabel,
-        kcal: n.kcal, P: n.P, C: n.C, F: n.F
+        kcal: n.kcal, P: n.P, C: n.C, F: n.F, Fib: n.Fib, Na: n.Na
       });
       closeModal('portionModal');
       renderFloatingBar();
@@ -3076,14 +3351,15 @@
       const s = BT_SUGARS.find(x => x.id === btSugar) || BT_SUGARS[0];
       let kcal = b.kcal * m + s.kcal * m;
       let P = b.P * m, C = b.C * m + s.C * m, F = b.F * m;
+      let Fib = (b.Fib || 0) * m, Na = (b.Na || 0) * m;
       const topNames = [];
       btTops.forEach(tid => {
         const t = BT_TOPPINGS.find(x => x.id === tid);
-        if (t) { kcal += t.kcal; P += t.P; C += t.C; F += t.F; topNames.push(t.name); }
+        if (t) { kcal += t.kcal; P += t.P; C += t.C; F += t.F; Fib += (t.Fib || 0); Na += (t.Na || 0); topNames.push(t.name); }
       });
       const sizeStr = btSize === 'M' ? '中杯' : '大杯';
       const detail = `${sizeStr}/${s.name}${topNames.length ? '/' + topNames.join('+') : ''}`;
-      return { name: `${b.name} (${detail})`, kcal: Math.round(kcal), P: r1(P), C: r1(C), F: r1(F) };
+      return { name: `${b.name} (${detail})`, kcal: Math.round(kcal), P: r1(P), C: r1(C), F: r1(F), Fib: r1(Fib), Na: Math.round(Na) };
     }
     function toggleBtTop(tid) {
       if (btTops.has(tid)) btTops.delete(tid);
@@ -3112,11 +3388,11 @@
       const res = calcBT();
       document.getElementById('btSummary').textContent = res.name;
       document.getElementById('btKcal').textContent = `${res.kcal} kcal`;
-      document.getElementById('btMacros').textContent = `蛋白 ${res.P}g · 碳水 ${res.C}g · 脂肪 ${res.F}g`;
+      document.getElementById('btMacros').textContent = `蛋白 ${res.P}g · 碳水 ${res.C}g · 脂肪 ${res.F}g · 纖 ${res.Fib}g · 鈉 ${res.Na}mg`;
     }
     function confirmAddBT() {
       const res = calcBT();
-      cart.push({ id: 'ci_' + Date.now(), foodId: 'bt', name: res.name, emoji: '🧋', amt: 1, unit: 'serving', rcLabel: '', kcal: res.kcal, P: res.P, C: res.C, F: res.F });
+      cart.push({ id: 'ci_' + Date.now(), foodId: 'bt', name: res.name, emoji: '🧋', amt: 1, unit: 'serving', rcLabel: '', kcal: res.kcal, P: res.P, C: res.C, F: res.F, Fib: res.Fib, Na: res.Na });
       closeModal('btModal');
       renderFloatingBar();
       showToast(`🧋 已加入 ${res.name}`);
@@ -3126,7 +3402,14 @@
     // 16. 購物車與多人勾選均分下單（支援 2~6 人）
     // =========================================================================
     function cartTotals() {
-      return cart.reduce((a, i) => ({ kcal: a.kcal + i.kcal, P: r1(a.P + i.P), C: r1(a.C + i.C), F: r1(a.F + i.F) }), { kcal: 0, P: 0, C: 0, F: 0 });
+      return cart.reduce((a, i) => ({
+        kcal: a.kcal + (i.kcal || 0),
+        P: r1(a.P + (i.P || 0)),
+        C: r1(a.C + (i.C || 0)),
+        F: r1(a.F + (i.F || 0)),
+        Fib: r1(a.Fib + (i.Fib || 0)),
+        Na: Math.round(a.Na + (i.Na || 0))
+      }), { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0 });
     }
     function openCartModal() {
       const valid = Array.from(cartEaters).filter(id => state.members[id]);
@@ -3162,6 +3445,8 @@
       const perP = r1(t.P / cnt);
       const perC = r1(t.C / cnt);
       const perF = r1(t.F / cnt);
+      const perFib = r1(t.Fib / cnt);
+      const perNa = Math.round(t.Na / cnt);
 
       document.getElementById('cartModalBody').innerHTML = `
         <div style="background:var(--soft-bg);border:1.5px solid var(--border-soft);border-radius:14px;padding:10px;margin-bottom:9px;">
@@ -3179,8 +3464,9 @@
               return `<button class="${on ? 'pill-btn' : 'btn-white'}" style="padding:7px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;" onclick="toggleCartEater('${id}')"><span>${esc(m.emoji)} ${esc(m.name)}</span><span>${on ? '☑' : '☐'}</span></button>`;
             }).join('')}
           </div>
-          <div style="font-size:11px;font-weight:800;color:var(--border);text-align:center;background:var(--surface);border-radius:10px;padding:6px;">
-            共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${perKcal} kcal</b>（P ${perP}g · C ${perC}g · F ${perF}g）
+          <div style="font-size:11px;font-weight:800;color:var(--border);text-align:center;background:var(--surface);border-radius:10px;padding:6px;line-height:1.5;">
+            共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${perKcal} kcal</b><br/>
+            <span style="font-size:10px;color:var(--ink-sub);">P ${perP}g · C ${perC}g · F ${perF}g · 纖 ${perFib}g · 鈉 ${perNa}mg</span>
           </div>
         </div>
         ${cart.length ? cart.map((i, idx) => `
@@ -3188,13 +3474,16 @@
             <span style="font-size:19px;">${esc(i.emoji)}</span>
             <div style="flex:1;min-width:0;">
               <div style="font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(i.name)} ${i.rcLabel ? `(${esc(i.rcLabel)})` : ''}</div>
-              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${i.amt}${unitText(i.unit)} · ${i.kcal} kcal · P${i.P} C${i.C} F${i.F}</div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;">${i.amt}${unitText(i.unit)} · ${i.kcal} kcal · P${i.P} C${i.C} F${i.F} · 纖${i.Fib || 0}g · 鈉${i.Na || 0}mg</div>
             </div>
             <button style="border:none;background:none;color:#C94A5A;font-weight:900;cursor:pointer;" onclick="cart.splice(${idx},1);renderCartModal();renderFloatingBar();">✕</button>
           </div>`).join('') : '<div style="text-align:center;padding:24px;color:var(--ink-sub);font-size:12px;font-weight:700;">備餐籃是空的喔 🛒</div>'}
-        <div style="background:var(--soft-bg);border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;font-size:12px;font-weight:900;">
-          <span>總計：P ${t.P}g · C ${t.C}g · F ${t.F}g</span>
-          <span style="color:var(--accent);">約 ${t.kcal} kcal</span>
+        <div style="background:var(--soft-bg);border-radius:12px;padding:8px 10px;font-size:11px;font-weight:900;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;">
+            <span>總計：P ${t.P}g · C ${t.C}g · F ${t.F}g</span>
+            <span style="color:var(--accent);">約 ${t.kcal} kcal</span>
+          </div>
+          <div style="color:var(--ink-sub);font-weight:800;">🥦 膳食纖維 ${t.Fib}g · 🧂 鈉 ${t.Na}mg</div>
         </div>`;
     }
 
@@ -3274,22 +3563,34 @@
     function renderRecords() {
       if (!state.members[recordMember]) recordMember = state.memberOrder[0] || 'a';
       const dayOrders = (state.orders || []).filter(o => o.isoDate === recordDate);
-      const sum = { kcal: 0, P: 0, C: 0, F: 0 };
+      const sum = { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0 };
       dayOrders.forEach(o => {
         const ratio = getOrderMemberRatio(o, recordMember);
         if (ratio > 0 && o.totals) {
-          sum.kcal += Math.round(o.totals.kcal * ratio);
-          sum.P = r1(sum.P + o.totals.P * ratio);
-          sum.C = r1(sum.C + o.totals.C * ratio);
-          sum.F = r1(sum.F + o.totals.F * ratio);
+          sum.kcal += Math.round((o.totals.kcal || 0) * ratio);
+          sum.P = r1(sum.P + (o.totals.P || 0) * ratio);
+          sum.C = r1(sum.C + (o.totals.C || 0) * ratio);
+          sum.F = r1(sum.F + (o.totals.F || 0) * ratio);
+          sum.Fib = r1(sum.Fib + (o.totals.Fib || 0) * ratio);
+          sum.Na += Math.round((o.totals.Na || 0) * ratio);
         }
       });
-      const tg = state.targets[recordMember] || { kcal: 1500, P: 100, C: 140, F: 45 };
+      const rawTg = state.targets[recordMember] || {};
+      const tg = {
+        kcal: Number(rawTg.kcal ?? 1500),
+        P: Number(rawTg.P ?? 100),
+        C: Number(rawTg.C ?? 140),
+        F: Number(rawTg.F ?? 45),
+        Fib: Number(rawTg.Fib ?? 25),
+        Na: Number(rawTg.Na ?? 2300)
+      };
       const bars = [
-        { l: '🔥 熱量', v: sum.kcal, m: tg.kcal, u: 'kcal', c: 'var(--accent)' },
-        { l: '💪 蛋白質', v: sum.P, m: tg.P, u: 'g', c: '#5CACE2' },
-        { l: '🍚 碳水', v: sum.C, m: tg.C, u: 'g', c: '#F5A623' },
-        { l: '🥑 脂肪', v: sum.F, m: tg.F, u: 'g', c: '#74B879' }
+        { l: '🔥 熱量', v: sum.kcal, m: tg.kcal, u: 'kcal', c: 'var(--accent)', minGoal: false },
+        { l: '💪 蛋白質', v: sum.P, m: tg.P, u: 'g', c: '#5CACE2', minGoal: false },
+        { l: '🍚 碳水', v: sum.C, m: tg.C, u: 'g', c: '#F5A623', minGoal: false },
+        { l: '🥑 脂肪', v: sum.F, m: tg.F, u: 'g', c: '#74B879', minGoal: false },
+        { l: '🥦 膳食纖維', v: sum.Fib, m: tg.Fib, u: 'g', c: '#4CAF7A', minGoal: true },
+        { l: '🧂 鈉', v: sum.Na, m: tg.Na, u: 'mg', c: '#9B8CE0', minGoal: false }
       ];
 
       document.getElementById('recordsContent').innerHTML = `
@@ -3306,14 +3607,22 @@
           </div>
           ${bars.map(b => {
             const pct = b.m > 0 ? Math.min(100, Math.round(b.v / b.m * 100)) : 0;
-            const diff = r1(b.m - b.v);
+            const diff = b.u === 'mg' ? Math.round(b.m - b.v) : r1(b.m - b.v);
+            const isOver = diff < 0;
+            const statusText = b.minGoal
+              ? (diff <= 0 ? `已達標 ✨` : `還差 ${diff}${b.u}`)
+              : (isOver ? `超標 ${Math.abs(diff)}${b.u}` : `剩 ${diff}${b.u}`);
+            const statusColor = b.minGoal
+              ? (diff <= 0 ? '#3C9E64' : 'var(--ink-sub)')
+              : (isOver ? '#C94A5A' : 'var(--ink-sub)');
+            const fillColor = (!b.minGoal && isOver) ? '#E05263' : b.c;
             return `
               <div style="margin-bottom:8px;">
                 <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;margin-bottom:3px;">
                   <span>${b.l} ${b.v}/${b.m}${b.u}</span>
-                  <span style="color:${diff<0?'#C94A5A':'var(--ink-sub)'};">${diff<0 ? `超標 ${Math.abs(diff)}${b.u}` : `剩 ${diff}${b.u}`}</span>
+                  <span style="color:${statusColor};">${statusText}</span>
                 </div>
-                <div class="macro-bar-bg"><div class="macro-bar-fill" style="width:${pct}%;background:${diff<0?'#E05263':b.c};"></div></div>
+                <div class="macro-bar-bg"><div class="macro-bar-fill" style="width:${pct}%;background:${fillColor};"></div></div>
               </div>`;
           }).join('')}
           <button class="pill-btn" style="width:100%;padding:9px 10px;font-size:12px;margin-top:4px;" onclick="copyDailyAIReport()">🤖 複製今日飲控日報給 AI</button>
@@ -3576,7 +3885,7 @@
       const kSub = (prefs.kitchenSub || '專屬飲控小廚房 💕').trim() || '專屬飲控小廚房 💕';
       const orderer = getMember(o.orderedBy || 'a');
       const cnt = getOrderEaterCount(o);
-      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+      const t = { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0, ...(o.totals || {}) };
 
       document.getElementById('orderReceiptBody').innerHTML = `
         <div class="receipt-paper">
@@ -3598,7 +3907,7 @@
                 <span style="font-weight:800;">${esc(i.emoji || '🍽️')} ${esc(i.name)} ${i.rcLabel ? `(${esc(i.rcLabel)} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`}</span>
                 <b style="flex-shrink:0;">${i.kcal} kcal</b>
               </div>
-              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;padding-left:20px;margin-top:1px;">P ${i.P}g · C ${i.C}g · F ${i.F}g</div>
+              <div style="font-size:10px;color:var(--ink-sub);font-weight:700;padding-left:20px;margin-top:1px;">P ${i.P}g · C ${i.C}g · F ${i.F}g · 纖 ${i.Fib || 0}g · 鈉 ${i.Na || 0}mg</div>
             </div>`).join('')}
           <hr class="receipt-dash"/>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;">
@@ -3606,9 +3915,11 @@
             <span style="color:var(--accent);">${t.kcal} kcal</span>
           </div>
           <div style="font-size:11px;color:var(--ink-sub);font-weight:800;margin-top:3px;">蛋白質 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g</div>
+          <div style="font-size:11px;color:var(--ink-sub);font-weight:800;margin-top:2px;">🥦 膳食纖維 ${t.Fib}g · 🧂 鈉 ${t.Na}mg</div>
           ${cnt > 1 ? `
-            <div style="margin-top:8px;background:var(--soft-bg);border-radius:10px;padding:7px 9px;font-size:11px;font-weight:800;text-align:center;">
-              共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${Math.round(t.kcal / cnt)} kcal</b>（P ${r1(t.P / cnt)}g · C ${r1(t.C / cnt)}g · F ${r1(t.F / cnt)}g）
+            <div style="margin-top:8px;background:var(--soft-bg);border-radius:10px;padding:7px 9px;font-size:11px;font-weight:800;text-align:center;line-height:1.5;">
+              共 ${cnt} 人均分 · 每人約 <b style="color:var(--accent);">${Math.round(t.kcal / cnt)} kcal</b><br/>
+              <span style="font-size:10px;color:var(--ink-sub);">P ${r1(t.P / cnt)}g · C ${r1(t.C / cnt)}g · F ${r1(t.F / cnt)}g · 纖 ${r1(t.Fib / cnt)}g · 鈉 ${Math.round(t.Na / cnt)}mg</span>
             </div>` : ''}
         </div>
         <div id="orderReceiptImgWrap" style="display:none;margin-top:10px;text-align:center;">
@@ -3622,7 +3933,7 @@
       const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
       const orderer = getMember(o.orderedBy || 'a');
       const cnt = getOrderEaterCount(o);
-      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+      const t = { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0, ...(o.totals || {}) };
       const lines = [
         `🧾 ${kName}｜點餐收據`,
         `單號：#${o.id}｜${o.isoDate} ${o.time}`,
@@ -3632,12 +3943,13 @@
       ];
       o.items.forEach(i => {
         const qtyStr = i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`;
-        lines.push(`• ${i.name} ${qtyStr}：${i.kcal} kcal (P${i.P} C${i.C} F${i.F})`);
+        lines.push(`• ${i.name} ${qtyStr}：${i.kcal} kcal (P${i.P} C${i.C} F${i.F} 纖${i.Fib || 0}g 鈉${i.Na || 0}mg)`);
       });
       lines.push('--------------------');
       lines.push(`總計：${t.kcal} kcal｜蛋白 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g`);
+      lines.push(`膳食纖維：${t.Fib}g｜鈉：${t.Na}mg`);
       if (cnt > 1) {
-        lines.push(`人均（${cnt}人均分）：${Math.round(t.kcal / cnt)} kcal｜蛋白 ${r1(t.P / cnt)}g · 碳水 ${r1(t.C / cnt)}g · 脂肪 ${r1(t.F / cnt)}g`);
+        lines.push(`人均（${cnt}人均分）：${Math.round(t.kcal / cnt)} kcal｜P${r1(t.P / cnt)} C${r1(t.C / cnt)} F${r1(t.F / cnt)} · 纖${r1(t.Fib / cnt)}g · 鈉${Math.round(t.Na / cnt)}mg`);
       }
       return lines.join('\n');
     }
@@ -3655,7 +3967,7 @@
       const prompt = [
         buildOrderReceiptText(o),
         '--------------------',
-        '請幫我評估這一餐的熱量與蛋白質／碳水／脂肪比例是否均衡，如果有可以優化的地方也給我具體建議！'
+        '請幫我評估這一餐的熱量、蛋白質／碳水／脂肪、膳食纖維與鈉含量是否均衡，如果有可以優化的地方也給我具體建議！'
       ].join('\n');
       copyText(prompt);
       showToast('🤖 已複製此餐明細，可直接貼給 AI 分析！');
@@ -3665,28 +3977,41 @@
       if (!state.members[recordMember]) recordMember = state.memberOrder[0] || 'a';
       const kName = (prefs.kitchenName || '棉棉小廚房').trim() || '棉棉小廚房';
       const m = getMember(recordMember);
-      const tg = state.targets[recordMember] || { kcal: 1500, P: 100, C: 140, F: 45 };
+      const rawTg = state.targets[recordMember] || {};
+      const tg = {
+        kcal: Number(rawTg.kcal ?? 1500),
+        P: Number(rawTg.P ?? 100),
+        C: Number(rawTg.C ?? 140),
+        F: Number(rawTg.F ?? 45),
+        Fib: Number(rawTg.Fib ?? 25),
+        Na: Number(rawTg.Na ?? 2300)
+      };
       const dayOrders = (state.orders || []).filter(o => o.isoDate === recordDate);
       const memberOrders = [];
-      const sum = { kcal: 0, P: 0, C: 0, F: 0 };
+      const sum = { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0 };
 
       dayOrders.forEach(o => {
         const ratio = getOrderMemberRatio(o, recordMember);
         if (ratio > 0 && o.totals) {
-          const mkcal = Math.round(o.totals.kcal * ratio);
-          const mP = r1(o.totals.P * ratio);
-          const mC = r1(o.totals.C * ratio);
-          const mF = r1(o.totals.F * ratio);
+          const mkcal = Math.round((o.totals.kcal || 0) * ratio);
+          const mP = r1((o.totals.P || 0) * ratio);
+          const mC = r1((o.totals.C || 0) * ratio);
+          const mF = r1((o.totals.F || 0) * ratio);
+          const mFib = r1((o.totals.Fib || 0) * ratio);
+          const mNa = Math.round((o.totals.Na || 0) * ratio);
           sum.kcal += mkcal;
           sum.P = r1(sum.P + mP);
           sum.C = r1(sum.C + mC);
           sum.F = r1(sum.F + mF);
-          memberOrders.push({ o, ratio, mkcal, mP, mC, mF });
+          sum.Fib = r1(sum.Fib + mFib);
+          sum.Na += mNa;
+          memberOrders.push({ o, ratio, mkcal, mP, mC, mF, mFib, mNa });
         }
       });
 
-      const fmtDiff = (target, val, unit) => {
-        const d = r1(target - val);
+      const fmtDiff = (target, val, unit, minGoal = false) => {
+        const d = unit === 'mg' ? Math.round(target - val) : r1(target - val);
+        if (minGoal) return d <= 0 ? '已達標' : `還差 ${d}${unit}`;
         return d < 0 ? `超標 ${Math.abs(d)}${unit}` : `剩餘 ${d}${unit}`;
       };
 
@@ -3699,6 +4024,8 @@
         `💪 蛋白質：${sum.P} / ${tg.P} g（${fmtDiff(tg.P, sum.P, 'g')}）`,
         `🍚 碳水：${sum.C} / ${tg.C} g（${fmtDiff(tg.C, sum.C, 'g')}）`,
         `🥑 脂肪：${sum.F} / ${tg.F} g（${fmtDiff(tg.F, sum.F, 'g')}）`,
+        `🥦 膳食纖維：${sum.Fib} / ${tg.Fib} g（${fmtDiff(tg.Fib, sum.Fib, 'g', true)}）`,
+        `🧂 鈉：${sum.Na} / ${tg.Na} mg（${fmtDiff(tg.Na, sum.Na, 'mg')}）`,
         '--------------------',
         '【今日餐點明細】'
       ];
@@ -3707,9 +4034,9 @@
         lines.push('（今日尚未記錄任何餐點）');
       } else {
         memberOrders.slice().reverse().forEach((entry, idx) => {
-          const { o, ratio, mkcal, mP, mC, mF } = entry;
+          const { o, ratio, mkcal, mP, mC, mF, mFib, mNa } = entry;
           const shareNote = ratio < 0.999 ? `（多人均分，個人計入 ${Math.round(ratio * 100)}%）` : '';
-          lines.push(`${idx + 1}. ${o.time}${shareNote}｜個人計入 ${mkcal} kcal（P${mP} C${mC} F${mF}）`);
+          lines.push(`${idx + 1}. ${o.time}${shareNote}｜個人計入 ${mkcal} kcal（P${mP} C${mC} F${mF} 纖${mFib}g 鈉${mNa}mg）`);
           o.items.forEach(i => {
             const qtyStr = i.rcLabel ? `(${i.rcLabel} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`;
             lines.push(`   - ${i.name} ${qtyStr}：${i.kcal} kcal`);
@@ -3718,7 +4045,7 @@
       }
 
       lines.push('--------------------');
-      lines.push('請幫我分析今天的飲食攝取狀況（熱量、蛋白質、碳水、脂肪是否均衡），並根據剩下的營養額度，給我下一餐的具體搭配建議！');
+      lines.push('請幫我分析今天的飲食攝取狀況（熱量、蛋白質、碳水、脂肪、膳食纖維與鈉含量是否均衡），並根據剩下的營養額度，給我下一餐的具體搭配建議！');
 
       copyText(lines.join('\n'));
       showToast(`🤖 已複製 ${m.name} 的 ${recordDate} 飲控日報，可直接貼給 AI 分析！`);
@@ -3747,7 +4074,7 @@
       const orderer = getMember(o.orderedBy || 'a');
       const eatersStr = formatOrderEatersPlain(o);
       const cnt = getOrderEaterCount(o);
-      const t = o.totals || { kcal: 0, P: 0, C: 0, F: 0 };
+      const t = { kcal: 0, P: 0, C: 0, F: 0, Fib: 0, Na: 0, ...(o.totals || {}) };
       const curTheme = getCurrentTheme();
       const pri = normalizeHex(curTheme.primary, '#FFD6E0');
       const acc = normalizeHex(curTheme.accent, '#6BB6E3');
@@ -3773,7 +4100,7 @@
         return {
           lines,
           kcalText: `${i.kcal} kcal`,
-          macroText: `P ${i.P}g · C ${i.C}g · F ${i.F}g`
+          macroText: `P ${i.P}g · C ${i.C}g · F ${i.F}g · 纖 ${i.Fib || 0}g · 鈉 ${i.Na || 0}mg`
         };
       });
 
@@ -3786,8 +4113,8 @@
         H += (it.lines.length * 34) + 28 + 16;
       });
       H += 26;
-      H += 46 + 34;
-      if (cnt > 1) H += 74;
+      H += 46 + 34 + 34;
+      if (cnt > 1) H += 102;
       H += 64;
 
       const canvas = document.createElement('canvas');
@@ -3928,11 +4255,14 @@
       ctx.fillStyle = '#6D5E60';
       ctx.font = `800 23px ${fontStack}`;
       ctx.fillText(`蛋白質 ${t.P}g · 碳水 ${t.C}g · 脂肪 ${t.F}g`, cardX + padX, y);
+      y += 32;
+
+      ctx.fillText(`🥦 膳食纖維 ${t.Fib}g · 🧂 鈉 ${t.Na}mg`, cardX + padX, y);
       y += 22;
 
       if (cnt > 1) {
         y += 10;
-        const boxH = 54;
+        const boxH = 82;
         ctx.fillStyle = mixHex(pri, '#FFFFFF', 0.25);
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(cardX + padX, y, innerW, boxH, 14);
@@ -3941,7 +4271,10 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#4A3B3C';
         ctx.font = `800 22px ${fontStack}`;
-        ctx.fillText(`共 ${cnt} 人均分 · 每人約 ${Math.round(t.kcal / cnt)} kcal（P${r1(t.P / cnt)} C${r1(t.C / cnt)} F${r1(t.F / cnt)}）`, W / 2, y + 35);
+        ctx.fillText(`共 ${cnt} 人均分 · 每人約 ${Math.round(t.kcal / cnt)} kcal`, W / 2, y + 32);
+        ctx.fillStyle = '#6D5E60';
+        ctx.font = `700 20px ${fontStack}`;
+        ctx.fillText(`P${r1(t.P / cnt)}g · C${r1(t.C / cnt)}g · F${r1(t.F / cnt)}g · 纖${r1(t.Fib / cnt)}g · 鈉${Math.round(t.Na / cnt)}mg`, W / 2, y + 63);
         y += boxH + 14;
       }
 
@@ -4073,6 +4406,8 @@
         document.getElementById('cfP').value = existing.P;
         document.getElementById('cfC').value = existing.C;
         document.getElementById('cfF').value = existing.F;
+        document.getElementById('cfFib').value = existing.Fib || 0;
+        document.getElementById('cfNa').value = existing.Na || 0;
       } else {
         document.getElementById('cfModalTitle').textContent = '✨ 新增自訂食材';
         document.getElementById('cfName').value = '';
@@ -4084,6 +4419,8 @@
         document.getElementById('cfP').value = 0;
         document.getElementById('cfC').value = 0;
         document.getElementById('cfF').value = 0;
+        document.getElementById('cfFib').value = 0;
+        document.getElementById('cfNa').value = 0;
       }
       openModal('customFoodModal');
     }
@@ -4104,6 +4441,8 @@
         P: Number(document.getElementById('cfP').value) || 0,
         C: Number(document.getElementById('cfC').value) || 0,
         F: Number(document.getElementById('cfF').value) || 0,
+        Fib: Number(document.getElementById('cfFib').value) || 0,
+        Na: Math.round(Number(document.getElementById('cfNa').value) || 0),
         hasRC: rc !== 'none',
         yieldFactor: rc !== 'none' ? Number(rc) : 1,
         baseIsCooked: rc === '2.3',
@@ -4135,7 +4474,7 @@
       const emoji = MEMBER_EMOJIS[(state.memberOrder.length + 2) % MEMBER_EMOJIS.length];
       state.memberOrder.push(newId);
       state.members[newId] = { name: `成員${state.memberOrder.length}`, emoji };
-      state.targets[newId] = { kcal: 1600, P: 100, C: 160, F: 50 };
+      state.targets[newId] = { kcal: 1600, P: 100, C: 160, F: 50, Fib: 25, Na: 2300 };
       commitChange();
       renderSettings();
       showToast(`已新增成員（目前 ${state.memberOrder.length} / 6 人）`);
@@ -4162,7 +4501,7 @@
     }
 
     function updateMemberTarget(id, key, val) {
-      if (!state.targets[id]) state.targets[id] = { kcal: 1500, P: 100, C: 140, F: 45 };
+      if (!state.targets[id]) state.targets[id] = { kcal: 1500, P: 100, C: 140, F: 45, Fib: 25, Na: 2300 };
       state.targets[id][key] = Number(val) || 0;
       commitChange();
     }
@@ -4221,14 +4560,26 @@
           <div class="card-title"><span>🎯 每日飲控目標設定</span></div>
           ${state.memberOrder.map((id, idx) => {
             const m = getMember(id);
-            const tg = state.targets[id] || { kcal: 1500, P: 100, C: 140, F: 45 };
+            const rawTg = state.targets[id] || {};
+            const tg = {
+              kcal: Number(rawTg.kcal ?? 1500),
+              P: Number(rawTg.P ?? 100),
+              C: Number(rawTg.C ?? 140),
+              F: Number(rawTg.F ?? 45),
+              Fib: Number(rawTg.Fib ?? 25),
+              Na: Number(rawTg.Na ?? 2300)
+            };
             return `
-              <div style="font-size:11px;font-weight:900;margin-bottom:4px;margin-top:${idx ? '8px' : '0'};">${esc(m.emoji)} ${esc(m.name)}</div>
-              <div class="grid-4">
-                <div><label style="font-size:10px;color:var(--ink-sub);">熱量</label><input type="number" class="input-ctrl" value="${tg.kcal}" onchange="updateMemberTarget('${id}','kcal',this.value)" /></div>
-                <div><label style="font-size:10px;color:var(--ink-sub);">蛋白</label><input type="number" class="input-ctrl" value="${tg.P}" onchange="updateMemberTarget('${id}','P',this.value)" /></div>
-                <div><label style="font-size:10px;color:var(--ink-sub);">碳水</label><input type="number" class="input-ctrl" value="${tg.C}" onchange="updateMemberTarget('${id}','C',this.value)" /></div>
-                <div><label style="font-size:10px;color:var(--ink-sub);">脂肪</label><input type="number" class="input-ctrl" value="${tg.F}" onchange="updateMemberTarget('${id}','F',this.value)" /></div>
+              <div style="font-size:11px;font-weight:900;margin-bottom:4px;margin-top:${idx ? '10px' : '0'};">${esc(m.emoji)} ${esc(m.name)}</div>
+              <div class="grid-3" style="margin-bottom:6px;">
+                <div><label style="font-size:10px;color:var(--ink-sub);">熱量(kcal)</label><input type="number" class="input-ctrl" value="${tg.kcal}" onchange="updateMemberTarget('${id}','kcal',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">蛋白(g)</label><input type="number" class="input-ctrl" value="${tg.P}" onchange="updateMemberTarget('${id}','P',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">碳水(g)</label><input type="number" class="input-ctrl" value="${tg.C}" onchange="updateMemberTarget('${id}','C',this.value)" /></div>
+              </div>
+              <div class="grid-3">
+                <div><label style="font-size:10px;color:var(--ink-sub);">脂肪(g)</label><input type="number" class="input-ctrl" value="${tg.F}" onchange="updateMemberTarget('${id}','F',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">🥦 纖維(g)</label><input type="number" class="input-ctrl" value="${tg.Fib}" onchange="updateMemberTarget('${id}','Fib',this.value)" /></div>
+                <div><label style="font-size:10px;color:var(--ink-sub);">🧂 鈉(mg)</label><input type="number" class="input-ctrl" value="${tg.Na}" onchange="updateMemberTarget('${id}','Na',this.value)" /></div>
               </div>`;
           }).join('')}
         </div>
@@ -4318,7 +4669,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.7 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.8 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
         </div>
       `;
     }
