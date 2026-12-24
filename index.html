@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.6｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.7｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1293,7 +1293,14 @@
       ['干貝', '帶子'],
       ['透抽', '魷魚'],
       ['培根', '煙肉'],
-      ['蛋塔', '葡撻']
+      ['蛋塔', '葡撻'],
+      ['健身補劑', '健身補計', '補劑', '補計', '營養補劑', 'supplement'],
+      ['乳清', '蛋白粉', '高蛋白', 'whey', 'protein'],
+      ['肌酸', '一水肌酸', 'creatine'],
+      ['電解質', '電解質粉', '點解粉', '發泡錠', 'electrolyte'],
+      ['氮泵', 'pre-workout', 'preworkout', '訓前'],
+      ['魚油', 'omega-3', 'omega3'],
+      ['代糖', '羅漢果糖', '赤藻糖醇']
     ];
 
     function expandQuery(q) {
@@ -1316,7 +1323,8 @@
       { id: 'protein', name: '蛋白質', emoji: '🍗', isDefault: true, subs: ['肉類家禽', '海鮮魚貝', '蛋豆製品', '乳品蛋白'] },
       { id: 'veg', name: '纖維蔬菜', emoji: '🥬', isDefault: true, subs: ['葉菜瓜果', '菇類海藻'] },
       { id: 'seasoning', name: '調味料與油', emoji: '🧂', isDefault: true, subs: ['食用油', '港台醬料', '粉類香料'] },
-      { id: 'drink', name: '飲品點心', emoji: '🧋', isDefault: true, subs: ['手搖與咖啡', '豆奶優酪乳', '點心'] }
+      { id: 'drink', name: '飲品點心', emoji: '🧋', isDefault: true, subs: ['手搖與咖啡', '豆奶優酪乳', '點心'] },
+      { id: 'supplement', name: '健身補劑', emoji: '💪', isDefault: true, subs: ['蛋白粉與高蛋白', '肌酸與運動表現', '電解質與日常營養'] }
     ];
 
     const DEFAULT_7_IDS = [
@@ -1451,7 +1459,6 @@
       // ====== 蛋白質：乳品蛋白 ======
       ['f_greek_yogurt', '無糖希臘優格 / 乳酪', 'protein', '乳品蛋白', '🥣', 'g', 59, 10.2, 3.6, 0.2, false, 1, true, '乳酪', [['100g',100],['150g',150]]],
       ['f_low_yogurt', '低脂原味優格', 'protein', '乳品蛋白', '🥣', 'g', 63, 5.2, 7.0, 1.5, false, 1, true, '乳酪', [['100g',100]]],
-      ['f_whey', '乳清蛋白粉（1匙）', 'protein', '乳品蛋白', '💪', 'serving', 120, 24, 3.0, 1.5, false, 1, true, '高蛋白', [['1匙',1]]],
       ['f_cheese_slice', '起司片 / 芝士片', 'protein', '乳品蛋白', '🧀', 'serving', 65, 3.8, 1.0, 5.0, false, 1, true, '芝士', [['1片',1]]],
       ['f_mozzarella', '莫札瑞拉起司', 'protein', '乳品蛋白', '🧀', 'g', 280, 22, 2.2, 20, false, 1, true, '芝士,乳酪絲', [['30g',30]]],
 
@@ -1534,6 +1541,12 @@
       ['f_spices', '鹽 / 黑白胡椒 / 義式香料', 'seasoning', '粉類香料', '🧂', 'g', 0, 0, 0, 0, false, 1, true, '蒜粉,五香粉,孜然,紅椒粉,雞粉', [['1茶匙 5g',5]]],
       ['f_sugar', '白糖', 'seasoning', '粉類香料', '🧂', 'g', 387, 0, 100, 0, false, 1, true, '糖', [['1茶匙 5g',5]]],
       ['f_honey', '蜂蜜', 'seasoning', '粉類香料', '🍯', 'g', 304, 0.3, 82, 0, false, 1, true, '蜜糖', [['1大匙 15g',15]]],
+      ['f_spray_oil', '噴霧油（噴1秒約1g）', 'seasoning', '食用油', '🫒', 'g', 884, 0, 0, 100, false, 1, true, '氣炸鍋噴油,少油', [['噴1秒 1g',1],['噴3秒 3g',3]]],
+      ['f_monk_sugar', '羅漢果糖 / 赤藻糖醇（代糖）', 'seasoning', '粉類香料', '🧂', 'g', 0, 0, 0, 0, false, 1, true, '代糖,無糖', [['1茶匙 5g',5],['1大匙 15g',15]]],
+      ['f_dashi_pwd', '烹大師 / 鰹魚粉 / 鮮味炒手', 'seasoning', '粉類香料', '🧂', 'g', 215, 22, 30, 0.5, false, 1, true, '柴魚粉,雞粉,高湯粉', [['1茶匙 3g',3],['5g',5]]],
+      ['f_dark_soy', '老抽 / 甜醬油', 'seasoning', '港台醬料', '🫙', 'g', 125, 6.5, 24, 0, false, 1, true, '豉油,上色', [['1茶匙 5g',5],['1大匙 15g',15]]],
+      ['f_fish_sauce', '魚露', 'seasoning', '港台醬料', '🫙', 'ml', 35, 5.0, 3.6, 0, false, 1, true, '泰式,越式', [['1茶匙 5ml',5],['1大匙 15ml',15]]],
+      ['f_tomato_paste', '無糖番茄糊 / 番茄泥', 'seasoning', '港台醬料', '🍅', 'g', 82, 4.3, 18.9, 0.5, false, 1, true, '蕃茄膏,義大利麵醬', [['1大匙 15g',15],['30g',30]]],
 
       // ====== 飲品點心 ======
       ['f_soymilk_0', '無糖高纖豆漿', 'drink', '豆奶優酪乳', '🥛', 'ml', 37, 3.4, 2.2, 1.6, false, 1, true, '豆奶', [['1瓶 450ml',450]]],
@@ -1561,7 +1574,35 @@
       ['f_rice_cracker', '米餅', 'drink', '點心', '🍘', 'g', 385, 6.5, 84, 2.2, false, 1, true, '零食', [['20g',20]]],
       ['f_egg_tart', '蛋塔 / 葡撻', 'drink', '點心', '🥧', 'serving', 235, 4.5, 22, 14.5, false, 1, true, '葡撻', [['1顆',1]]],
       ['f_boba', '黑糖波霸', 'drink', '點心', '🧋', 'serving', 175, 0.2, 43, 0.1, false, 1, true, '珍珠,手搖配料', [['1份',1]]],
-      ['f_taroball', '芋圓地瓜圓', 'drink', '點心', '🍡', 'serving', 145, 1.5, 34, 0.3, false, 1, true, '手搖配料', [['1份',1]]]
+      ['f_taroball', '芋圓地瓜圓', 'drink', '點心', '🍡', 'serving', 145, 1.5, 34, 0.3, false, 1, true, '手搖配料', [['1份',1]]],
+
+      // ====== 健身補劑：蛋白粉與高蛋白 ======
+      ['f_whey', '乳清蛋白粉（濃縮乳清・1匙）', 'supplement', '蛋白粉與高蛋白', '💪', 'serving', 120, 24, 3.0, 1.5, false, 1, true, '高蛋白,蛋白粉,濃縮乳清,whey,補計,補劑', [['半匙',0.5],['1匙',1],['1.5匙',1.5]]],
+      ['f_whey_iso', '分離式乳清蛋白粉（1匙）', 'supplement', '蛋白粉與高蛋白', '💪', 'serving', 110, 25, 1.0, 0.5, false, 1, true, '分離乳清,蛋白粉,高蛋白,whey isolate,補計', [['半匙',0.5],['1匙',1],['1.5匙',1.5]]],
+      ['f_whey_hydro', '水解乳清蛋白粉（1匙）', 'supplement', '蛋白粉與高蛋白', '💪', 'serving', 115, 25, 1.5, 0.8, false, 1, true, '水解乳清,蛋白粉,高蛋白,補計', [['半匙',0.5],['1匙',1],['1.5匙',1.5]]],
+      ['f_clear_whey', '透明分離乳清飲（1匙）', 'supplement', '蛋白粉與高蛋白', '🥤', 'serving', 90, 20, 1.5, 0.1, false, 1, true, '清爽乳清,果汁乳清,蛋白粉,clear whey', [['1匙',1],['1.5匙',1.5]]],
+      ['f_plant_protein', '植物性蛋白粉（大豆/豌豆・1匙）', 'supplement', '蛋白粉與高蛋白', '🌱', 'serving', 125, 21, 5.0, 2.0, false, 1, true, '素食蛋白,豌豆蛋白,大豆蛋白,蛋白粉', [['半匙',0.5],['1匙',1],['1.5匙',1.5]]],
+      ['f_casein', '酪蛋白粉（1匙）', 'supplement', '蛋白粉與高蛋白', '🌙', 'serving', 120, 24, 3.0, 1.0, false, 1, true, '緩釋蛋白,睡前蛋白,casein,蛋白粉', [['1匙',1]]],
+      ['f_rtd_protein', '即飲高蛋白飲（1瓶）', 'supplement', '蛋白粉與高蛋白', '🥛', 'serving', 160, 25, 8.0, 2.5, false, 1, true, '超商高蛋白,蛋白飲,補計', [['1瓶',1]]],
+      ['f_protein_bar', '高蛋白棒（1條）', 'supplement', '蛋白粉與高蛋白', '🍫', 'serving', 210, 20, 20.0, 7.0, false, 1, true, '蛋白棒,點心,高蛋白', [['半條',0.5],['1條',1]]],
+
+      // ====== 健身補劑：肌酸與運動表現 ======
+      ['f_creatine', '一水肌酸（Creatine）', 'supplement', '肌酸與運動表現', '⚡', 'g', 0, 0, 0, 0, false, 1, true, '肌酸,creatine,補劑,補計', [['3g',3],['5g',5]]],
+      ['f_bcaa', 'BCAA 支鏈胺基酸（1份）', 'supplement', '肌酸與運動表現', '⚡', 'serving', 15, 3.5, 0.5, 0, false, 1, true, '胺基酸,訓練中,補劑,補計', [['1匙',1]]],
+      ['f_eaa', 'EAA 必需胺基酸（1份）', 'supplement', '肌酸與運動表現', '⚡', 'serving', 30, 7.0, 0.5, 0, false, 1, true, '胺基酸,訓練中,補劑,補計', [['1匙',1]]],
+      ['f_preworkout', '訓前氮泵 / Pre-workout（1匙）', 'supplement', '肌酸與運動表現', '🔥', 'serving', 10, 0, 2.0, 0, false, 1, true, '氮泵,訓前,咖啡因,preworkout,補劑,補計', [['半匙',0.5],['1匙',1]]],
+      ['f_glutamine', '麩醯胺酸 / L-Glutamine', 'supplement', '肌酸與運動表現', '⚡', 'g', 0, 0, 0, 0, false, 1, true, '左旋麩醯胺酸,恢復,補劑', [['5g',5]]],
+      ['f_beta_alanine', '丙胺酸 / Beta-Alanine', 'supplement', '肌酸與運動表現', '⚡', 'g', 0, 0, 0, 0, false, 1, true, '耐力,訓前,補劑', [['3g',3]]],
+
+      // ====== 健身補劑：電解質與日常營養 ======
+      ['f_elec_zero', '無糖電解質粉 / 發泡錠（1份）', 'supplement', '電解質與日常營養', '💧', 'serving', 10, 0, 2.0, 0, false, 1, true, '電解質,點解粉,無糖電解質,發泡錠,electrolyte,補劑,補計', [['1包/錠',1]]],
+      ['f_elec_sugar', '含糖電解質粉 / 運動沖泡包（1份）', 'supplement', '電解質與日常營養', '💧', 'serving', 60, 0, 15.0, 0, false, 1, true, '電解質,點解粉,寶礦力粉,水動樂,electrolyte,補劑,補計', [['1包',1]]],
+      ['f_fish_oil', '魚油 Omega-3（1顆）', 'supplement', '電解質與日常營養', '🐟', 'serving', 10, 0, 0, 1.0, false, 1, true, 'EPA,DHA,omega3,保健品,補劑', [['1顆',1],['2顆',2]]],
+      ['f_multivit', '綜合維他命（1顆）', 'supplement', '電解質與日常營養', '💊', 'serving', 0, 0, 0, 0, false, 1, true, '維生素,保健品,補劑', [['1顆',1]]],
+      ['f_vit_d3', '維他命 D3（1顆）', 'supplement', '電解質與日常營養', '☀️', 'serving', 0, 0, 0, 0, false, 1, true, '維生素D,保健品,補劑', [['1顆',1]]],
+      ['f_magnesium', '鎂 / 甘胺酸鎂（1份）', 'supplement', '電解質與日常營養', '🌙', 'serving', 0, 0, 0, 0, false, 1, true, '礦物質,助眠,抽筋,補劑', [['1份',1]]],
+      ['f_vit_b', '維他命 B 群（1顆）', 'supplement', '電解質與日常營養', '💊', 'serving', 0, 0, 0, 0, false, 1, true, 'B群,維生素B,保健品,補劑', [['1顆',1]]],
+      ['f_collagen', '膠原蛋白粉（1匙 5g）', 'supplement', '電解質與日常營養', '✨', 'serving', 20, 5.0, 0, 0, false, 1, true, '膠原蛋白,美容,補劑,補計', [['1匙',1],['2匙',2]]]
     ];
 
     const ENCYCLOPEDIA = RAW_FOODS.map(r => ({
@@ -1625,14 +1666,17 @@
       cat_prot: 'protein', prot: 'protein', protein: 'protein',
       cat_fiber: 'veg', fiber: 'veg', veg: 'veg',
       cat_oil: 'seasoning', oil: 'seasoning', seasoning: 'seasoning',
-      cat_drink: 'drink', drinks: 'drink', drink: 'drink'
+      cat_drink: 'drink', drinks: 'drink', drink: 'drink',
+      cat_supp: 'supplement', supp: 'supplement', supplements: 'supplement', supplement: 'supplement'
     };
     const DEFAULT_CAT_NAME_MAP = {
       '碳水': 'carb',
       '蛋白質': 'protein',
       '纖維蔬菜': 'veg',
       '調味料與油': 'seasoning',
-      '飲品點心': 'drink'
+      '飲品點心': 'drink',
+      '健身補劑': 'supplement',
+      '健身補計': 'supplement'
     };
 
     function normalizeCatId(id, name) {
@@ -1650,7 +1694,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.6',
+        version: '3.6.7',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1668,6 +1712,7 @@
         stockedIds: [...DEFAULT_7_IDS],
         customFoods: [],
         shoppingList: [],
+        shoppingHistory: [],
         orders: []
       };
     }
@@ -1764,7 +1809,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.6';
+      s.version = '3.6.7';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -1858,9 +1903,28 @@
         return { ...it, cat: mappedCat };
       });
 
-      // 5. 訂單正規化
+      // 5. 訂單與採買歷史正規化
       const rawOrders = toArray(raw.orders).length ? toArray(raw.orders) : toArray(raw.receipts);
       s.orders = rawOrders.map(normalizeOrder).filter(Boolean);
+      s.shoppingHistory = toArray(raw.shoppingHistory).map(h => {
+        if (!h || typeof h !== 'object') return null;
+        return {
+          id: h.id || ('SHP' + Date.now()),
+          isoDate: h.isoDate || getTodayISO(),
+          time: h.time || '00:00',
+          recordedBy: h.recordedBy || 'a',
+          items: toArray(h.items).map(it => {
+            const mappedCat = normalizeCatId(it.cat, it.catName || '');
+            return {
+              foodId: it.foodId || '',
+              name: it.name || '食材',
+              qty: Math.max(1, Number(it.qty) || 1),
+              cat: mappedCat,
+              catName: it.catName || (s.categories.find(c => c.id === mappedCat)?.name) || '其他'
+            };
+          })
+        };
+      }).filter(Boolean);
 
       s.barkUrl = raw.barkUrl || '';
 
@@ -1951,6 +2015,9 @@
     let cartEaters = new Set([prefs.role]);
     let recordDate = getTodayISO();
     let recordMember = prefs.role;
+    let recordHistTab = 'orders';
+    let recordSearchQuery = '';
+    let recordFilterDate = '';
     let pmFood = null;
     let pmState = 'raw';
     let btSize = 'L', btBase = 'pure', btSugar = 's0', btTops = new Set();
@@ -2100,7 +2167,7 @@
       const sEl = document.getElementById('shopSubEl');
       if (tEl) tEl.textContent = name;
       if (sEl) sEl.textContent = sub;
-      document.title = `${name} v3.6.6｜${sub}`;
+      document.title = `${name} v3.6.7｜${sub}`;
     }
 
     function setColorMode(mode) {
@@ -2776,11 +2843,27 @@
         }
         count++;
       });
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      if (!Array.isArray(state.shoppingHistory)) state.shoppingHistory = [];
+      state.shoppingHistory.unshift({
+        id: 'SHP' + String(Date.now()).slice(-6),
+        isoDate: getTodayISO(),
+        time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+        recordedBy: prefs.role,
+        items: checked.map(it => ({
+          foodId: it.foodId || '',
+          name: it.name,
+          qty: Math.max(1, Number(it.qty) || 1),
+          cat: it.cat || 'carb',
+          catName: (state.categories.find(c => c.id === it.cat)?.name) || '其他'
+        }))
+      });
       state.shoppingList = state.shoppingList.filter(i => !i.checked);
       commitChange();
       closeModal('shopReceiptModal');
       renderOrderPane();
-      showToast(`📦 已將 ${count} 項採買食材歸入各分類清單！`);
+      showToast(`📦 已歸入 ${count} 項食材並存進「歷史採買」！`);
     }
 
     // =========================================================================
@@ -3236,29 +3319,227 @@
           <button class="pill-btn" style="width:100%;padding:9px 10px;font-size:12px;margin-top:4px;" onclick="copyDailyAIReport()">🤖 複製今日飲控日報給 AI</button>
         </div>
 
-        <div class="section-title-sm"><span>🧾 歷史訂單收據 (${state.orders.length})</span></div>
-        ${state.orders.length ? state.orders.map((o, idx) => `
-          <div class="receipt-paper" style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;gap:6px;">
-              <span>#${esc(o.id)} · ${esc(o.isoDate)} ${esc(o.time)}</span>
-              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                <button class="btn-white" style="padding:3px 9px;font-size:11px;" onclick="openOrderReceipt('${esc(o.id)}')">🧾 收據</button>
-                <button style="border:none;background:none;color:#C94A5A;font-size:11px;font-weight:800;cursor:pointer;" onclick="state.orders.splice(${idx},1);commitChange();renderRecords();">刪除</button>
-              </div>
-            </div>
-            <hr class="receipt-dash"/>
-            ${o.items.map(i => `
-              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
-                <span>${esc(i.name)} ${i.rcLabel ? `(${esc(i.rcLabel)} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`}</span>
-                <b>${i.kcal} kcal</b>
-              </div>`).join('')}
-            <hr class="receipt-dash"/>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:900;">
-              <span style="color:var(--ink-sub);font-size:11px;">${formatOrderEaters(o)}</span>
-              <span style="color:var(--accent);flex-shrink:0;">合計 ${o.totals.kcal} kcal</span>
-            </div>
-          </div>`).join('') : '<div style="text-align:center;padding:30px;color:var(--ink-sub);font-size:12px;font-weight:700;">還沒有任何訂單紀錄喔 🍳</div>'}
+        <div class="grid-2" style="margin:2px 0 8px;">
+          <button class="${recordHistTab==='orders'?'pill-btn':'btn-white'}" style="padding:8px 6px;font-size:12px;" onclick="setRecordHistTab('orders')">🧾 歷史點餐 (${(state.orders||[]).length})</button>
+          <button class="${recordHistTab==='shopping'?'pill-btn':'btn-white'}" style="padding:8px 6px;font-size:12px;" onclick="setRecordHistTab('shopping')">🛒 歷史採買 (${(state.shoppingHistory||[]).length})</button>
+        </div>
+
+        <div class="card" style="padding:10px;margin-bottom:10px;">
+          <div class="search-box" style="margin-bottom:7px;">
+            <span class="search-icon">🔍</span>
+            <input id="recSearchInput" type="text" value="${esc(recordSearchQuery)}" oninput="onRecordSearchInput(this.value)" placeholder="${recordHistTab==='orders' ? '搜尋餐點、食材或單號 (支援港台同義詞)' : '搜尋採買品項、分類或單號 (支援港台同義詞)'}" />
+            <button id="recSearchClear" class="search-clear" style="display:${recordSearchQuery ? 'block' : 'none'};" onclick="clearRecordSearch()">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:800;color:var(--ink-sub);white-space:nowrap;">📅 篩選日期</span>
+            <input id="recDateFilter" type="date" value="${esc(recordFilterDate)}" onchange="onRecordDateFilter(this.value)" class="input-ctrl" style="flex:1;min-width:130px;padding:5px 8px;font-size:11px;" />
+            <button id="recDateClearBtn" class="btn-white" style="padding:5px 9px;font-size:11px;display:${recordFilterDate ? 'inline-block' : 'none'};" onclick="clearRecordDateFilter()">✕ 全部日期</button>
+          </div>
+          <div id="recFilterSummary" style="font-size:10px;font-weight:800;color:var(--ink-sub);margin-top:5px;"></div>
+        </div>
+
+        <div id="recordsListWrap"></div>
       `;
+      renderRecordsList();
+    }
+
+    function setRecordHistTab(tab) {
+      recordHistTab = tab === 'shopping' ? 'shopping' : 'orders';
+      renderRecords();
+    }
+
+    function onRecordSearchInput(val) {
+      recordSearchQuery = String(val || '').trim();
+      const clr = document.getElementById('recSearchClear');
+      if (clr) clr.style.display = recordSearchQuery ? 'block' : 'none';
+      renderRecordsList();
+    }
+
+    function clearRecordSearch() {
+      recordSearchQuery = '';
+      const inp = document.getElementById('recSearchInput');
+      if (inp) inp.value = '';
+      const clr = document.getElementById('recSearchClear');
+      if (clr) clr.style.display = 'none';
+      renderRecordsList();
+    }
+
+    function onRecordDateFilter(val) {
+      recordFilterDate = String(val || '').trim();
+      const btn = document.getElementById('recDateClearBtn');
+      if (btn) btn.style.display = recordFilterDate ? 'inline-block' : 'none';
+      renderRecordsList();
+    }
+
+    function clearRecordDateFilter() {
+      recordFilterDate = '';
+      const inp = document.getElementById('recDateFilter');
+      if (inp) inp.value = '';
+      const btn = document.getElementById('recDateClearBtn');
+      if (btn) btn.style.display = 'none';
+      renderRecordsList();
+    }
+
+    function matchOrderHistory(o, q) {
+      if (!q) return true;
+      const terms = expandQuery(q);
+      const parts = [
+        o.id || '',
+        o.isoDate || '',
+        o.time || '',
+        getMember(o.orderedBy || 'a').name || '',
+        formatOrderEatersPlain(o)
+      ];
+      (o.items || []).forEach(i => {
+        parts.push(i.name || '');
+        const f = i.foodId ? findFood(i.foodId) : null;
+        if (f && f.aliases) parts.push(f.aliases.join(' '));
+      });
+      const hay = parts.join(' ').toLowerCase();
+      return terms.some(t => hay.includes(t));
+    }
+
+    function matchShopHistory(h, q) {
+      if (!q) return true;
+      const terms = expandQuery(q);
+      const parts = [
+        h.id || '',
+        h.isoDate || '',
+        h.time || '',
+        getMember(h.recordedBy || 'a').name || ''
+      ];
+      (h.items || []).forEach(it => {
+        parts.push(it.name || '', it.catName || '');
+        const f = it.foodId ? findFood(it.foodId) : null;
+        if (f && f.aliases) parts.push(f.aliases.join(' '));
+      });
+      const hay = parts.join(' ').toLowerCase();
+      return terms.some(t => hay.includes(t));
+    }
+
+    function deleteOrderById(orderId) {
+      const idx = (state.orders || []).findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      state.orders.splice(idx, 1);
+      commitChange();
+      renderRecords();
+      showToast('已刪除該筆點餐紀錄');
+    }
+
+    function deleteShopHistoryById(histId) {
+      const idx = (state.shoppingHistory || []).findIndex(h => h.id === histId);
+      if (idx === -1) return;
+      state.shoppingHistory.splice(idx, 1);
+      commitChange();
+      renderRecords();
+      showToast('已刪除該筆採買紀錄');
+    }
+
+    function rebuyShoppingHistory(histId) {
+      const h = (state.shoppingHistory || []).find(x => x.id === histId);
+      if (!h || !h.items || !h.items.length) return;
+      let count = 0;
+      h.items.forEach((it, i) => {
+        state.shoppingList.unshift({
+          id: 'sh_' + Date.now() + '_' + i,
+          foodId: it.foodId || '',
+          name: it.name,
+          qty: Math.max(1, Number(it.qty) || 1),
+          cat: it.cat || 'carb',
+          checked: false
+        });
+        count++;
+      });
+      commitChange();
+      renderOrderPane();
+      showToast(`🛒 已將 ${count} 項加回「採買清單」！`);
+    }
+
+    function renderRecordsList() {
+      const wrap = document.getElementById('recordsListWrap');
+      const sumEl = document.getElementById('recFilterSummary');
+      if (!wrap) return;
+      const isFiltered = !!(recordSearchQuery || recordFilterDate);
+
+      if (recordHistTab === 'shopping') {
+        const all = state.shoppingHistory || [];
+        const list = all.filter(h => {
+          if (recordFilterDate && h.isoDate !== recordFilterDate) return false;
+          if (recordSearchQuery && !matchShopHistory(h, recordSearchQuery)) return false;
+          return true;
+        });
+        if (sumEl) {
+          sumEl.textContent = isFiltered
+            ? `篩選結果：共 ${list.length} / ${all.length} 筆採買紀錄${recordFilterDate ? `（${recordFilterDate}）` : '（全部日期）'}`
+            : `目前顯示全部日期 · 共 ${all.length} 筆採買紀錄`;
+        }
+        if (!list.length) {
+          wrap.innerHTML = `<div style="text-align:center;padding:30px 14px;color:var(--ink-sub);font-size:12px;font-weight:700;">${all.length ? '找不到符合篩選條件的採買紀錄 🔍' : '還沒有歷史採買紀錄喔 🛒<br/><span style="font-size:11px;">在「採買」按下「完成採買・歸入各分類」就會自動留存紀錄！</span>'}</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map(h => {
+          const rec = getMember(h.recordedBy || 'a');
+          return `
+            <div class="receipt-paper" style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;gap:6px;">
+                <span>#${esc(h.id)} · ${esc(h.isoDate)} ${esc(h.time)}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <button class="btn-white" style="padding:3px 9px;font-size:11px;" onclick="rebuyShoppingHistory('${esc(h.id)}')">🔁 再買一次</button>
+                  <button style="border:none;background:none;color:#C94A5A;font-size:11px;font-weight:800;cursor:pointer;" onclick="deleteShopHistoryById('${esc(h.id)}')">刪除</button>
+                </div>
+              </div>
+              <hr class="receipt-dash"/>
+              ${(h.items || []).map(it => `
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:6px;">
+                  <span><span class="tag-pill" style="margin-right:4px;">${esc(it.catName || '其他')}</span>${esc(it.name)}</span>
+                  <b style="flex-shrink:0;">x${it.qty || 1}</b>
+                </div>`).join('')}
+              <hr class="receipt-dash"/>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:var(--ink-sub);">
+                <span>採買紀錄：${esc(rec.emoji)} ${esc(rec.name)}</span>
+                <span style="color:var(--accent);">共 ${(h.items || []).length} 項</span>
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
+
+      const allOrders = state.orders || [];
+      const list = allOrders.filter(o => {
+        if (recordFilterDate && o.isoDate !== recordFilterDate) return false;
+        if (recordSearchQuery && !matchOrderHistory(o, recordSearchQuery)) return false;
+        return true;
+      });
+      if (sumEl) {
+        sumEl.textContent = isFiltered
+          ? `篩選結果：共 ${list.length} / ${allOrders.length} 筆點餐紀錄${recordFilterDate ? `（${recordFilterDate}）` : '（全部日期）'}`
+          : `目前顯示全部日期 · 共 ${allOrders.length} 筆點餐紀錄`;
+      }
+      if (!list.length) {
+        wrap.innerHTML = `<div style="text-align:center;padding:30px 14px;color:var(--ink-sub);font-size:12px;font-weight:700;">${allOrders.length ? '找不到符合篩選條件的點餐紀錄 🔍' : '還沒有任何訂單紀錄喔 🍳'}</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map(o => `
+        <div class="receipt-paper" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;gap:6px;">
+            <span>#${esc(o.id)} · ${esc(o.isoDate)} ${esc(o.time)}</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button class="btn-white" style="padding:3px 9px;font-size:11px;" onclick="openOrderReceipt('${esc(o.id)}')">🧾 收據</button>
+              <button style="border:none;background:none;color:#C94A5A;font-size:11px;font-weight:800;cursor:pointer;" onclick="deleteOrderById('${esc(o.id)}')">刪除</button>
+            </div>
+          </div>
+          <hr class="receipt-dash"/>
+          ${o.items.map(i => `
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+              <span>${esc(i.name)} ${i.rcLabel ? `(${esc(i.rcLabel)} ${i.amt}${unitText(i.unit)})` : `${i.amt}${unitText(i.unit)}`}</span>
+              <b>${i.kcal} kcal</b>
+            </div>`).join('')}
+          <hr class="receipt-dash"/>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:900;">
+            <span style="color:var(--ink-sub);font-size:11px;">${formatOrderEaters(o)}</span>
+            <span style="color:var(--accent);flex-shrink:0;">合計 ${o.totals.kcal} kcal</span>
+          </div>
+        </div>`).join('');
     }
 
     // =========================================================================
@@ -4037,7 +4318,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.6 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">${esc(prefs.kitchenName || '棉棉小廚房')} v3.6.7 · ${esc(prefs.kitchenSub || '專屬飲控小廚房')}</button>
         </div>
       `;
     }
