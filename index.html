@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>棉棉小廚房 v3.6.2｜專屬飲控小廚房</title>
+  <title>棉棉小廚房 v3.6.3｜專屬飲控小廚房</title>
 
   <!-- iOS & Android PWA 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -11,147 +11,14 @@
   <meta name="apple-mobile-web-app-title" content="棉棉小廚房" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#E8F4FD" id="themeColorMeta" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="favIcon" rel="icon" type="image/png" href="" />
-
-  <!-- 同步 Canvas 2D 繪製 180x180 戴廚師帽電子秤 PNG 作為 iPhone 桌面圖示 -->
-  <script>
-    function renderScaleLogoDataUrl(size) {
-      try {
-        var c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        var ctx = c.getContext('2d');
-        if (!ctx) return '';
-        var s = size / 120;
-        ctx.scale(s, s);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        // 粉底背景
-        ctx.fillStyle = '#FCE4EC';
-        ctx.fillRect(0, 0, 120, 120);
-
-        // 電子秤梯形底座
-        ctx.beginPath();
-        ctx.moveTo(36, 96);
-        ctx.lineTo(42, 66);
-        ctx.lineTo(78, 66);
-        ctx.lineTo(84, 96);
-        ctx.quadraticCurveTo(85, 102, 79, 102);
-        ctx.lineTo(41, 102);
-        ctx.quadraticCurveTo(35, 102, 36, 96);
-        ctx.closePath();
-        ctx.fillStyle = '#FFE6EC';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 秤盤支柱
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(55, 48, 10, 14);
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(55, 48, 10, 14);
-
-        // 秤盤托盤
-        ctx.beginPath();
-        ctx.moveTo(30, 44);
-        ctx.quadraticCurveTo(60, 54, 90, 44);
-        ctx.lineTo(88, 51);
-        ctx.quadraticCurveTo(60, 58, 32, 51);
-        ctx.closePath();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 可愛廚師帽
-        ctx.beginPath();
-        ctx.moveTo(40, 42);
-        ctx.bezierCurveTo(33, 38, 35, 28, 44, 28);
-        ctx.bezierCurveTo(46, 21, 60, 20, 65, 26);
-        ctx.bezierCurveTo(74, 25, 79, 34, 72, 41);
-        ctx.lineTo(70, 46);
-        ctx.lineTo(43, 46);
-        ctx.closePath();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 廚師帽摺痕
-        ctx.beginPath();
-        ctx.moveTo(51, 32); ctx.lineTo(52, 40);
-        ctx.moveTo(60, 30); ctx.lineTo(60, 40);
-        ctx.moveTo(68, 32); ctx.lineTo(67, 40);
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 圓形錶盤外框
-        ctx.beginPath();
-        ctx.arc(60, 82, 19, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 2.8;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 錶盤粉色虛線內圈
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([2.5, 2.5]);
-        ctx.arc(60, 82, 14, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFDFB';
-        ctx.fill();
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = '#F08CA8';
-        ctx.stroke();
-        ctx.restore();
-
-        // 錶盤指針
-        ctx.beginPath();
-        ctx.moveTo(60, 82);
-        ctx.lineTo(70, 73);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        // 寶寶藍中心圓點
-        ctx.beginPath();
-        ctx.arc(60, 82, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#7EC8E3';
-        ctx.fill();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = '#4A3B3C';
-        ctx.stroke();
-
-        return c.toDataURL('image/png');
-      } catch (e) {
-        return '';
-      }
-    }
-
-    (function initTouchIconsSync() {
-      try {
-        var png180 = renderScaleLogoDataUrl(180);
-        if (png180) {
-          var at = document.getElementById('appleTouchIcon');
-          var fv = document.getElementById('favIcon');
-          if (at) at.href = png180;
-          if (fv) fv.href = png180;
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link id="favIcon" rel="icon" type="image/png" href="icon.png" />
 
   <style>
     :root {
       --primary: #FFD6E0;      /* 主色/雨棚 */
-      --accent: #F08CA8;       /* 強調按鈕 */
+      --accent: #6BB6E3;       /* 強調按鈕 */
+      --accent-ink: #FFFFFF;   /* 按鈕字色 */
       --bg-top: #E8F4FD;       /* 頂部漸層 */
       --bg-base: #FFFDFB;      /* 背景底色 */
       --soft-bg: #FFF5F8;      /* 柔底襯色 */
@@ -291,7 +158,8 @@
     }
 
     .pill-btn {
-      background: var(--primary);
+      background: var(--accent);
+      color: var(--accent-ink, #FFFFFF);
       border: 2px solid var(--border);
       border-radius: 999px;
       padding: 7px 12px;
@@ -315,7 +183,7 @@
 
     .btn-accent {
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-ink, #FFFFFF);
       border: 2px solid var(--border);
       border-radius: 999px;
       font-weight: 900;
@@ -1017,7 +885,8 @@
       <div class="shop-card">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <div class="logo-box" id="logoBox">
-            <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <img src="icon.png" alt="棉棉小廚房" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';" />
+            <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="display:none;">
               <rect width="120" height="120" fill="#FCE4EC" rx="22"/>
               <path d="M36 96 L42 66 L78 66 L84 96 Q85 102 79 102 L41 102 Q35 102 36 96 Z" fill="#FFE6EC" stroke="#4A3B3C" stroke-width="3" stroke-linejoin="round"/>
               <rect x="55" y="48" width="10" height="14" fill="#FFF" stroke="#4A3B3C" stroke-width="2.5"/>
@@ -1340,7 +1209,7 @@
     // 2. 15 款色系主題（8 款馬卡龍 + 7 款莫蘭迪）
     // =========================================================================
     const MACARON_THEMES = [
-      { id: 'baby_pink_blue', name: '寶寶粉藍', primary: '#FFD6E0', accent: '#F08CA8', bgTop: '#E8F4FD', bgBase: '#FFFDFB', soft: '#FFF5F8', border: '#4A3B3C' },
+      { id: 'baby_pink_blue', name: '寶寶粉藍', primary: '#FFD6E0', accent: '#6BB6E3', bgTop: '#E8F4FD', bgBase: '#FFFDFB', soft: '#FFF5F8', border: '#4A3B3C' },
       { id: 'strawberry_cream', name: '草莓奶蓋', primary: '#FFC8D8', accent: '#E86A92', bgTop: '#FFE9F0', bgBase: '#FFFDFB', soft: '#FFF2F6', border: '#4A3B3C' },
       { id: 'sea_salt_mint', name: '海鹽薄荷', primary: '#C2EFE8', accent: '#48B5A3', bgTop: '#E6FAF7', bgBase: '#FCFFFE', soft: '#EEFAF8', border: '#384D4A' },
       { id: 'matcha_latte', name: '抹茶拿鐵', primary: '#CBE8C8', accent: '#62A869', bgTop: '#EAF6E8', bgBase: '#FCFEFB', soft: '#EFF8EE', border: '#3B483B' },
@@ -1757,7 +1626,7 @@
 
     function defaultState() {
       return {
-        version: '3.6.2',
+        version: '3.6.3',
         updatedAt: 0,
         updatedBy: DEVICE_ID,
         stockedInitialized: true,
@@ -1868,7 +1737,7 @@
       const base = defaultState();
       if (!raw || typeof raw !== 'object') return base;
       const s = { ...base, ...raw };
-      s.version = '3.6.2';
+      s.version = '3.6.3';
 
       // 1. 多人成員
       const rawMembers = raw.members || {};
@@ -2133,18 +2002,69 @@
     }
 
     // =========================================================================
-    // 7. 主題色系套用
+    // 7. 主題色系套用（含字色對比判斷與 4 格調色盤同步）
     // =========================================================================
+    function normalizeHex(hex, fallback = '#FFD6E0') {
+      const s = String(hex || '').trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+      if (/^#[0-9a-fA-F]{8}$/.test(s)) return s.slice(0, 7).toUpperCase();
+      if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+        return ('#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]).toUpperCase();
+      }
+      return fallback;
+    }
+
+    function mixHex(hexA, hexB, weightA) {
+      const a = normalizeHex(hexA, '#FFD6E0');
+      const b = normalizeHex(hexB, '#FFFFFF');
+      const w = Math.max(0, Math.min(1, Number(weightA) || 0));
+      const ar = parseInt(a.slice(1, 3), 16), ag = parseInt(a.slice(3, 5), 16), ab = parseInt(a.slice(5, 7), 16);
+      const br = parseInt(b.slice(1, 3), 16), bg = parseInt(b.slice(3, 5), 16), bb = parseInt(b.slice(5, 7), 16);
+      const r = Math.round(ar * w + br * (1 - w));
+      const g = Math.round(ag * w + bg * (1 - w));
+      const bl = Math.round(ab * w + bb * (1 - w));
+      return '#' + [r, g, bl].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function getContrastInk(hex, darkFallback = '#4A3B3C') {
+      const h = normalizeHex(hex, '#6BB6E3');
+      const r = parseInt(h.slice(1, 3), 16);
+      const g = parseInt(h.slice(3, 5), 16);
+      const b = parseInt(h.slice(5, 7), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq > 185 ? normalizeHex(darkFallback, '#4A3B3C') : '#FFFFFF';
+    }
+
+    function getCurrentTheme() {
+      if (prefs.themeId === 'custom' && prefs.customTheme) return prefs.customTheme;
+      return ALL_THEMES.find(x => x.id === prefs.themeId) || MACARON_THEMES[0];
+    }
+
     function applyTheme(t, doSave = true) {
+      const pri = normalizeHex(t.primary, '#FFD6E0');
+      const acc = normalizeHex(t.accent, '#6BB6E3');
+      const bgBase = normalizeHex(t.bgBase, '#FFFDFB');
+      const bd = normalizeHex(t.border, '#4A3B3C');
+      const bgTop = t.bgTop ? normalizeHex(t.bgTop, mixHex(pri, '#FFFFFF', 0.35)) : mixHex(pri, '#FFFFFF', 0.35);
+      const soft = t.soft ? normalizeHex(t.soft, mixHex(pri, bgBase, 0.18)) : mixHex(pri, bgBase, 0.18);
       const root = document.documentElement.style;
-      root.setProperty('--primary', t.primary);
-      root.setProperty('--accent', t.accent);
-      root.setProperty('--bg-top', t.bgTop);
-      root.setProperty('--bg-base', t.bgBase);
-      root.setProperty('--soft-bg', t.soft || '#FFF5F8');
-      root.setProperty('--border', t.border);
+      root.setProperty('--primary', pri);
+      root.setProperty('--accent', acc);
+      root.setProperty('--accent-ink', getContrastInk(acc, bd));
+      root.setProperty('--bg-top', bgTop);
+      root.setProperty('--bg-base', bgBase);
+      root.setProperty('--soft-bg', soft);
+      root.setProperty('--border', bd);
       const meta = document.getElementById('themeColorMeta');
-      if (meta) meta.content = t.bgTop;
+      if (meta) meta.content = bgTop;
+      const cpPri = document.getElementById('cpPri');
+      const cpAcc = document.getElementById('cpAcc');
+      const cpBg = document.getElementById('cpBg');
+      const cpBd = document.getElementById('cpBd');
+      if (cpPri && cpPri.value.toUpperCase() !== pri) cpPri.value = pri;
+      if (cpAcc && cpAcc.value.toUpperCase() !== acc) cpAcc.value = acc;
+      if (cpBg && cpBg.value.toUpperCase() !== bgBase) cpBg.value = bgBase;
+      if (cpBd && cpBd.value.toUpperCase() !== bd) cpBd.value = bd;
       if (doSave) saveLocal();
     }
 
@@ -3381,17 +3301,20 @@
     }
 
     function downloadLogoPng() {
-      const url = renderScaleLogoDataUrl(512);
-      if (!url) { showToast('產生圖檔失敗'); return; }
       const a = document.createElement('a');
       a.download = 'icon.png';
-      a.href = url;
+      a.href = 'icon.png';
       a.click();
-      showToast('📥 已下載桌面 LOGO (icon.png)');
+      showToast('📥 已開始下載桌面 LOGO (icon.png)');
     }
 
     function renderSettings() {
       const syncText = !prefs.dbUrl ? '⚪ 單機模式' : (lastSyncState === 'ok' ? '🟢 已連線同步' : (lastSyncState === 'err' ? '🔴 連線異常' : '🟡 連線中...'));
+      const curTheme = getCurrentTheme();
+      const curPri = normalizeHex(curTheme.primary, '#FFD6E0');
+      const curAcc = normalizeHex(curTheme.accent, '#6BB6E3');
+      const curBg = normalizeHex(curTheme.bgBase, '#FFFDFB');
+      const curBd = normalizeHex(curTheme.border, '#4A3B3C');
 
       const themeSwatches = list => list.map(t => `
         <button onclick="selectTheme('${t.id}')" class="btn-white" style="padding:7px;border-radius:12px;display:flex;align-items:center;gap:6px;border-color:${prefs.themeId===t.id?'var(--border)':'var(--border-soft)'};background:${prefs.themeId===t.id?'var(--soft-bg)':'#fff'};">
@@ -3486,10 +3409,10 @@
           <div style="font-size:11px;font-weight:800;color:var(--ink-sub);margin-bottom:5px;">莫蘭迪色系 (7款)</div>
           <div class="grid-2" style="margin-bottom:10px;">${themeSwatches(MORANDI_THEMES)}</div>
           <div class="grid-4" style="text-align:center;">
-            <div><input type="color" id="cpPri" value="#FFD6E0" onchange="applyCustomPicker()"/><div style="font-size:9px;font-weight:800;">雨棚</div></div>
-            <div><input type="color" id="cpAcc" value="#F08CA8" onchange="applyCustomPicker()"/><div style="font-size:9px;font-weight:800;">按鈕</div></div>
-            <div><input type="color" id="cpBg" value="#FFFDFB" onchange="applyCustomPicker()"/><div style="font-size:9px;font-weight:800;">底色</div></div>
-            <div><input type="color" id="cpBd" value="#4A3B3C" onchange="applyCustomPicker()"/><div style="font-size:9px;font-weight:800;">邊框</div></div>
+            <div><input type="color" id="cpPri" value="${curPri}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">雨棚</div></div>
+            <div><input type="color" id="cpAcc" value="${curAcc}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">按鈕</div></div>
+            <div><input type="color" id="cpBg" value="${curBg}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">底色</div></div>
+            <div><input type="color" id="cpBd" value="${curBd}" oninput="applyCustomPicker(false)" onchange="applyCustomPicker(true)"/><div style="font-size:9px;font-weight:800;">邊框</div></div>
           </div>
         </div>
 
@@ -3509,7 +3432,7 @@
         </div>
 
         <div style="text-align:center;padding:8px 0;">
-          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6.2 · 專屬飲控小廚房</button>
+          <button onclick="tapVersion()" style="border:none;background:none;font-size:11px;font-weight:800;color:var(--ink-sub);cursor:pointer;">棉棉小廚房 v3.6.3 · 專屬飲控小廚房</button>
         </div>
       `;
     }
@@ -3552,17 +3475,22 @@
       prefs.themeId = id; prefs.customTheme = null;
       applyTheme(t, true); renderSettings();
     }
-    function applyCustomPicker() {
+    function applyCustomPicker(doSave = true) {
+      const pri = normalizeHex(document.getElementById('cpPri').value, '#FFD6E0');
+      const acc = normalizeHex(document.getElementById('cpAcc').value, '#6BB6E3');
+      const bg = normalizeHex(document.getElementById('cpBg').value, '#FFFDFB');
+      const bd = normalizeHex(document.getElementById('cpBd').value, '#4A3B3C');
       const t = {
-        primary: document.getElementById('cpPri').value,
-        accent: document.getElementById('cpAcc').value,
-        bgTop: document.getElementById('cpPri').value + '55',
-        bgBase: document.getElementById('cpBg').value,
-        soft: '#FFF5F8',
-        border: document.getElementById('cpBd').value
+        primary: pri,
+        accent: acc,
+        bgTop: mixHex(pri, '#FFFFFF', 0.35),
+        bgBase: bg,
+        soft: mixHex(pri, bg, 0.18),
+        border: bd
       };
-      prefs.themeId = 'custom'; prefs.customTheme = t;
-      applyTheme(t, true);
+      prefs.themeId = 'custom';
+      prefs.customTheme = t;
+      applyTheme(t, doSave);
     }
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
